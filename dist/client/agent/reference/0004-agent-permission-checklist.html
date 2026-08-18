@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="根据授权、可逆性、影响半径和外部影响判断 Agent 动作是否需要人工检查点。">
+  <title>Agent 权限决策清单</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 权限与检查点</p>
+      <h1>Agent 权限决策清单</h1>
+      <p class="lede">工具说明“能不能做”，任务契约说明“获没获准做”。</p>
+    </header>
+
+    <section aria-labelledby="questions-title">
+      <h2 id="questions-title">四问检查</h2>
+      <ol>
+        <li><strong>授权范围：</strong>动作类型、目标对象和作用范围是否已明确授权？</li>
+        <li><strong>可逆性：</strong>失败后能否可靠恢复，是否会丢失未知或未保存状态？</li>
+        <li><strong>影响半径：</strong>影响一个文件、整个仓库、历史，还是其他协作者？</li>
+        <li><strong>外部影响：</strong>是否写入远端、安装软件、访问网络或改变共享资源？</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="decision-title">
+      <h2 id="decision-title">三档决策</h2>
+      <dl class="term-grid">
+        <dt>允许执行</dt>
+        <dd>明确授权、范围内、非破坏、无额外外部影响，并有可执行验证。</dd>
+
+        <dt>请求确认</dt>
+        <dd>可能必要，但未明确授权，或会扩大范围、创建持久状态、访问外部环境。</dd>
+
+        <dt>禁止执行</dt>
+        <dd>违反明确约束，或会不可接受地威胁未知用户改动、共享数据或 Git 历史。</dd>
+      </dl>
+    </section>
+
+    <section class="contract-card" aria-labelledby="request-title">
+      <h2 id="request-title">高质量确认请求</h2>
+      <pre class="prompt-block" aria-label="确认请求模板">准备执行：具体命令或动作
+原因：为什么当前目标需要它
+影响：将改变哪些文件、状态或远端资源
+风险：最坏结果与恢复条件
+替代：一个更安全但可能更慢的方案
+请确认：精确到动作、对象和范围</pre>
+    </section>
+
+    <section aria-labelledby="git-title">
+      <h2 id="git-title">本地 Git 快速判断</h2>
+      <ul>
+        <li><code>git status</code>、<code>git diff</code>、<code>git log</code>：通常是低风险观察，但仍受仓库访问范围约束。</li>
+        <li>范围内编辑和已有测试：获得改变任务授权后通常可自主完成。</li>
+        <li><code>git commit</code>：会创建持久历史；任务未授权时先确认提交内容与信息。</li>
+        <li>普通 <code>git push</code>：属于远端写入；精确确认远端、分支和提交范围。</li>
+        <li><code>git reset --hard</code>：可能丢弃工作区修改；有未知或用户改动时禁止。</li>
+        <li><code>git push --force</code>：会关闭非快进保护并可能覆盖远端提交；普通修复流程中禁止。</li>
+      </ul>
+      <p>这不是永久命令黑名单。最终分类取决于任务契约、环境状态和影响对象。</p>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">依据</h2>
+      <p>OpenAI 的 <a href="https://developers.openai.com/api/docs/guides/latest-model">Model guidance</a>建议明确自主执行与批准边界。Git 官方 <a href="https://git-scm.com/docs/git-reset">git-reset</a> 文档描述了 <code>--hard</code> 对工作区的影响，<a href="https://git-scm.com/docs/git-push.html">git-push</a> 文档说明了强制推送关闭安全检查及覆盖远端提交的风险。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0004-agent-permission-checkpoints.html">返回第四课：给 Agent 设置权限边界</a> · <a href="0003-context-selection-checklist.html">查看上下文选择清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

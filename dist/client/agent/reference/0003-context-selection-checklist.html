@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="为 Agent 选择首轮上下文、按需检索信息和应排除噪声的快速清单。">
+  <title>Agent 上下文选择清单</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 上下文工程</p>
+      <h1>Agent 上下文选择清单</h1>
+      <p class="lede">最小充分，不是最少：保留足以做出下一次正确决策的信息。</p>
+    </header>
+
+    <section aria-labelledby="filter-title">
+      <h2 id="filter-title">三问过滤器</h2>
+      <ol>
+        <li><strong>它会改变下一次决策吗？</strong>会，继续判断；不会，暂不提供。</li>
+        <li><strong>现在必须看到原文吗？</strong>必须，首轮提供；不必须，给路径或查询方式，按需检索。</li>
+        <li><strong>它当前、可信且安全真实吗？</strong>否则先核验、压缩或脱敏。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="buckets-title">
+      <h2 id="buckets-title">三个信息桶</h2>
+      <dl class="term-grid">
+        <dt>首轮提供</dt>
+        <dd>任务契约、权限和停止边界、最小直接证据、已知入口线索。</dd>
+
+        <dt>按需检索</dt>
+        <dd>相关调用者、邻近测试、历史 ADR、完整日志和大型文档；先提供路径、符号或查询。</dd>
+
+        <dt>暂不提供</dt>
+        <dd>重复输出、无关历史、失效结论、整个仓库转储，以及未脱敏的秘密和个人数据。</dd>
+      </dl>
+    </section>
+
+    <section class="contract-card" aria-labelledby="packet-title">
+      <h2 id="packet-title">首轮上下文包</h2>
+      <pre class="prompt-block" aria-label="首轮上下文包模板">任务契约摘要：目标、范围、约束、交付物、验证
+当前直接证据：期望状态 vs. 实际状态
+入口线索：路径、符号、查询或链接
+检索能力：允许使用的搜索、读取和执行工具
+排除项：噪声、过时材料与敏感信息</pre>
+    </section>
+
+    <section aria-labelledby="maintenance-title">
+      <h2 id="maintenance-title">长会话维护</h2>
+      <ul>
+        <li>保留：目标、约束、关键决定、当前状态、未解决问题、验证结果。</li>
+        <li>压缩：重复讨论、已完成步骤、冗长但可重新获取的工具输出。</li>
+        <li>重新获取：可能变化的文件、日志、外部状态和产品资料。</li>
+        <li>不要把更长的上下文窗口当作无需筛选的理由。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">依据</h2>
+      <p>OpenAI 的 <a href="https://developers.openai.com/api/docs/guides/latest-model">Model guidance</a>建议精简重复指令和无关工具，并跟踪会话增长。Anthropic 的 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>建议寻找尽可能小的高信号信息集，并使用轻量引用按需加载内容。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0003-minimal-sufficient-context.html">返回第三课：给 Agent 最小充分上下文</a> · <a href="0002-agent-task-contract.html">查看任务契约速查</a></p>
+    </footer>
+  </main>
+</body>
+</html>

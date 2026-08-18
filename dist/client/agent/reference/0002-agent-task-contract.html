@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把模糊工程请求改写为可执行、可暂停、可验证的 Agent 任务契约。">
+  <title>Agent 任务契约速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · Agent 委派</p>
+      <h1>Agent 任务契约速查</h1>
+      <p class="lede">先定义结果、边界和证据，再把实现路径交给 Agent。</p>
+    </header>
+
+    <section aria-labelledby="fields-title">
+      <h2 id="fields-title">五个字段</h2>
+      <dl class="term-grid">
+        <dt id="goal">目标</dt>
+        <dd>最终要改变的可观察状态；用结果描述，不用“优化”“处理”等笼统活动代替。</dd>
+
+        <dt id="scope">范围</dt>
+        <dd>允许处理与明确不处理的对象，限定目录、系统、用户或时间边界。</dd>
+
+        <dt id="constraints">约束</dt>
+        <dd>实现必须遵守的兼容性、权限、风险、规范和行为规则。</dd>
+
+        <dt id="deliverables">交付物</dt>
+        <dd>任务结束时必须留下的代码、测试、文档、报告或其他产物。</dd>
+
+        <dt id="verification">验证方式</dt>
+        <dd>判定成功的可执行证据，以及遇到哪些歧义或风险时必须暂停询问。</dd>
+      </dl>
+    </section>
+
+    <section class="contract-card" aria-labelledby="example-title">
+      <h2 id="example-title">Go 支付服务示例</h2>
+      <p><strong>目标：</strong>消除支付重试导致的重复扣款，并保持现有成功请求行为。</p>
+      <p><strong>范围：</strong>可修改 <code>internal/payment/</code> 及对应测试；不修改公开 API 和数据库 schema。</p>
+      <p><strong>约束：</strong>保持 Go 版本不变；不新增第三方依赖；涉及产品幂等语义不明确时暂停询问。</p>
+      <p><strong>交付物：</strong>最小实现补丁、失败复现测试、回归测试和变更说明。</p>
+      <p><strong>验证方式：</strong>新增测试在修复前失败、修复后通过；完整测试套件通过；公开 API 无差异。</p>
+    </section>
+
+    <section aria-labelledby="clarify-title">
+      <h2 id="clarify-title">澄清触发条件</h2>
+      <ul>
+        <li>关键产品语义缺失，存在多种互不兼容的正确行为。</li>
+        <li>任务需要尚未授予的访问或修改权限。</li>
+        <li>即将执行删除、发布、付款等不可逆或高影响操作。</li>
+        <li>两个约束相互矛盾，无法同时满足。</li>
+        <li>指定的验证环境、测试或人工审查者不可用。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="template-title">
+      <h2 id="template-title">可复制模板</h2>
+      <pre class="prompt-block" aria-label="可复制的任务契约模板">目标：
+范围：
+约束：
+交付物：
+验证方式：
+遇到以下情况暂停询问：</pre>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">依据</h2>
+      <p>OpenAI 的 <a href="https://developers.openai.com/api/docs/guides/latest-model">Model guidance</a>建议明确目标、相关上下文、硬约束、授权边界、成功标准和输出格式。Anthropic 的 <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Agent Evals 指南</a>强调任务需要明确输入和成功标准，并应优先判断最终结果。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0002-agent-task-contract.html">返回第二课：先写任务契约</a> · <a href="../lessons/0001-agent-core-loop.html">返回第一课：把 Agent 看成一个受控循环</a></p>
+    </footer>
+  </main>
+</body>
+</html>

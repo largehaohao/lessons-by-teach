@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用五字段任务契约把模糊工程请求变成 Agent 可执行、可暂停、可验收的任务。">
+  <title>第二课：先写任务契约，再委派给 Agent</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第二课 · 约 15 分钟</p>
+      <h1>先写任务契约，再委派给 Agent</h1>
+      <p class="lede">本课的胜利标准：把一句模糊工程请求改写成可执行、可暂停、可验收的任务契约。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>为什么停止条件必须在 Agent 开始行动前就能够定义？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>如果没有预先定义的停止条件，Agent 就无法区分“仍在取得进展”和“已经完成目标”，也无法知道何时应因歧义、权限或风险暂停。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="guess-title">
+      <h2 id="guess-title">模糊请求让 Agent 猜什么</h2>
+      <div class="comparison-grid">
+        <article class="contract-card">
+          <h3>模糊请求</h3>
+          <p>“帮我重构这个 Go 服务，让它更稳定。”</p>
+          <p>Agent 必须猜测“稳定”的含义、允许修改的边界、兼容要求、要交付什么，以及用什么证据证明完成。</p>
+        </article>
+
+        <article class="contract-card">
+          <h3>任务契约</h3>
+          <p><strong>目标：</strong>消除支付重试导致的重复扣款，并保持现有成功请求行为。</p>
+          <p><strong>范围：</strong>可修改 <code>internal/payment/</code> 及对应测试；不修改公开 API 和数据库 schema。</p>
+          <p><strong>约束：</strong>保持 Go 版本不变；不新增第三方依赖；涉及产品幂等语义不明确时暂停询问。</p>
+          <p><strong>交付物：</strong>最小实现补丁、失败复现测试、回归测试和变更说明。</p>
+          <p><strong>验证方式：</strong>新增测试在修复前失败、修复后通过；完整测试套件通过；公开 API 无差异。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="five-fields" aria-labelledby="fields-title">
+      <h2 id="fields-title">五个字段，各解决一个问题</h2>
+      <dl class="term-grid">
+        <dt><a href="../reference/0002-agent-task-contract.html#goal">目标</a></dt>
+        <dd>最终要改变什么可观察状态？</dd>
+
+        <dt><a href="../reference/0002-agent-task-contract.html#scope">范围</a></dt>
+        <dd>哪些对象可以处理，哪些明确不处理？</dd>
+
+        <dt><a href="../reference/0002-agent-task-contract.html#constraints">约束</a></dt>
+        <dd>实现必须遵守哪些兼容性、权限、风险和规范？</dd>
+
+        <dt><a href="../reference/0002-agent-task-contract.html#deliverables">交付物</a></dt>
+        <dd>任务结束时必须留下哪些可检查产物？</dd>
+
+        <dt><a href="../reference/0002-agent-task-contract.html#verification">验证方式</a></dt>
+        <dd>哪些证据判定成功，遇到什么情况必须暂停询问？</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="outcome-title">
+      <h2 id="outcome-title">约束结果，不要遥控步骤</h2>
+      <p>好的契约规定结果、边界、风险和证据，同时允许 Agent 根据环境反馈选择实现路径。OpenAI 的官方模型指南建议明确目标、相关上下文、硬约束、授权边界、成功标准和输出格式；Anthropic 的 Agent Evals 指南则强调任务应具有明确输入和成功标准，并优先判断最终环境结果。</p>
+      <p>因此，“必须先读 A 文件，再改 B 函数，最后运行 C 命令”只有在顺序本身是业务要求时才应写成约束。否则，验收结果比限制每一步更稳健。</p>
+    </section>
+
+    <section
+      class="quiz"
+      id="classification"
+      data-quiz
+      data-answer="scope"
+      data-correct-feedback="正确。它规定哪些对象不得修改，属于范围边界。"
+      data-wrong-feedback="再判断一次：这句话限制的是任务对象，而不是实现方法。"
+      aria-labelledby="quiz-title"
+    >
+      <h2 id="quiz-title">分类练习</h2>
+      <fieldset>
+        <legend>“不修改公开 API 和数据库 schema”属于任务契约的哪一项？</legend>
+        <button type="button" data-choice="goal" data-choice-feedback="目标描述最终结果；这句话没有说明要达到什么结果。">目标状态</button>
+        <button type="button" data-choice="scope">范围边界</button>
+        <button type="button" data-choice="constraints" data-choice-feedback="约束规定实现必须怎样做；这里首先限定了哪些对象不处理。">约束条件</button>
+        <button type="button" data-choice="deliverables" data-choice-feedback="交付物是任务结束时留下的产物；这句话没有要求产物。">交付产物</button>
+        <button type="button" data-choice="verification" data-choice-feedback="验证方式提供成功证据；这句话本身不是验收检查。">验收证据</button>
+      </fieldset>
+      <p data-feedback aria-live="polite"></p>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">把一个真实任务写成契约</h2>
+      <p>选择一个你确实想交给 Claude Code、Codex 或 Hermes 的任务。复制下面的模板，只保留能改变 Agent 决策或验收的信息。</p>
+      <pre class="prompt-block" aria-label="任务契约练习模板">目标：
+范围：
+约束：
+交付物：
+验证方式：
+遇到以下情况暂停询问：</pre>
+      <p>完成后把契约发给 Agent 教师。我会检查：五字段是否齐全、成功是否可观察、边界是否明确、验证是否能执行、澄清触发条件是否足够。开放性工程任务不适合用关键词数量自动打分。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>主阅读：</strong>OpenAI，<a href="https://developers.openai.com/api/docs/guides/latest-model">Model guidance</a>。重点阅读目标、上下文、约束、授权边界和成功标准相关部分。</p>
+      <p><strong>延伸：</strong>Anthropic，<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>。重点观察任务、轨迹、结果和 grader 之间的区别。</p>
+    </section>
+
+    <footer>
+      <p><a href="0001-agent-core-loop.html">返回第一课</a> · <a href="0003-minimal-sufficient-context.html">进入第三课</a> · <a href="../reference/0002-agent-task-contract.html">打开任务契约速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

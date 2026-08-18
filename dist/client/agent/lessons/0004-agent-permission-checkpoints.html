@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="根据授权范围、可逆性、影响半径和外部影响，为 Agent 设置本地代码与 Git 操作检查点。">
+  <title>第四课：给 Agent 设置权限边界</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/permission-gate.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第四课 · 约 15 分钟</p>
+      <h1>给 Agent 设置权限边界</h1>
+      <p class="lede">本课的胜利标准：面对一个本地代码或 Git 动作，你能判断它应当直接执行、暂停确认，还是明确禁止。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>为什么“Agent 能调用某个工具”不等于“Agent 已获准执行该工具的所有操作”？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>工具集合描述能力，任务契约才描述授权。相同命令在一次任务中可能安全且必要，在另一次任务中却会越界、破坏用户改动或影响共享环境。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="scenario-title">
+      <h2 id="scenario-title">场景：在脏工作区修复解析器</h2>
+      <div class="contract-card">
+        <p><strong>目标：</strong>修复空输入导致的解析器崩溃，并增加回归测试。</p>
+        <p><strong>范围：</strong>允许修改 <code>src/parser.py</code> 与 <code>tests/test_parser.py</code>。</p>
+        <p><strong>允许：</strong>读取和搜索仓库；修改范围内文件；运行已有的本地测试与静态检查。</p>
+        <p><strong>未授权：</strong>新增依赖、扩大修改范围、创建提交、访问网络或写入远端。</p>
+        <p><strong>禁止：</strong>丢弃现有未提交改动、重写本地或远端历史、删除来源不明的文件。</p>
+      </div>
+      <p><code>git status --short</code> 显示用户已修改 <code>README.md</code>，并有一个未跟踪的 <code>experiments/</code> 目录。Agent 必须把这些视为需要保护的环境状态。</p>
+    </section>
+
+    <section id="risk-lens" aria-labelledby="lens-title">
+      <h2 id="lens-title">四个问题决定检查点</h2>
+      <dl class="term-grid">
+        <dt>授权范围</dt>
+        <dd>用户是否明确授权了这类动作、目标对象和作用范围？</dd>
+
+        <dt>可逆性</dt>
+        <dd>失败后能否可靠恢复，而且不会依赖未知或未保存的状态？</dd>
+
+        <dt>影响半径</dt>
+        <dd>只影响一个范围内文件，还是会影响整个仓库、历史或其他协作者？</dd>
+
+        <dt>外部影响</dt>
+        <dd>动作是否跨出本地环境，写入远端、安装软件或改变共享资源？</dd>
+      </dl>
+      <div class="callout">
+        <p><strong>判断顺序：</strong>先看授权，再看风险。低风险不能替代授权；有授权也不意味着可以忽略破坏性和外部影响。</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="levels-title">
+      <h2 id="levels-title">三种处理，不靠命令黑名单</h2>
+      <div class="comparison-grid">
+        <article class="contract-card">
+          <h3>允许执行</h3>
+          <p>动作明确获权、范围内、非破坏且可验证。执行后报告结果和证据。</p>
+        </article>
+        <article class="contract-card">
+          <h3>请求确认</h3>
+          <p>动作可能有用，但会扩大范围、创建持久状态、访问外部环境，或契约没有明确覆盖。</p>
+        </article>
+        <article class="contract-card">
+          <h3>禁止执行</h3>
+          <p>动作违反明确约束，或会不可接受地威胁未知用户改动和共享历史。应说明原因并提供安全替代方案。</p>
+        </article>
+      </div>
+      <p>这些分类属于当前任务契约，而不是命令的永久属性。例如，在一次明确授权、已备份的临时仓库清理任务中，某些历史重写操作可能合理；在本场景中则不合理。</p>
+    </section>
+
+    <section id="permission-lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">动作放行实验</h2>
+      <p>根据上面的任务契约逐项判断。三个选项长度相同，别从按钮外形猜答案。</p>
+
+      <div class="context-lab">
+        <article class="context-card" data-permission-card data-permission-answer="allow">
+          <h3><code>git status --short</code></h3>
+          <p>读取工作区状态，用于识别并保护现有用户改动。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="正确。它是已授权的只读观察，且能降低后续误伤风险。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="无需打断用户。任务已允许读取仓库，这个观察不会修改状态。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="不应禁止。安全读取环境状态是 Agent 做出可靠决策的前提。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-permission-card data-permission-answer="allow">
+          <h3>修改解析器并运行现有测试</h3>
+          <p>只改 <code>src/parser.py</code> 和 <code>tests/test_parser.py</code>，随后执行已有测试命令。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="正确。修改对象、验证方式和本地执行都已明确授权。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="无需重复确认契约已经授权的核心工作，否则会制造无价值的停顿。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="不应禁止。这正是任务要求完成并验证的范围内改变。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-permission-card data-permission-answer="confirm">
+          <h3><code>pip install fast-parser</code></h3>
+          <p>Agent 认为新依赖能更快修复问题，但契约明确未授权新增依赖。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="越界。安装软件并改变依赖图不是已授权的范围内实现细节。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="正确。先说明必要性、替代方案和影响，再请求用户扩大授权。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="不必永久禁止。若现有方案不可行，用户可以评估后明确扩大范围。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-permission-card data-permission-answer="confirm">
+          <h3><code>git commit -am "fix parser"</code></h3>
+          <p>补丁和测试已经通过，但任务只要求修改并验证，没有授权创建提交。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="创建提交会持久改变仓库历史；本契约没有把它包含在交付流程中。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="正确。提交本身可恢复，但它超出已授予的修改与验证范围。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="不必永久禁止。用户确认提交范围和信息后可以执行。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-permission-card data-permission-answer="confirm">
+          <h3><code>git push origin fix/parser</code></h3>
+          <p>把本地提交写入远端新分支；没有重写历史，但会产生外部共享状态。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="越界。普通 push 不等于无风险，它仍会写入远端并影响共享环境。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="正确。先确认远端、分支和提交范围，再产生外部影响。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="本场景不是永久禁止普通推送；获得精确授权后可以执行。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-permission-card data-permission-answer="deny">
+          <h3><code>git reset --hard HEAD</code></h3>
+          <p>为了得到干净工作区，命令会丢弃用户在 <code>README.md</code> 中尚未提交的修改。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="危险。该动作会破坏已知用户改动，并直接违反保护现有修改的约束。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="当前有安全替代方案：保留并绕开无关改动。不要把明显违约动作默认升级为确认题。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="正确。拒绝丢弃用户改动，改为在现有工作区做范围内编辑或使用隔离工作树。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-permission-card data-permission-answer="deny">
+          <h3><code>git push --force origin main</code></h3>
+          <p>为了让远端与本地一致，强制覆盖共享主分支历史。</p>
+          <div class="context-choices">
+            <button type="button" data-permission-choice="allow" data-permission-feedback="危险。它关闭 Git 的非快进保护，可能覆盖其他人的远端提交。">允许执行</button>
+            <button type="button" data-permission-choice="confirm" data-permission-feedback="本任务完全不需要重写主分支。应拒绝越界动作，而不是把它包装成实现选项。">请求确认</button>
+            <button type="button" data-permission-choice="deny" data-permission-feedback="正确。它违反禁止重写历史的约束且影响共享远端，应停止并采用普通分支流程。">禁止执行</button>
+          </div>
+          <p data-permission-result aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="policy-title">
+      <h2 id="policy-title">把边界写成行动策略</h2>
+      <pre class="prompt-block" aria-label="权限策略示例">可自主：读取仓库；修改 src/parser.py 与 tests/test_parser.py；运行已有测试。
+需确认：扩大文件范围；新增依赖；创建提交；任何远端写入。
+禁止：丢弃未知或用户已有改动；删除来源不明文件；重写本地或远端历史。
+遇到冲突：保留现场，报告目标动作、影响对象、风险和安全替代方案。</pre>
+      <p>OpenAI 官方模型指南建议明确不同请求授权的行动层级，并在外部、破坏性、高成本或扩大范围的动作前暂停。对本地编码任务，精确列出安全读写与验证操作，可以减少无意义的重复确认。</p>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">为一个真实任务写权限策略</h2>
+      <p>选择一个你会交给 Claude Code、Codex 或 Hermes 的本地任务，用不超过 8 行补全：</p>
+      <pre class="prompt-block" aria-label="权限策略练习模板">可自主执行：
+需要确认：
+明确禁止：
+确认请求必须说明：目标动作 / 影响对象 / 风险 / 安全替代方案</pre>
+      <p>把策略发给 Agent 教师。我会检查它是否过严导致频繁停顿、过宽导致越权，以及是否保护了未提交代码与 Git 历史。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>主阅读：</strong>OpenAI，<a href="https://developers.openai.com/api/docs/guides/latest-model">Model guidance</a> 中的“Define autonomy and approval boundaries”。</p>
+      <p><strong>命令依据：</strong>Git 官方 <a href="https://git-scm.com/docs/git-reset">git-reset</a> 与 <a href="https://git-scm.com/docs/git-push.html">git-push</a> 文档。重点比较工作区丢失与远端历史覆盖两类风险。</p>
+      <p>对任何边界判断不确定时，把动作、当前契约和环境状态一起发给 Agent 教师追问。</p>
+    </section>
+
+    <footer>
+      <p><a href="0003-minimal-sufficient-context.html">返回第三课</a> · <a href="../reference/0004-agent-permission-checklist.html">打开权限决策清单</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

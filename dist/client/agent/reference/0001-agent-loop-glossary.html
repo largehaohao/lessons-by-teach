@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用于分析 AI Agent 执行轨迹的七要素速查。">
+  <title>Agent 核心循环速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · Agent 基础</p>
+      <h1>Agent 核心循环速查</h1>
+      <p class="lede">用七个问题阅读任何 Agent 的执行轨迹：它要什么、知道什么、能做什么、做了什么、看见什么、记住什么，以及何时停下。</p>
+    </header>
+
+    <section aria-labelledby="terms-title">
+      <h2 id="terms-title">七个分析要素</h2>
+      <dl class="term-grid">
+        <dt id="goal">目标</dt>
+        <dd>Agent 要改变的外部状态，以及判断完成的可观察标准。</dd>
+
+        <dt id="context">上下文</dt>
+        <dd>当前决策可见的信息，包括用户要求、代码、规则、历史和工具返回。</dd>
+
+        <dt id="tools">工具</dt>
+        <dd>Agent 获准调用的外部能力；工具接口决定它能观察什么、改变什么。</dd>
+
+        <dt id="action">行动</dt>
+        <dd>Agent 对环境发出的可执行选择，例如读取文件、运行测试或提交补丁。</dd>
+
+        <dt id="observation">观察</dt>
+        <dd>环境对行动返回的事实，例如文件内容、退出码、测试失败或权限错误。</dd>
+
+        <dt id="state">状态</dt>
+        <dd>跨步骤保留的任务进度、产物、约束与未解决问题。</dd>
+
+        <dt id="stop">停止条件</dt>
+        <dd>结束、暂停或交还人工判断的规则，包括成功、阻塞、预算和风险边界。</dd>
+      </dl>
+    </section>
+
+    <section class="callout" aria-labelledby="loop-title">
+      <h2 id="loop-title">核心循环</h2>
+      <p>读取目标与当前状态 → 依据上下文选择工具和行动 → 从环境取得观察 → 更新状态 → 检查停止条件 → 未停止则进入下一轮。</p>
+      <p><strong>边界：</strong>这是本课程用于分析执行轨迹的分析框架，不是行业唯一分类法。模型是循环中的决策引擎，环境通过观察影响下一步。</p>
+    </section>
+
+    <section aria-labelledby="diagnose-title">
+      <h2 id="diagnose-title">失败时先问</h2>
+      <p>目标是否可验证？关键上下文是否缺失？工具是否既能观察也能行动？观察是否被正确写回状态？停止条件是否过早、过晚或根本不存在？</p>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">依据</h2>
+      <p>“行动—观察”视角可追溯至 <a href="https://arxiv.org/abs/2210.03629">ReAct 原始论文</a>；工程中的 Agent 循环、环境反馈与停止条件可参阅 Anthropic 的 <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0001-agent-core-loop.html">返回第一课：把 Agent 看成一个受控循环</a></p>
+    </footer>
+  </main>
+</body>
+</html>

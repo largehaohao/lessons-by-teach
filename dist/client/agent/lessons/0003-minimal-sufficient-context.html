@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="为 Agent 构造最小充分上下文：首轮提供高信号信息，其余内容按需检索。">
+  <title>第三课：给 Agent 最小充分上下文</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/context-selector.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第三课 · 约 15 分钟</p>
+      <h1>给 Agent 最小充分上下文</h1>
+      <p class="lede">本课的胜利标准：面对一堆候选信息，你能决定哪些首轮提供、哪些按需检索、哪些暂不提供。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>任务契约已经定义了目标、范围与验收方式，为什么 Agent 仍然可能做错？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>契约定义“要到哪里”，但 Agent 仍需要当前环境的直接证据与入口线索，才能判断“现在在哪里”和下一步该观察什么。缺少证据会猜测；塞入过多无关材料又会稀释注意力。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="scenario-title">
+      <h2 id="scenario-title">场景：重试造成重复订单</h2>
+      <p>一个 FastAPI 服务在客户端超时重试时偶尔生成两笔订单。任务契约要求：复现并修复重复创建，不改变公开 API，不新增依赖，用失败测试和完整测试套件证明结果。</p>
+      <p>你手上还有 420 个仓库文件、生产日志、旧架构文档和很长的历史聊天。上下文窗口放得下，不代表都值得现在放进去。</p>
+    </section>
+
+    <section id="three-buckets" aria-labelledby="buckets-title">
+      <h2 id="buckets-title">三个桶，不是一个大包</h2>
+      <dl class="term-grid">
+        <dt>首轮提供</dt>
+        <dd>会直接改变第一次决策的稳定规则、当前证据和轻量入口线索。</dd>
+
+        <dt>按需检索</dt>
+        <dd>可能相关、但尚未证明必要的信息；给路径、符号或查询能力，让 Agent 在观察后取用。</dd>
+
+        <dt>暂不提供</dt>
+        <dd>重复、过时、无关或含敏感信息的材料；删除、脱敏，或等到出现明确需求再处理。</dd>
+      </dl>
+      <div class="callout">
+        <p><strong>核心原则：</strong>首轮上下文不是“所有可能有用的信息”，而是“足以做出下一次正确决策的信息”。</p>
+      </div>
+    </section>
+
+    <section id="context-lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">上下文分拣实验</h2>
+      <p>逐项判断。错误不会扣分；反馈解释的是当前场景中的决策，而不是永远固定的分类。</p>
+
+      <div class="context-lab">
+        <article class="context-card" data-context-card data-context-answer="now">
+          <h3>已确认的任务契约</h3>
+          <p>目标、允许修改的范围、兼容约束、交付物与可执行验证方式，共 12 行。</p>
+          <div class="context-choices">
+            <button type="button" data-context-choice="now" data-context-feedback="正确。它稳定地约束整个任务，并直接影响首轮计划。">首轮提供</button>
+            <button type="button" data-context-choice="later" data-context-feedback="太晚。Agent 在第一次行动前就需要目标、边界和验收方式。">按需检索</button>
+            <button type="button" data-context-choice="omit" data-context-feedback="不应丢弃。没有契约，Agent 必须猜目标、边界和完成条件。">暂不提供</button>
+          </div>
+          <p data-context-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-context-card data-context-answer="now">
+          <h3>一次失败的直接证据</h3>
+          <p>同一幂等键对应两个订单 ID 的脱敏日志片段，以及期望“一键一单”的说明。</p>
+          <div class="context-choices">
+            <button type="button" data-context-choice="now" data-context-feedback="正确。它说明当前状态与期望状态的差异，可以指导复现。">首轮提供</button>
+            <button type="button" data-context-choice="later" data-context-feedback="证据已知且很小，延后会让首轮探索缺少明确故障信号。">按需检索</button>
+            <button type="button" data-context-choice="omit" data-context-feedback="不应丢弃这段已脱敏的直接证据；它比故障描述更具体。">暂不提供</button>
+          </div>
+          <p data-context-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-context-card data-context-answer="now">
+          <h3>入口路径与符号名</h3>
+          <p><code>app/orders.py:create_order</code>、路由测试路径，以及允许 Agent 自主搜索调用者的说明。</p>
+          <div class="context-choices">
+            <button type="button" data-context-choice="now" data-context-feedback="正确。轻量指针能缩短首次搜索，又保留按观察逐层展开的空间。">首轮提供</button>
+            <button type="button" data-context-choice="later" data-context-feedback="可以检索，但这些已知入口很小，首轮提供能避免无谓的仓库级搜索。">按需检索</button>
+            <button type="button" data-context-choice="omit" data-context-feedback="完全省略已知入口会增加探索成本；提供指针不等于粘贴整个文件。">暂不提供</button>
+          </div>
+          <p data-context-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-context-card data-context-answer="later">
+          <h3>两年前的重试架构 ADR</h3>
+          <p>文档可能解释原始语义，但代码、测试和产品规则此后都可能变化。</p>
+          <div class="context-choices">
+            <button type="button" data-context-choice="now" data-context-feedback="信息可能有用，但首轮加入过时材料会让它与当前证据竞争注意力。">首轮提供</button>
+            <button type="button" data-context-choice="later" data-context-feedback="正确。先读当前代码与测试；遇到语义冲突时再取用，并核验是否仍有效。">按需检索</button>
+            <button type="button" data-context-choice="omit" data-context-feedback="永久丢弃过早。它可能解释关键设计意图，适合保留路径后按需核验。">暂不提供</button>
+          </div>
+          <p data-context-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-context-card data-context-answer="omit">
+          <h3>整个仓库的 420 个文件</h3>
+          <p>把所有文件内容一次性粘贴到会话中；Agent 本来就拥有文件搜索与读取工具。</p>
+          <div class="context-choices">
+            <button type="button" data-context-choice="now" data-context-feedback="过量。可访问不等于必须预载；无关代码会稀释当前故障信号。">首轮提供</button>
+            <button type="button" data-context-choice="later" data-context-feedback="不需要把整个仓库作为单个检索结果；应让 Agent 做小范围、针对性的搜索。">按需检索</button>
+            <button type="button" data-context-choice="omit" data-context-feedback="正确。暂不粘贴全部内容，保留搜索工具与仓库结构，让 Agent 渐进披露。">暂不提供</button>
+          </div>
+          <p data-context-result aria-live="polite"></p>
+        </article>
+
+        <article class="context-card" data-context-card data-context-answer="omit">
+          <h3>登录模块的 200 轮旧聊天</h3>
+          <p>聊天包含已解决的登录故障、重复命令输出和与订单无关的讨论。</p>
+          <div class="context-choices">
+            <button type="button" data-context-choice="now" data-context-feedback="这是明显噪声，会增加成本并把注意力引向无关模块。">首轮提供</button>
+            <button type="button" data-context-choice="later" data-context-feedback="没有已知路径表明它与订单重复创建有关，不值得列入检索计划。">按需检索</button>
+            <button type="button" data-context-choice="omit" data-context-feedback="正确。删除无关历史；若其中有通用规则，应提炼到独立项目说明中。">暂不提供</button>
+          </div>
+          <p data-context-result aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="method-title">
+      <h2 id="method-title">最小充分上下文的组装顺序</h2>
+      <ol>
+        <li><strong>固定方向：</strong>放入任务契约、权限边界和验证要求。</li>
+        <li><strong>锚定现实：</strong>放入最小的当前直接证据。</li>
+        <li><strong>给出地图：</strong>提供已知路径、符号、查询或链接，不预载全部内容。</li>
+        <li><strong>允许展开：</strong>明确 Agent 可以用哪些工具继续观察。</li>
+        <li><strong>持续修剪：</strong>压缩重复历史，丢弃失效结果，保留决定与未解决问题。</li>
+      </ol>
+      <p>OpenAI 官方模型指南建议删除重复指令、只暴露任务相关工具，并随着会话增长持续跟踪上下文。Anthropic 将有效上下文概括为尽可能小的高信号 token 集合，并推荐用轻量引用进行 just-in-time 检索。</p>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写一份首轮上下文简报</h2>
+      <p>不要复制上面的材料。根据场景，用自己的话压缩成最多 10 行：</p>
+      <pre class="prompt-block" aria-label="首轮上下文简报模板">任务契约摘要：
+当前直接证据：
+已知入口线索：
+允许使用的检索工具：
+暂不提供及原因：</pre>
+      <p>把简报发给 Agent 教师。我会检查每一行是否会改变首轮决策、能否延迟检索，以及是否混入重复、过时或敏感信息。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>主阅读：</strong>Anthropic，<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a>。重点阅读 effective context 与 context retrieval 两节。</p>
+      <p><strong>延伸：</strong>OpenAI，<a href="https://developers.openai.com/api/docs/guides/latest-model">Model guidance</a>。重点阅读“Favor leaner prompts”。</p>
+      <p>哪里不清楚，直接把你的选择和理由发给 Agent 教师追问。</p>
+    </section>
+
+    <footer>
+      <p><a href="0002-agent-task-contract.html">返回第二课</a> · <a href="0004-agent-permission-checkpoints.html">进入第四课</a> · <a href="../reference/0003-context-selection-checklist.html">打开上下文选择清单</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程 5: 两套生态的取舍 — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Lesson 5 · 决策</div>
+    <h1>两套生态的取舍:主骨架 + 缺口补丁</h1>
+    <p class="lesson-nav"><a href="0004-main-flow-in-practice.html">← 课程 4: 主流程实战</a> · <a href="0006-skill-library-engineering.html">下一课: 自己的 skill 库 →</a></p>
+  </header>
+
+  <p>你装了 17 个 Matt 的 skill + 14 个 superpowers 的 skill。问题从来不是"哪套更好",而是<strong>哪套当主骨架、缺口怎么补</strong>。这一课用前三课的工具(解剖法、六条铁律)做一次真正的取舍——并给你一张可以直接填的决定表。</p>
+
+  <h2>一、先盘点:重叠在哪</h2>
+
+  <p>两套生态在你的安装里其实只重叠五个功能区,其余都是各自独有:</p>
+
+  <table>
+    <tr><th>功能区</th><th>Matt(已装 ⓘ / 缺)</th><th>superpowers(已装)</th></tr>
+    <tr><td>想法访谈</td><td>grilling ⓘ · grill-with-docs ⓘ</td><td>brainstorming</td></tr>
+    <tr><td>计划与拆分</td><td>to-spec ⓘ · to-tickets ⓘ · wayfinder ⓘ</td><td>writing-plans · executing-plans</td></tr>
+    <tr><td>实现纪律</td><td>tdd(缺)</td><td>test-driven-development</td></tr>
+    <tr><td>代码审查</td><td>code-review(缺)</td><td>requesting-code-review · receiving-code-review</td></tr>
+    <tr><td>调试</td><td>diagnosing-bugs(缺)</td><td>systematic-debugging</td></tr>
+  </table>
+
+  <p>各自独有(没有竞争者,直接保留):<strong>Matt 独有</strong> — setup-matt-pocock-skills、agent-handoff、research、prototype、domain-modeling、codebase-design、improve-codebase-architecture、karpathy-guidelines、teach、wait-what、find-skills;<strong>superpowers 独有</strong> — writing-skills、using-git-worktrees、dispatching-parallel-agents、verification-before-completion、finishing-a-development-branch。</p>
+
+  <p class="callout">代价是真的:两套都被 opencode 加载,每个会话里约 30 条 description 常驻上下文;而"记得还有另一套"占的是你的认知负载。重叠处不取舍,等于每处都付双份、拿一份。</p>
+
+  <h2>二、三个比较维度</h2>
+
+  <h3>维度 1:词汇一致性</h3>
+  <p>Matt 的实现纪律讲 <em>deep module、seam</em>(codebase-design 词汇),spec 模板也要求"探明测试接缝";superpowers 的 TDD 讲 <em>Iron Law</em>。如果你的 spec 是 Matt 写的,却用 superpowers 的纪律实现,agent 要在一段话里切换两套词汇——不是不能,是每次切换都有损耗。</p>
+
+  <h3>维度 2:真源一致性</h3>
+  <p>Matt 生态的真源是 <strong>issue tracker</strong>:spec 和 ticket 都发布到那里,implement 从 ticket 开工,code-review 对照 spec 审查。superpowers 的真源是<strong>会话内计划文档</strong>(writing-plans 的产物)。谁当骨架,看你的工作流把真源放在哪——你打算在 GitHub/issues 里跟踪工作,骨架就该是 Matt;你习惯一份 markdown 计划贯穿一个会话,骨架就是 superpowers。</p>
+
+  <h3>维度 3:声音强度</h3>
+  <p>superpowers 是铁律派:"NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST"、"NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST";Matt 是流程派:编号步骤、安静推进、检查点等你确认。前者适合你信"纪律靠力度",后者适合你信"流程靠结构"。</p>
+
+  <h2>三、缺口的性质:implement 是组合拳</h2>
+
+  <p>注意一个结构事实:Matt 的 <code>implement</code> 不是独立纪律,它<strong>内部驱动 tdd、收尾跑 code-review</strong>——三个 skill 是一套组合拳。缺口的补法因此不是"各自挑顺眼的",而是三个一起决定:</p>
+
+  <ul>
+    <li><strong>方案 A(推荐):补装 Matt 原版</strong>。一条命令:<code>npx skills@latest add mattpocock/skills</code>,勾上 tdd、code-review、diagnosing-bugs、triage、implement、ask-matt、resolving-merge-conflicts、wizard。词汇、真源、检查点全部一致,implement 开箱即用。代价:多 8 个文件,无。</li>
+    <li><strong>方案 B:superpowers 顶替</strong>。用 test-driven-development + requesting-code-review + systematic-debugging 各自为战。零安装,但每次实现/审查都要向 agent 解释"参考哪个 spec、按哪套词汇"——混搭的税在每个会话里重复收取。</li>
+    <li><strong>方案 C:缺口自己写</strong>(课程 3 练过)。最贴合你的需求,但要维护,且 implement 的组合性要自己搭。适合"我明确知道我要什么"之后,不适合现在。</li>
+  </ul>
+
+  <p class="callout win">推荐逻辑:你的主骨架是 Matt(to-spec/to-tickets 已装且以 issue tracker 为真源),那组合拳的三件套就该同源。superpowers 的独有工具(writing-skills、worktrees、parallel-agents、verification)保留,重叠区的五个功能让位给 Matt——一次安装,从此每个会话只付一份认知负载。</p>
+
+  <h2>四、验证:决策测验</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">两套生态重叠的五处,正确的处理方式?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:每处重叠显式选一套,别随机应变。">每处重叠显式取舍</button>
+      <button class="quiz-opt" data-fb="错:全保留=每处付双份拿一份。">全部保留随机应变</button>
+      <button class="quiz-opt" data-fb="错:取舍依据是架构,不是名字。">只留名字好听的</button>
+      <button class="quiz-opt" data-fb="错:独有工具没有竞争,不必删。">全部删掉只留一套</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">Matt 的 implement 内部驱动 tdd、收尾跑 code-review。这意味着?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:组合拳三件套同源,词汇和检查点才一致。">三者最好同源同词汇</button>
+      <button class="quiz-opt" data-fb="错:它们是同一套流程的零件,不是孤立的。">三者互不相关</button>
+      <button class="quiz-opt" data-fb="错:review 对照的正是 spec 的测试决策。">实现与审查无关</button>
+      <button class="quiz-opt" data-fb="错:tdd 的接缝词汇来自 codebase-design。">测试可以独立选择</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">两套全装且不取舍,最大的代价是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:常驻上下文双份,你还得多记一套。">上下文和认知双负载</button>
+      <button class="quiz-opt" data-fb="错:skill 都是文本文件,体积可忽略。">磁盘空间占用</button>
+      <button class="quiz-opt" data-fb="错:安装是一次性的,不是持续成本。">安装时间变长</button>
+      <button class="quiz-opt" data-fb="错:名字互不冲突,问题不在这。">命令名字冲突</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">diagnosing-bugs 与 systematic-debugging 的共同纪律是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:一个要反馈循环先变红,一个要根因先行,都是先查后修。">都先查根因再修</button>
+      <button class="quiz-opt" data-fb="错:它们都反对靠事后总结兜底。">都靠事后写总结</button>
+      <button class="quiz-opt" data-fb="错:快速打补丁正是两者都禁止的。">都优先快速打补丁</button>
+      <button class="quiz-opt" data-fb="错:两者都让 agent 自动排查。">都依赖人工手动测</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">决定"谁当主流程骨架"的首要依据是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:真源一致,整套流程才接得上。">真源一致的生态优先</button>
+      <button class="quiz-opt" data-fb="错:体积和取舍无关。">安装体积小的优先</button>
+      <button class="quiz-opt" data-fb="错:名气不改变架构事实。">作者名气大的优先</button>
+      <button class="quiz-opt" data-fb="错:文件数量不是决策依据。">文件数量少的优先</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">路由器 skill(ask-matt)能解决两套生态的什么问题?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:手动 skill 多了记不住,路由一个顶多个。">记不住手动 skill</button>
+      <button class="quiz-opt" data-fb="错:自动触发的冲突靠 description 措辞解决。">自动触发冲突</button>
+      <button class="quiz-opt" data-fb="错:词汇差异是写作问题,路由解决不了。">词汇不一致</button>
+      <button class="quiz-opt" data-fb="错:常驻的 description 靠修剪,不是路由。">上下文超载</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <h2>五、现在动手:填你的取舍表(10 分钟)</h2>
+
+  <p>复制这张表到你的 NOTES 或 AGENTS.md,逐行填:</p>
+
+<pre><code>## 我的 skill 生态取舍(课程 5)
+
+主骨架:   [ ] Matt(issue tracker 为真源)   [ ] superpowers(计划文档为真源)
+访谈:     用 [grilling 家族] 还是 [brainstorming]
+计划:     用 [to-spec/to-tickets] 还是 [writing-plans]
+实现:     [ ] 补装 Matt 三件套   [ ] superpowers 顶替   [ ] 自己写
+审查:     同上,三选一
+调试:     同上,三选一
+保留的独有工具: writing-skills / using-git-worktrees / dispatching-parallel-agents / verification-before-completion / 其他:______
+理由(一句话): ______________________________________</code></pre>
+
+  <p>填完发给老师(我)——如果你选了方案 A,我可以当场帮你跑补装命令,然后删掉重叠区的 superpowers 技能。</p>
+
+  <h2>六、主要阅读来源</h2>
+  <ul class="refs">
+    <li><a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL-MECHANICS.md">SKILL-MECHANICS.md</a> — 触发方式与路由器 skill 的原始论述。</li>
+    <li><a href="file:///Users/zhanghao/.cache/opencode/packages/superpowers@git+https:/github.com/obra/superpowers.git/node_modules/superpowers/skills/test-driven-development/SKILL.md">本地 superpowers test-driven-development(对照样本)</a> — 铁律派的声音,和 Matt 的 tdd 并排读。</li>
+    <li><a href="../reference/skill-map.html">技能地图</a> — 主流程与组合拳的依赖关系。</li>
+  </ul>
+
+  <hr>
+  <p class="callout"><strong>下一步?</strong> 生态定了,你的使命还剩最后一环:<a href="0006-skill-library-engineering.html">自己的 skill 库</a>——怎么把你写的 skill 变成一套像 Matt 那样可以维护、可以发布的库。有任何不懂的,现在就问老师(我)。</p>
+
+</main>
+</body>
+</html>

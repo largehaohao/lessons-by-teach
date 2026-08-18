@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课:TDD 深潜</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<h1>第 4 课:TDD 深潜</h1>
+<p class="lesson-meta">课程 0004 · 预估 15 分钟 · 前置:<a href="0001-认识-superpowers.html">第 1 课</a> · 配套:<a href="../reference/superpowers-速查表.html">速查表</a></p>
+
+<p>TDD 是 Superpowers 里被引用最多的 skill —— writing-plans 的每个任务都按它编排,SDD 的每个实现者都被它约束,修 bug 也走它。这一课把 RED-GREEN-REFACTOR 的每一步验证挖透,再讲清楚"怎么写出诚实的好测试"(writing-good-tests 参考文档)。</p>
+
+<h2>为什么是铁律</h2>
+
+<blockquote><p><strong>铁律:没有先失败的测试,就没有生产代码。先写了代码?删掉重来,没有例外。</strong><br>
+<strong>核心原则:如果你没亲眼看到测试失败,你就不知道它测的是不是对的东西。</strong></p></blockquote>
+
+<p>"违反规则的字面,就是违反规则的精神。" 先写代码再补测试的人,测试总是立即通过 —— 而"立即通过"证明不了任何东西:它可能测错了行为、测了实现细节、漏了你想不起的边界。测试先行强制你经历那次失败,从此你<strong>知道</strong>它抓得住 bug。</p>
+
+<p>铁律没有例外清单,只有三个必须问搭档的例外:一次性原型、生成代码、配置文件。"就这一次跳过 TDD"?那是合理化,不是例外。</p>
+
+<h2>RED-GREEN-REFACTOR:每一步都有强制验证</h2>
+
+<h3>RED —— 写失败测试</h3>
+<p>一次写<strong>一个</strong>最小测试,展示应该发生什么。要求:一个行为(名字里有"and"就拆开)、清晰的名字、测真实代码(能不用 mock 就不用)。</p>
+<p><strong>强制验证 —— Verify RED,永远不许跳过:</strong></p>
+<pre><code>npm test path/to/test.test.ts</code></pre>
+<p>确认三点:</p>
+<ul>
+<li>测试<strong>失败</strong>,不是报错;</li>
+<li>失败信息符合预期;</li>
+<li>失败是因为功能缺失,而不是笔误。</li>
+</ul>
+<p>测试通过了?你测的是已有行为 —— 改测试。测试报错?修好重跑,直到它以正确的方式失败。</p>
+
+<h3>GREEN —— 最小代码</h3>
+<p>写通过测试所需的<strong>最简单</strong>的代码。不加功能、不重构别处、不"顺手改进"。反例:一次给重试函数配上可配置的 maxRetries/backoff/onRetry —— 那是 YAGNI,不是 GREEN。</p>
+<p><strong>强制验证 —— Verify GREEN:</strong></p>
+<pre><code>npm test path/to/test.test.ts</code></pre>
+<p>确认:测试通过、<strong>其他测试也没坏</strong>、输出干净(无错误无警告)。测试失败?改代码,不改测试。别的测试坏了?现在修,不留到以后。</p>
+
+<h3>REFACTOR —— 绿了才能清理</h3>
+<p>只有在 GREEN 之后:去重复、改好名字、抽 helper。保持测试绿,不加行为。然后写<strong>下一条</strong>失败测试,进入下一功能。</p>
+
+<div class="card amber">
+<p class="card-title">验证节奏的本质</p>
+<p>整个循环就是反复"亲眼看到":看到它失败、看到它通过、看到重构后仍然通过。任何一步用"我觉得""应该"代替"运行 + 看输出",循环就断了 —— 那就不是 TDD,是写了点测试的随手编码。</p>
+</div>
+
+<h2>writing-good-tests:怎么写出诚实的测试</h2>
+
+<p>这份参考文档(v6.2.0 重写)的<strong>两条总原则</strong>:</p>
+<blockquote><p>1. 每条测试命名它抓的破坏<br>2. 每条测试练习真实的东西</p></blockquote>
+
+<h3>原则一:命名它抓的破坏</h3>
+
+<p>写测试体之前先回答:<strong>什么生产改动会让这条测试失败 —— 那个改动是 bug 还是决策?</strong>抓错分支、缺副作用、错参数、边界、契约破坏 —— 这才是测试的位置。</p>
+
+<p>由此引出四条操作规则:</p>
+
+<p><strong>规则 1 · 期望值独立推导。</strong>期望值绝不能用被测代码(或其 helper)计算 —— 同一份逻辑算两边,恒真:</p>
+<pre><code>// ❌ 镜像断言:同一个 builder 算两边,永远为真
+const expected = buildSearchQuery({ tag: 'urgent' });
+expect(buildSearchQuery({ tag: 'urgent' })).toBe(expected);
+
+// ✅ 手算字面量
+expect(buildSearchQuery({ tag: 'urgent' })).toBe('tag:"urgent"');</code></pre>
+
+<p><strong>规则 2 · 不做"变更探测器"。</strong>如果只有<em>有意的决策</em>能让测试失败(常量的值、精确文案、私有结构),它会在重构时乱报、在 bug 时睡觉。测<strong>依赖该决策的行为</strong>:不写 <code>expect(MAX_RETRIES).toBe(5)</code>,而写"失败的调用被重试 5 次,第 6 次不再发生"。</p>
+
+<p><strong>规则 3 · 测行为,不测文本。</strong>断言脚本/配置里含某一行 = 只证明源码是源码。用受控输入运行脚本,断言输出、副作用、退出码。给人看的文档不配测试;指导 agent 的文档由消费方行为来测。</p>
+
+<p><strong>规则 4 · 测你的边界契约,不测框架。</strong>测你注册的路由、发出的查询、产出的 payload。断言"router 调用了已注册的 handler" —— 那是框架的测试。构造函数、getter、常量、平凡转发,只有它们真的做校验/规范化/默认值/派生/强制/副作用时才配测试。</p>
+
+<h3>原则二:练习真实的东西</h3>
+
+<p><strong>规则 5 · mock 挣不到断言。</strong>mock 断言在 mock 存在时通过、删掉就失败 —— 它根本没测组件:</p>
+<pre><code>// ❌ mock 存在性
+expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
+
+// ✅ 真实行为
+expect(screen.getByRole('navigation')).toBeInTheDocument();</code></pre>
+
+<p>如果非 mock 不可:<strong>在正确层级 mock</strong> —— 先弄清真实方法的所有副作用,只 mock 慢的/外部的层级,测试依赖的东西保持真实。mock 响应要<strong>完整镜像真实结构</strong>(所有字段,不是测试只读的那几个 —— 部分 mock 在下游读缺失字段时静默失败)。测试专用清理方法放<strong>测试工具</strong>,永远不进生产类。mock 配置膨胀到超过测试逻辑时,直接换真实组件的集成测试。</p>
+
+<h3>收尾:变异检查(Mutation Check)</h3>
+
+<p>写完测试,<strong>在心里变异生产代码</strong>,每种现实变异至少一条测试要失败:</p>
+<ul>
+<li>错常量 / 错参数</li>
+<li>错误分支处理</li>
+<li>缺失状态变更或副作用</li>
+<li>空/默认返回</li>
+<li>缺零值、空、nil、未授权、畸形输入的校验</li>
+</ul>
+<p>没有任何测试抓得到的变异 = 行为没被保护,或测试是同义反复。</p>
+
+<h2>常见合理化借口(节选)</h2>
+
+<table>
+<tr><th>借口</th><th>现实</th></tr>
+<tr><td>"太简单了,不用测"</td><td>简单代码也会坏。测试 30 秒。</td></tr>
+<tr><td>"我之后补测试"</td><td>后写的测试立即通过,证明不了任何东西 —— 你没看过它失败,就没证明它能抓 bug。</td></tr>
+<tr><td>"我已经手动测过了"</td><td>手动测试无记录、不能重跑、压力下易漏。自动化每次以同样方式跑。</td></tr>
+<tr><td>"删掉 X 小时的工作太浪费"</td><td>沉没成本谬误。真正的浪费是留着无法信任的代码。</td></tr>
+<tr><td>"先留作参考,再写测试"</td><td>你会去改它。那就是后测。删就是删。</td></tr>
+<tr><td>"TDD 会拖慢我"</td><td>TDD 才是务实路径:提交前抓 bug、防回归、无惧重构。省事 = 线上调试,更慢。</td></tr>
+</table>
+
+<p>红旗(出现即停止、删掉重来):代码先于测试、测试后补、测试立即通过、说不清测试为什么失败、"就这一次"、已手动测过、把"精神"当借口、留作参考、沉没成本、"TDD 太教条"。<strong>全部意味着:删代码,用 TDD 重来。</strong></p>
+
+<h2>主资源(建议读)</h2>
+<p>本地 <code>~/.claude/plugins/cache/claude-plugins-official/superpowers/6.3.0/skills/test-driven-development/writing-good-tests.md</code> —— 完整版含每个原则的闸门函数(gate function)和"警告信号"清单,写测试前值得重读。</p>
+
+<h2>练习:写测试的四个陷阱</h2>
+
+<div class="exercise">
+<h3>练习 · 给这段测试挑毛病(4 分钟)</h3>
+<pre><code>test('search query handles urgent tag', () => {
+  const expected = buildSearchQuery({ tag: 'urgent' });
+  expect(buildSearchQuery({ tag: 'urgent' })).toBe(expected);
+});
+
+test('sidebar renders', () => {
+  expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
+});
+
+test('max retries is 5', () => {
+  expect(MAX_RETRIES).toBe(5);
+});</code></pre>
+<p>三条测试各违反了哪条规则?各该怎么改?</p>
+<p>对照:<a href="../reference/superpowers-速查表.html">速查表</a>的"写测试两条总原则"一节。</p>
+</div>
+
+<h2>自测(即时反馈)</h2>
+
+<div class="quiz" data-quiz>
+
+  <div class="quiz-question" data-answer="B">
+    <p class="q">1. Verify RED 时发现测试通过了,说明?</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="q1" value="A"> 实现已经存在,可以进入 GREEN</label></li>
+      <li><label><input type="radio" name="q1" value="B"> 你在测已有行为,应该改测试</label></li>
+      <li><label><input type="radio" name="q1" value="C"> 说明测试写得好</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="C">
+    <p class="q">2. "镜像断言"错在哪里?</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="q2" value="A"> 用了 mock,不真实</label></li>
+      <li><label><input type="radio" name="q2" value="B"> 测试名字太模糊</label></li>
+      <li><label><input type="radio" name="q2" value="C"> 期望值用被测代码计算,恒真</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">3. 测试 <code>expect(MAX_RETRIES).toBe(5)</code> 属于?</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="q3" value="A"> 变更探测器:只有有意决策会失败,该测依赖它的行为</label></li>
+      <li><label><input type="radio" name="q3" value="B"> 合法测试:常量就该被断言</label></li>
+      <li><label><input type="radio" name="q3" value="C"> 集成测试</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="B">
+    <p class="q">4. 变异检查发现"没有任何测试抓得到"某个变异,意味着?</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="q4" value="A"> 这个变异不现实,忽略</label></li>
+      <li><label><input type="radio" name="q4" value="B"> 行为没被保护,或测试是同义反复</label></li>
+      <li><label><input type="radio" name="q4" value="C"> 应该删掉那条测试</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+</div>
+
+<h2>这一课的收获</h2>
+<p>你现在应该能:<strong>说出铁律和三个例外</strong>,<strong>背出 RED-GREEN 的强制验证点</strong>(失败→通过→干净,每一步亲眼看到),<strong>识别四条写测试陷阱</strong>(镜像断言、变更探测器、测文本、mock 断言),<strong>会跑变异检查</strong>。</p>
+
+<p class="card">有任何不清楚的地方,直接问我 —— 比如"带我写一个完整 RED-GREEN-REFACTOR 演示",或者"什么是正确的 mock 层级,举个例子"。</p>
+
+<p class="lesson-nav"><a href="0003-调试与验证.html">← 第 3 课:调试与验证</a><a href="0005-工作区与收尾.html">第 5 课:工作区与收尾 →</a></p>
+
+</body>
+</html>

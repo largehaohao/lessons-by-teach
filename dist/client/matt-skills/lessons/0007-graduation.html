@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毕业课: 合成演练 — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Lesson 7 · 毕业</div>
+    <h1>合成演练:你指挥,老师看台</h1>
+    <p class="lesson-nav"><a href="0006-skill-library-engineering.html">← 课程 6: 自己的 skill 库</a> · <a href="../reference/skill-map.html">技能地图</a></p>
+  </header>
+
+  <p>六课的知识你都有了。毕业演出只有一条规则:<strong>每一个决定都由你做出</strong>——选流程、开口问、确认检查点、决定用什么实现纪律。老师在看台上,手里只有一张评分卡。演出结束,我们对着评分卡复盘,然后把你的学习记录写全。</p>
+
+  <h2>一、演出说明(brief)</h2>
+
+  <p>在你选定的真实仓库里,挑一个<strong>你确实想做</strong>的中等需求(比课程 4 的"小需求"再大一点:多会话、需要想清楚、能拆成 3–5 个 ticket)。演出流程:</p>
+
+  <ol>
+    <li><strong>开场抉择(1 分钟)</strong>:看着需求,说出它该走哪条路——主流程?wayfinder?还是直接动手?并给出一条理由。</li>
+    <li><strong>前置</strong>:确认仓库已 setup,没配就配。</li>
+    <li><strong>访谈</strong>:跑 grill-with-docs。<strong>你的任务</strong>:访谈里至少主动追问一次术语("这个词在 CONTEXT.md 里叫什么?"),至少否决一次 agent 的提议。</li>
+    <li><strong>规格</strong>:跑 to-spec,在接缝检查点停下来确认;检查 Implementation Decisions 无文件路径。</li>
+    <li><strong>分票</strong>:跑 to-tickets,对粒度/阻塞边提出至少一次质疑,再放行。</li>
+    <li><strong>实现决策</strong>:说出你用什么做 tdd/code-review(Matt 补装版 / superpowers 顶替 / 自己的库),并执行它。</li>
+    <li><strong>收尾</strong>:跑完一个 ticket 的实现后停下,对着评分卡自评,再叫老师。</li>
+  </ol>
+
+  <p class="callout">指挥台词长这样(直接抄):"<code>grill-with-docs</code>,关于 &lt;需求&gt;""这个词的定义和 CONTEXT.md 对不上,先解决""这个 ticket 的阻塞边我觉得不对,01 真的依赖 02 吗?""tdd 用什么——按上一课的决定来"。你指挥的是<strong>决定</strong>,不是打字。</p>
+
+  <h2>二、评分卡(反馈环)</h2>
+
+  <p>八项,每项"过/不过"。这正是 MISSION.md 里成功标准的展开——演出结束老师逐项对表:</p>
+
+  <table>
+    <tr><th>#</th><th>项</th><th>过 = 你做到了</th></tr>
+    <tr><td>1</td><td>流程选择</td><td>说得出为什么走这条路,而不是其他两条</td></tr>
+    <tr><td>2</td><td>前置配置</td><td>setup 产物存在,你知道它是什么</td></tr>
+    <tr><td>3</td><td>访谈主动性</td><td>主动追问过术语、否决过 agent 的提议</td></tr>
+    <tr><td>4</td><td>检查点</td><td>接缝确认停下来了,没有放行含糊的 spec</td></tr>
+    <tr><td>5</td><td>ticket 质量</td><td>自包含、端到端验收标准、阻塞边正确</td></tr>
+    <tr><td>6</td><td>词汇一致</td><td>全程用 CONTEXT.md 的语言说话(包括向老师复述)</td></tr>
+    <tr><td>7</td><td>上下文卫生</td><td>compact 发生在阶段边界,而且你知道为什么</td></tr>
+    <tr><td>8</td><td>生态决定被执行</td><td>你上一课选的实现纪律真的被用上了</td></tr>
+  </table>
+
+  <p>评分卡外,老师还会追问三个复盘问题:<strong>哪一步最反直觉?哪个产物和你想的不一样?下次你改什么?</strong></p>
+
+  <h2>三、终局测验:六课一次回收</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">拿不准该走哪条流程时,先做什么?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:路由器一句"哪个 skill 适合我"就分流了。">问路由器 ask-matt</button>
+      <button class="quiz-opt" data-fb="错:直接写是课程 1 警告的随机应变。">直接开始写代码</button>
+      <button class="quiz-opt" data-fb="错:同事没有你的 skill 清单。">问团队同事</button>
+      <button class="quiz-opt" data-fb="错:文档搜索不解决路由问题。">搜索文档资料</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">手动触发型 skill 的 description 写给谁?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:它不参与触发,是一行给人看的摘要。">人类用户</button>
+      <button class="quiz-opt" data-fb="错:自动触发型的才写给模型。">模型判断</button>
+      <button class="quiz-opt" data-fb="错:手动型的没有 description,别的 skill 调不到它。">其他 skill</button>
+      <button class="quiz-opt" data-fb="错:description 不负责文档。">文档生成</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">禁止规则要想成立,必须配什么?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:"别想大象"要靠正面目标把注意力拉走。">正面目标</button>
+      <button class="quiz-opt" data-fb="错:格式改变不了禁止的副作用。">大写强调</button>
+      <button class="quiz-opt" data-fb="错:编号步骤是结构,不是解药。">编号步骤</button>
+      <button class="quiz-opt" data-fb="错:示例代码不承担这职责。">示例代码</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">ticket 的验收标准应该长什么样?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:端到端可勾选,新会话的 agent 能独立判定。">端到端可勾选</button>
+      <button class="quiz-opt" data-fb="错:分层清单是水平切片思维。">分层实现清单</button>
+      <button class="quiz-opt" data-fb="错:文件路径会过时,也不该进 ticket。">文件路径清单</button>
+      <button class="quiz-opt" data-fb="错:行数是机械指标,不是行为。">行数要求</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">两套生态重叠区选型的第一依据是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:真源一致整套流程才接得上。">真源一致</button>
+      <button class="quiz-opt" data-fb="错:名气不改变架构事实。">名气大小</button>
+      <button class="quiz-opt" data-fb="错:安装简单不是取舍依据。">安装简单</button>
+      <button class="quiz-opt" data-fb="错:文件多少与决策无关。">文件多少</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">机械约束的正确处理是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:脚本管机制,skill 管判断。">写成脚本</button>
+      <button class="quiz-opt" data-fb="错:能强制的就不该占 agent 判断。">写进 skill</button>
+      <button class="quiz-opt" data-fb="错:口头提醒等于没有约束。">口头提醒</button>
+      <button class="quiz-opt" data-fb="错:README 是给人看的,不是约束。">README 说明</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <h2>四、演出之后</h2>
+
+  <p>老师(我)会做三件事:</p>
+  <ol>
+    <li>对着八项评分卡给结果,逐项说明证据;</li>
+    <li>和你一起更新 MISSION.md 的成功清单(勾掉达成项),写全学习记录(主流程已执行、取舍已执行);</li>
+    <li>根据复盘,告诉你毕业后的下一站——通常是三个方向之一:<strong>继续深化某条流程</strong>(如 wayfinder)、<strong>把自己的库发布出去</strong>(skills.sh 规范)、或<strong>去真实工作流里滚动使用</strong>。</li>
+  </ol>
+
+  <h2>五、主要阅读来源</h2>
+  <ul class="refs">
+    <li><a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md">ask-matt/SKILL.md</a> — 全流程的路由依据,开场抉择的参考答案。</li>
+    <li><a href="../reference/skill-map.html">技能地图</a> — 演出全程的对表。</li>
+    <li><a href="../MISSION.md">MISSION.md</a> — 评分卡的源头,演出后一起更新它。</li>
+  </ul>
+
+  <hr>
+  <p class="callout"><strong>开始之前</strong>:把评分卡先通读一遍——它就是这堂课的考试大纲。挑好仓库和需求,回来对老师说"开始",我们就进场。有任何不懂的,问老师(我)。</p>
+
+</main>
+</body>
+</html>

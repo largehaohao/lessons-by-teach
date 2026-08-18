@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>术语表 — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Reference · Glossary</div>
+    <h1>术语表</h1>
+    <p class="lesson-nav"><a href="../lessons/0001-skill-ecosystem-map.html">课程 1: 生态地图</a> · <a href="skill-map.html">技能地图</a> · <a href="../MISSION.md">使命</a></p>
+  </header>
+
+  <p>本课程所有课程、参考文档统一使用此术语表。括号内为英文原文。</p>
+
+  <h2>核心概念</h2>
+  <dl>
+    <dt><strong>skill(技能)</strong></dt>
+    <dd>一段写给 AI agent 的结构化指令(SKILL.md),含 frontmatter(名称、描述、触发方式)与正文流程。描述决定了 agent 何时自动调用它。</dd>
+
+    <dt><strong>flow(流程)</strong></dt>
+    <dd>多条 skill 串成的一条路径。多数工作沿一条主流程前进。</dd>
+
+    <dt><strong>user-invoked(用户主动调用)</strong></dt>
+    <dd>需要用户显式输入斜杠命令触发的 skill(如 <code>/to-spec</code>)。frontmatter 里通常有 <code>disable-model-invocation: true</code>。</dd>
+
+    <dt><strong>model-invoked(模型自动调用)</strong></dt>
+    <dd>由 agent 根据上下文自动触发的 skill(如 <code>tdd</code>)。判断依据是 frontmatter 的 description。</dd>
+
+    <dt><strong>on-ramp(入口匝道)</strong></dt>
+    <dd>产生工作的一种起点情形(bug、需求堆积、模糊大工程),并入主流程。</dd>
+
+    <dt><strong>vocabulary(词汇层)</strong></dt>
+    <dd>运行在其他 skill 之下的两层参考:<code>domain-modeling</code> 管领域语言,<code>codebase-design</code> 管模块设计词汇。</dd>
+
+    <dt><strong>primary source(一手来源)</strong></dt>
+    <dd>最权威的证据来源:issue、PR、spec、原型分支、官方文档。Matt 的 skill 反复强调"以一手来源为准,而非记忆或猜测"。</dd>
+
+    <dt><strong>HITL / AFK</strong></dt>
+    <dd>Human-in-the-loop(人在环中,需要与用户对话)与 Away-from-keyboard(无人值守,子代理后台执行)。</dd>
+  </dl>
+
+  <h2>工程文档与追踪</h2>
+  <dl>
+    <dt><strong>issue tracker(问题追踪器)</strong></dt>
+    <dd>issue 存放的地方:GitHub Issues、GitLab、Linear 或本地 markdown 文件(<code>.scratch/&lt;feature&gt;/issues/</code>)。由 <code>setup-matt-pocock-skills</code> 配置,是多数 skill 读写的"真源"。</dd>
+
+    <dt><strong>tracer-bullet ticket(曳光弹 ticket)</strong></dt>
+    <dd><code>to-tickets</code> 产出的最小可执行单元:一小块、自包含、含阻塞关系,一路打穿。</dd>
+
+    <dt><strong>blocking edge(阻塞边)</strong></dt>
+    <dd>ticket 之间的依赖关系:"X 阻塞 Y"。本地 tracker 写在文件里,真实 tracker 上变成原生阻塞链接。</dd>
+
+    <dt><strong>triage role(分诊角色)</strong></dt>
+    <dd><code>triage</code> 用的五个标签:<code>needs-triage</code>、<code>needs-info</code>、<code>ready-for-agent</code>、<code>ready-for-human</code>、<code>wontfix</code>。只用于"不是你创建的"issue。</dd>
+
+    <dt><strong>ADR(架构决策记录)</strong></dt>
+    <dd>Architectural Decision Record。记录难以逆转的决策,存放在 <code>docs/adr/</code>。</dd>
+
+    <dt><strong>CONTEXT.md(领域文档)</strong></dt>
+    <dd>项目的领域语言真源:术语表 + 领域模型 + 文档消费规则。由 <code>domain-modeling</code> 维护。</dd>
+  </dl>
+
+  <h2>流程内部术语</h2>
+  <dl>
+    <dt><strong>grilling(拷问式访谈)</strong></dt>
+    <dd>核心访谈原语:多轮追问、记录"前沿"(frontier)、事实是 agent 的职责而决策是用户的。被 grilling、grill-with-docs、triage、wayfinder 内部使用。</dd>
+
+    <dt><strong>smart zone(智能区)</strong></dt>
+    <dd>模型仍能清晰推理的上下文窗口(约 150k tokens)。超出后推理退化,应在阶段边界 compact。</dd>
+
+    <dt><strong>phase boundary(阶段边界)</strong></dt>
+    <dd>会话内两块工作之间的接缝。五个选项:Continue、<code>/clear</code>、<code>/handoff</code>、subagent、<code>/compact</code>。<code>/compact</code> 是默认,<code>/handoff</code> 只用于新 harness/目录/同事/中途分叉。</dd>
+
+    <dt><strong>deep module(深模块)</strong></dt>
+    <dd>codebase-design 的理想形态:小接口、大量行为藏在后面、位于干净接缝(seam)、可通过接口测试。</dd>
+
+    <dt><strong>seam(接缝)</strong></dt>
+    <dd>模块边界处可以替换实现的点,是测试和修改的入口。</dd>
+
+  <dt><strong>handoff(交接)</strong></dt>
+    <dd>写一个可移植的 markdown 文件,把工作状态从一次会话/一个目录/一个人移交给下一个,不依赖私有会话记忆。</dd>
+  </dl>
+
+  <h2>SKILL.md 解剖</h2>
+  <dl>
+    <dt><strong>frontmatter(元数据头)</strong></dt>
+    <dd>SKILL.md 开头的 YAML 块:<code>name</code>、<code>description</code>、<code>disable-model-invocation</code>、<code>argument-hint</code> 等。是 agent 的"购物标签"。</dd>
+
+    <dt><strong>description(描述)</strong></dt>
+    <dd>frontmatter 里最重要的字段:写清"什么场景、做什么",决定模型何时自动调用。写得含糊,skill 就永远不被触发。</dd>
+
+    <dt><strong>禁止规则(Do NOT)</strong></dt>
+    <dd>正文开头的行为约束。注意:writing-for-agents 认为禁止是失败模式——会把被禁概念拉进上下文。它只在"无法正面表述的硬护栏"时配出现,且必须紧跟正面目标(如 to-spec 的 "Do NOT interview the user — just synthesize what you already know")。</dd>
+
+    <dt><strong>检查点(checkpoint)</strong></dt>
+    <dd>流程中停下来等用户确认的步骤(如 to-spec 探明测试接缝后 "Check with the user...")。卡在关键决策点,防止 agent 一路狂奔。</dd>
+
+    <dt><strong>嵌入模板(embedded template)</strong></dt>
+    <dd>写在 SKILL.md 里的产出格式模板(spec 模板、ticket 模板),agent 照着填空。</dd>
+
+    <dt><strong>context pointer(上下文指针)</strong></dt>
+    <dd>agent 上下文里的一条引用,点名某份"上下文之外的材料"并写明伸手去拿的条件。skill 的 description 就是它的顶层指针:措辞决定触发可靠性,而不是目标内容。</dd>
+
+    <dt><strong>上下文负载 / 认知负载(context / cognitive load)</strong></dt>
+    <dd>两种成本:上下文负载 = 常驻材料每轮花费的 token 与注意力;认知负载 = 人需要记住"存在什么、何时用哪个"。选自动触发付前者,选手动触发付后者。</dd>
+
+    <dt><strong>leading word(锚点词)</strong></dt>
+    <dd>模型预训练里已有的词(tracer bullet、fog of war、tight loop),重复作 token 使用,免费锚定整片行为。自造词要付定义成本。</dd>
+
+    <dt><strong>completion criterion(完成标准)</strong></dt>
+    <dd>每个步骤结束的判定条件。两个属性:清晰性(分清做完没做完,防提前完工)与要求强度(逼出 legwork)。"理解了"是最弱的完成标准。</dd>
+
+    <dt><strong>no-op(废话指令)</strong></dt>
+    <dd>删掉也不改变 agent 行为的句子——它服从的是默认行为,付了负载没说事。测试是模型相对的:拿不准就跑一遍。</dd>
+
+    <dt><strong>router skill(路由器 skill)</strong></dt>
+    <dd>user-invoked 的 skill,列明其他 skill 各自何时用。认知负载堆到记不住时,你只需要记住它一个(如 ask-matt)。它只能指路,无法替用户触发别的 skill。</dd>
+  </dl>
+
+  <p class="callout warn">提醒:遇到任何不懂的词,直接问你的老师(agent)。术语表也会随课程增长。</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程 6: 自己的 skill 库 — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Lesson 6 · 图书馆</div>
+    <h1>自己的 skill 库:从 ~/.agents/skills 到公开仓库</h1>
+    <p class="lesson-nav"><a href="0005-ecosystem-tradeoffs.html">← 课程 5: 两套生态的取舍</a> · <a href="0007-graduation.html">毕业课: 合成演练 →</a></p>
+  </header>
+
+  <p>会写单个 skill(课程 3)不等于拥有一个库。库是另一种动物:它要组织、验证、维护、发布。这一课给你完整的工程化路线——从你电脑里的个人目录,到别人能用 <code>npx skills add</code> 装走的公开仓库。</p>
+
+  <h2>一、造还是不造:判据先行</h2>
+
+  <p>superpowers 的 <a href="file:///Users/zhanghao/.cache/opencode/packages/superpowers@git+https:/github.com/obra/superpowers.git/node_modules/superpowers/skills/writing-skills/SKILL.md">writing-skills</a> 给了一组干净的判据。值得造的:</p>
+  <ul>
+    <li>这个技巧<strong>当初不直觉</strong>——你花过力气才明白;</li>
+    <li>你会<strong>跨项目</strong>再引用它;</li>
+    <li>模式是<strong>通用</strong>的,不是某个仓库专属;</li>
+    <li>别人也能受益。</li>
+  </ul>
+  <p>不值得造的:</p>
+  <ul>
+    <li>一次性解决;</li>
+    <li>标准实践已有高质量文档;</li>
+    <li><strong>项目特定</strong>的约定——放进 AGENTS.md/CLAUDE.md,别进 skill;</li>
+    <li><strong>机械约束</strong>——能用正则/校验脚本强制的东西,写成脚本。核心心法:<strong>脚本管机制,skill 管判断</strong>。skill 是给"需要判断力"的活用的,能被机器强制的事不该占 agent 的判断。</li>
+  </ul>
+
+  <h2>二、库的组织:抄 Matt 的结构</h2>
+
+  <p>Matt 的仓库分 <code>engineering/</code>、<code>productivity/</code>、<code>misc/</code>、<code>in-progress/</code>、<code>deprecated/</code>——按用途分类,还带生命周期管理。每个分类里一个 README,把 skill 按 <strong>user-invoked / model-invoked</strong> 分组列一遍(你见过的那张表就是这么来的)。结构:</p>
+
+<pre><code>my-skills/
+├── README.md                  # 给人看:库的介绍 + 安装命令
+├── engineering/               # 分类目录
+│   ├── README.md              # 该分类的 skill 清单(按触发方式分组)
+│   ├── commit-check/
+│   │   ├── SKILL.md           # agent 消费:触发 + 流程
+│   │   └── references/        # 长内容,按需加载
+│   └── ask-me/                # 路由器(手动 skill 超过 ~7 个时)
+├── productivity/
+└── deprecated/                # 退役的放这里,不删除历史</code></pre>
+
+  <p>三个要点:</p>
+  <ul>
+    <li><strong>SKILL.md 精益,重内容进 references/</strong>——这就是课程 3 的 progressive disclosure 从"写作技巧"变成"目录约定":SKILL.md 进上下文,references/ 只在指令要求时才加载;</li>
+    <li><strong>README 是给人看的,SKILL.md 是给 agent 看的</strong>,两回事,别混;</li>
+    <li><strong>生命周期是库的一部分</strong>:in-progress 试新,deprecated 退役——删除会丢历史,改名会断引用。</li>
+  </ul>
+
+  <p class="callout">skill 多了怎么办?老规矩(课程 3):写一个 <code>ask-me</code> 路由器,把库的手动 skill 列全,你只记一个命令。</p>
+
+  <h2>三、验证:写 skill 的 TDD</h2>
+
+  <p>writing-skills 最锋利的主张:<strong>"写 skill 就是给流程文档做 TDD"</strong>。你没看 agent 在没有你的 skill 时犯过什么错,就不知道这个 skill 教得对不对。循环:</p>
+
+  <table>
+    <tr><th>阶段</th><th>动作</th></tr>
+    <tr><td><strong>RED</strong></td><td>开个子代理跑"压力场景",不给它 skill——记下它怎么犯错、怎么找借口(rationalizations)</td></tr>
+    <tr><td><strong>GREEN</strong></td><td>写 skill,再跑同一个场景——它现在合规吗</td></tr>
+    <tr><td><strong>REFACTOR</strong></td><td>找新的借口 → 补规则 → 再验证。循环到没有新漏洞</td></tr>
+  </table>
+
+  <p>这也是课程 3"最快验证法"的完整版:那里你只验证"能跑",这里是"<strong>改变行为</strong>"。注意别自欺:第一次 GREEN 往往只是压力场景不够刁钻。</p>
+
+  <h2>四、发布:没有提交流程</h2>
+
+  <p>技能格式是开放标准(<a href="https://agentskills.io">agentskills.io</a>,Anthropic 2025 年 12 月发布,40+ agent 支持),Vercel 的 <a href="https://www.skills.sh">skills.sh</a> 是它的公开目录。发布规则(<a href="https://github.com/llodev/skills/blob/main/docs/publishing-guide.md">publishing-guide</a>):</p>
+
+  <ul>
+    <li><strong>没有提交流程</strong>:仓库公开即发布。skills.sh 靠安装遥测收录——想让别人找得到,你自己先装一次;</li>
+    <li>结构:<code>skills/&lt;skill-name&gt;/SKILL.md</code>(目录名 = frontmatter 的 name);</li>
+    <li>规范清单:public 仓库、main 分支、README.md、LICENSE(MIT)、name 用 kebab-case、版本用 semver tag;</li>
+    <li>可选进阶:CI 里 lint SKILL.md(校验 frontmatter 和链接)、npm 发布拿 semver+lockfile、Claude 插件市场打包 skills+hooks+MCP。</li>
+  </ul>
+
+  <p class="callout warn">安全提醒:第三方 skill 可能带 scripts/ 并在你的环境里执行——装任何库之前,先读它的 SKILL.md 和 scripts/。这本身就是课程 2 的解剖法:你已经有能力判断一个 skill 好不好。</p>
+
+  <h2>五、验证:图书馆员的测验</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">哪种情况不该造 skill?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:能被机器强制的事交给脚本,skill 只该管判断。">能用正则校验的机械约束</button>
+      <button class="quiz-opt" data-fb="错:跨项目复用正是造 skill 的理由。">跨项目复用的判断技巧</button>
+      <button class="quiz-opt" data-fb="错:"当初不直觉"正是该记录下来的信号。">你不直观理解的技术</button>
+      <button class="quiz-opt" data-fb="错:他人受益符合判据。">团队都能受益的模式</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">SKILL.md 要保持精益,长内容放哪里?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:references/ 按需加载,只在指令要求时进上下文。">references 目录按需加载</button>
+      <button class="quiz-opt" data-fb="错:全部内联会让 SKILL.md 膨胀成 sprawl。">正文里全部内联</button>
+      <button class="quiz-opt" data-fb="错:README 是给用户看的,agent 不读它。">README 里给用户看</button>
+      <button class="quiz-opt" data-fb="错:代码注释不是 skill 的组成部分。">代码注释里保存</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">发布 skill 到 skills.sh 需要什么流程?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:公开仓库即发布,靠安装遥测被收录。">公开仓库无需提交流程</button>
+      <button class="quiz-opt" data-fb="错:没有审核表,只有规范清单。">需要提交审核表格</button>
+      <button class="quiz-opt" data-fb="错:skills.sh 是开放目录,不收费。">需要付费购买席位</button>
+      <button class="quiz-opt" data-fb="错:没有审批环节,仓库公开就行。">需要 Vercel 审批</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">"写 skill 的 TDD"里,RED 阶段做什么?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:先看没有 skill 时 agent 怎么犯错,才知道要教什么。">先看没 skill 时 agent 犯错</button>
+      <button class="quiz-opt" data-fb="错:先写后测会盲写,违反 TDD 精神。">先写完 skill 再测试</button>
+      <button class="quiz-opt" data-fb="错:需求来自压力场景,不是用户访谈。">先找用户要需求</button>
+      <button class="quiz-opt" data-fb="错:先发布再观察就是没 RED 的盲写。">先发布再观察</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">手动 skill 多到记不住时,库的解法是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:路由器列全其他 skill,你只记一个。">写个路由器 skill</button>
+      <button class="quiz-opt" data-fb="错:自动触发不解决"你忘了它存在"。">全部改成自动触发</button>
+      <button class="quiz-opt" data-fb="错:删除不是解法,是逃避组织。">删除不常用的</button>
+      <button class="quiz-opt" data-fb="错:巨型 skill 违反"小而组合"的原则。">合并成一个巨型 skill</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <h2>六、现在动手:你的迷你库(30 分钟)</h2>
+  <ol>
+    <li>用第一节的判据,从你想过的 skill 里筛出 2–3 个真正值得的(commit-check 或其变体是现成候选);</li>
+    <li>按第二节的结构建 <code>~/projects/learn/matt-skills/my-skills/</code>:分类目录、README、<code>skills/&lt;name&gt;/SKILL.md</code>、LICENSE(MIT);</li>
+    <li>对其中最有价值的一个跑 TDD 循环:子代理压力场景 RED → 补写 → GREEN;</li>
+    <li>可选:写 <code>ask-me</code> 路由器,并把你这个迷你库的 README 发老师 review。</li>
+  </ol>
+
+  <h2>七、主要阅读来源</h2>
+  <ul class="refs">
+    <li><a href="https://github.com/llodev/skills/blob/main/docs/publishing-guide.md">skills.sh 发布指南(一手来源)</a> — 目录结构、规范清单、发布渠道对比。</li>
+    <li><a href="https://agentskills.io">agentskills.io(开放标准)</a> — Anthropic 的 Agent Skills 格式标准。</li>
+    <li><a href="file:///Users/zhanghao/.cache/opencode/packages/superpowers@git+https:/github.com/obra/superpowers.git/node_modules/superpowers/skills/writing-skills/SKILL.md">superpowers writing-skills(对照样本)</a> — "写 skill 的 TDD"完整论述。</li>
+    <li><a href="https://github.com/mattpocock/skills">mattpocock/skills 仓库结构(参考实现)</a> — 分类、README、生命周期。</li>
+  </ul>
+
+  <hr>
+  <p class="callout"><strong>下一步?</strong> 你已集齐全部零件:地图、解剖、写作、流程、取舍、建库。毕业课 <a href="0007-graduation.html">合成演练</a>:用一个真实需求,把你的库 + 主流程 + 生态决定串成一次完整演出——由你指挥,老师看台。有任何不懂的,现在就问老师(我)。</p>
+
+</main>
+</body>
+</html>

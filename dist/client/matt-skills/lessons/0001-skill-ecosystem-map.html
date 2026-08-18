@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程 1: 生态地图 — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Lesson 1 · 认知地图</div>
+    <h1>一套 skills,不是框架:先看整张地图</h1>
+    <p class="lesson-nav"><a href="0002-skill-anatomy.html">下一课: 拆解一个 SKILL.md →</a></p>
+  </header>
+
+  <p>你已经装了 17 个 Matt 的 skill,却"想到哪个用哪个"。问题不在数量——在于你还没看到它们之间的<strong>结构</strong>。这堂课给你一张地图:先懂哲学,再懂分类,最后画出那条主流程。学完你就能回答"现在我该用哪个"。</p>
+
+  <h2>一、设计哲学:零件,而不是框架</h2>
+
+  <p>Matt 的原话是 <em>"skills for real engineers, not vibe coding"</em>——他刻意反对 GSD、BMAD、Spec-Kit 这类<strong>全流程框架</strong>:它们替你拥有流程,出问题时你无从下手。这套 skills 的设计原则正好相反(<a href="https://github.com/mattpocock/skills">README</a>):</p>
+
+  <ul>
+    <li><strong>小(small)</strong> — 每个 skill 只做一件事,读得完、改得动;</li>
+    <li><strong>可组合(composable)</strong> — 流程由 skill 串起来,而不是一个铁板框架;</li>
+    <li><strong>模型无关(model-agnostic)</strong> — 不绑死某个模型;</li>
+    <li><strong>你自己拥有它</strong> — 拷贝进仓库的文件随你改。</li>
+  </ul>
+
+  <p class="callout">记住这个反直觉点:<strong>skill 是给你的 agent 看的文档,不是给你看的软件</strong>。它指导 agent 的行为流程,而 agent 的每一步都是你之前同意的。它拿走的是"随机",留下的是"控制"。</p>
+
+  <h2>二、四类零件</h2>
+
+  <p>把 51 个 skill 看成一盒零件,它们只有四种角色:</p>
+
+  <table>
+    <tr><th>角色</th><th>触发方式</th><th>例子</th></tr>
+    <tr><td><strong>流程(flows)</strong></td><td>你主动输入斜杠命令</td><td><code>to-spec</code>, <code>to-tickets</code>, <code>wayfinder</code></td></tr>
+    <tr><td><strong>原语(primitives)</strong></td><td>agent 根据描述自动调用</td><td><code>tdd</code>, <code>research</code>, <code>prototype</code></td></tr>
+    <tr><td><strong>词汇层(vocabulary)</strong></td><td>潜行在其他 skill 之下</td><td><code>domain-modeling</code>, <code>codebase-design</code></td></tr>
+    <tr><td><strong>独立工具(standalone)</strong></td><td>按需取用</td><td><code>resolving-merge-conflicts</code>, <code>wizard</code></td></tr>
+  </table>
+
+  <p>区分"你主动调"和"模型自动调"的钥匙在 SKILL.md 的 frontmatter:<code>disable-model-invocation: true</code> 就是"等我喊你"。这是 <a href="glossary.html">术语表</a> 的第一个词条,以后每课都遵守。</p>
+
+  <h2>三、主流程:idea → ship</h2>
+
+  <p>绝大多数工作走同一条路(来源:<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md">ask-matt</a>):</p>
+
+  <div class="flow">
+    <div class="flow-step primary"><span class="flow-tag user">你</span>grill-with-docs — 访谈打磨想法,留下 CONTEXT.md 与 ADR</div>
+    <span class="flow-arrow">↓ 一个问题需要跑起来?绕行 prototype(经 handoff)</span>
+    <div class="flow-step"><span class="flow-tag user">你</span>to-spec — 把对话合成一份 spec</div>
+    <span class="flow-arrow">↓ 多会话工程</span>
+    <div class="flow-step"><span class="flow-tag user">你</span>to-tickets — 拆成自包含的曳光弹 ticket,声明阻塞边</div>
+    <span class="flow-arrow">↓ 每个 ticket 一个干净上下文</span>
+    <div class="flow-step primary"><span class="flow-tag user">你</span>implement — 内部驱动 tdd(一次一条垂直切片)</div>
+    <span class="flow-arrow">↓ 收尾</span>
+    <div class="flow-step primary"><span class="flow-tag user">你</span>code-review — Standards + Spec 双轴 review,然后提交</div>
+  </div>
+
+  <p>三条分支规则记牢:</p>
+  <ul>
+    <li>问题<strong>能跑起来回答</strong>才绕行 <code>prototype</code>(每次绕行都用 <code>handoff</code> 桥接);</li>
+    <li><strong>单会话</strong>的小活直接 <code>implement</code>,不折腾 spec/tickets;</li>
+    <li>第 1–3 步保持<strong>同一个上下文窗口</strong>,compact/clear 至少等到 <code>to-tickets</code> 之后。</li>
+  </ul>
+
+  <h2>四、入口匝道(on-ramps)与路由器</h2>
+
+  <p>工作不是总从"我有个想法"开始。三种常见起点各自并入主流程:</p>
+  <ul>
+    <li><strong>bug/需求堆积</strong> → <code>triage</code> 分诊(只分诊"不是你创建的"issue,然后交给 implement);</li>
+    <li><strong>某个东西坏了</strong> → <code>diagnosing-bugs</code>(先让一条命令对这个问题变红,再动手);</li>
+    <li><strong>巨大模糊的工程</strong> → <code>wayfinder</code>(在地图上解决决策,直到路清晰,再交还 to-spec——它不直接实现)。</li>
+  </ul>
+
+  <p>而整张地图的入口是 <code>ask-matt</code>:一句"哪个 skill 适合我?"它就把你路由到正确的流程上。<strong>它的 SKILL.md 就是这张地图的文字版</strong>——你现在读的,是它的压缩版。</p>
+
+  <p class="callout warn">检查你的本地:<code>~/.agents/skills/</code> 里<strong>没有</strong> ask-matt、triage、implement、tdd、code-review、diagnosing-bugs。你实际跑的是混合生态(superpowers 补了 tdd/code-review/debugging 的位)。本课先按 Matt 的地图教;下一课对照两个生态,教你怎么取舍。</p>
+
+  <h2>五、验证:现在你认得出路吗</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">下列哪个属于"用户主动调用"类?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:这两个都要你输入斜杠命令,frontmatter 带 disable-model-invocation。">to-spec 与 to-tickets</button>
+      <button class="quiz-opt" data-fb="错:tdd 由 agent 在实现时自动调用;domain-modeling 是词汇层。">tdd 与 domain-modeling</button>
+      <button class="quiz-opt" data-fb="错:这两个都由模型自动调用。">research 与 prototype</button>
+      <button class="quiz-opt" data-fb="错:grilling 是原语,agent 内部调用它。">grilling 与 wait-what</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">多会话工程的主流程顺序是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:访谈 → 规格 → 分票 → 实现。">访谈-规格-分票-实现</button>
+      <button class="quiz-opt" data-fb="错:规格要在访谈之后,访谈是为了打磨想法。">规格-分票-访谈-实现</button>
+      <button class="quiz-opt" data-fb="错:实现永远在最后,而且由 ticket 驱动。">实现-访谈-规格-分票</button>
+      <button class="quiz-opt" data-fb="错:分票在规格之后,访谈在最前。">分票-规格-实现-访谈</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">把 spec 变成"自包含、带阻塞边的可执行 ticket"的是哪个?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:tracer-bullet ticket 就是 to-tickets 的产物。">to-tickets</button>
+      <button class="quiz-opt" data-fb="错:to-spec 产出 spec,不是 ticket。">to-spec</button>
+      <button class="quiz-opt" data-fb="错:wayfinder 产出决策地图,不是可执行 ticket。">wayfinder</button>
+      <button class="quiz-opt" data-fb="错:triage 给别人的 issue 贴标签,不造 ticket。">triage</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">triage 只应该分诊哪种 issue?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:别人的 bug 报告、需求,to-tickets 的产物已经就绪。">别人创建的 issue</button>
+      <button class="quiz-opt" data-fb="错:自己造的计划本来就是你自己的思路,不需要分诊。">自己创建的计划</button>
+      <button class="quiz-opt" data-fb="错:to-tickets 的输出已 ready-for-agent。">to-tickets 的输出</button>
+      <button class="quiz-opt" data-fb="错:分诊是入口匝道,不是通用看板。">一切待办事项</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="3">
+    <p class="quiz-q">阶段边界的五个选项中,被指定为"默认"的是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="错:Continue 恰恰是"先排除"的那个,不是默认。">继续留在原地</button>
+      <button class="quiz-opt" data-fb="错:clear 是清空窗口,只在无物可留时用。">清空上下文</button>
+      <button class="quiz-opt" data-fb="错:handoff 只用于新 harness/新目录/同事/中途分叉。">交接给他人</button>
+      <button class="quiz-opt" data-fb="对:compact 是底部默认,别第一反应就选它——Continue 才是该先考虑的。">压缩上下文</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <h2>六、现在动手(5 分钟)</h2>
+  <ol>
+    <li>打开 <a href="../reference/skill-map.html">技能地图</a>,对照你本地的 <code>~/.agents/skills/</code>,在缺失的 skill 上画个圈。</li>
+    <li>决定要不要补齐:在你想练的真实项目里跑 <code>npx skills@latest add mattpocock/skills</code> 选上 ask-matt(其他按需挑)。这一步只做决定,不强制安装。</li>
+    <li>到下一个真实任务时,先问 agent:"ask-matt 会怎么路由这个任务?" 对比你的直觉。</li>
+  </ol>
+
+  <h2>七、主要阅读来源</h2>
+  <ul class="refs">
+    <li><a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md">ask-matt/SKILL.md(一手来源,必读)</a> — 这张地图的原文,90 行,现在你应该能无障碍读完。</li>
+    <li><a href="https://github.com/mattpocock/skills">mattpocock/skills README</a> — 设计哲学与安装方式。</li>
+    <li><a href="glossary.html">术语表</a> — 本课引入的词都在里面。</li>
+  </ul>
+
+  <hr>
+  <p class="callout"><strong>下一步呢?</strong> 地图只是骨架。下一课 <a href="0002-skill-anatomy.html">拆解一个 SKILL.md</a>:你会亲手读懂一个技能文件的每一行,并学会判断一个 skill 写得好不好——这是你以后自己写 skill 的基本功。有任何不懂的,现在就直接问你的老师(我)。</p>
+
+</main>
+</body>
+</html>

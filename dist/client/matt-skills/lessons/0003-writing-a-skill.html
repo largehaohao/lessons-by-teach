@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程 3: 写你自己的 skill — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Lesson 3 · 创作</div>
+    <h1>写你自己的 skill:15 行造一个真零件</h1>
+    <p class="lesson-nav"><a href="0002-skill-anatomy.html">← 课程 2: 解剖学</a> · <a href="0004-main-flow-in-practice.html">下一课: 主流程实战 →</a></p>
+  </header>
+
+  <p>解剖课给了你骨架,这一课给你<strong>配方和原理</strong>:先亲手写一个 15 行的真实 skill,再用 Matt 的写作指南(<code>writing-for-agents</code>)学会判断"我写得对不对"。学完你就有能力造自己的零件了。</p>
+
+  <h2>一、配方:最小可用 skill</h2>
+
+  <p>一个能用的 skill 只需要四行元数据 + 几行行为指令。看这个真实例子——检查提交信息是否符合约定:</p>
+
+<pre><code>---
+name: commit-check
+description: 检查最近一次提交的信息是否符合仓库约定,不合则给出修正建议。
+disable-model-invocation: true
+---
+
+检查当前仓库 HEAD 提交是否符合 Conventional Commits 格式。
+
+1. 读取 `git log -1 --pretty=%B` 的输出。
+2. 与格式比对:`&lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;`,type 属于
+   feat / fix / refactor / chore / docs / test。
+3. 不合:逐条指出违规,给出改写示例,等用户决定是否 amend。
+4. 合:一句话确认即可。</code></pre>
+
+  <p>18 行,四个部分各司其职:</p>
+  <ul>
+    <li><strong>name</strong> — kebab-case 短名,这是你以后输入的斜杠命令;</li>
+    <li><strong>description</strong> — 一行写给<strong>人</strong>看的摘要(带 <code>disable-model-invocation</code> 时,描述不参与模型触发,所以不用写触发词);</li>
+    <li><strong>disable-model-invocation: true</strong> — "我手动触发,零上下文负载";</li>
+    <li><strong>正文</strong> — 目标句 + 编号步骤。第 3 步是个<strong>检查点</strong>:到 amend 这种不可逆动作前停下等你。</li>
+  </ul>
+
+  <p class="callout win">验证一个 skill 最快的方法:保存到 <code>~/.agents/skills/commit-check/SKILL.md</code>,新开会话输入 <code>commit-check</code>,看它是否按步骤走。<strong>能用就是好 skill,不用凑 75 行。</strong></p>
+
+  <h2>二、两个关键决策</h2>
+
+  <h3>决策 1:谁触发它?</h3>
+
+  <p>来自 <a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL-MECHANICS.md">SKILL-MECHANICS.md</a>——两种选择本质上是<strong>交易两种负载</strong>:</p>
+
+  <table>
+    <tr><th></th><th>model-invoked(自动触发)</th><th>user-invoked(手动触发)</th></tr>
+    <tr><td>成本</td><td>description 永久占用上下文(上下文负载)</td><td>零上下文负载</td></tr>
+    <tr><td>换来</td><td>agent 自己能发现它、别的 skill 能调它</td><td>零,但你要记住它存在(认知负载)</td></tr>
+    <tr><td>description 写给谁</td><td><strong>模型</strong>:列出触发分支,措辞决定触发可靠性</td><td><strong>人</strong>:一行摘要,不写触发词</td></tr>
+    <tr><td>何时选</td><td>agent 必须能自己伸手够到它</td><td>只由你手动触发时,不付上下文负载</td></tr>
+  </table>
+
+  <p>规则:能手动就手动。<code>commit-check</code> 就该是 user-invoked——agent 不会自己想起来检查提交格式,你也不需要它每时每刻惦记着这件事。</p>
+
+  <h3>决策 2:skill 越来越多,记不住怎么办?</h3>
+
+  <p>认知负载堆到记不住时,Matt 的答案是一个<strong>路由器 skill</strong>(router skill):一个 user-invoked 的 skill,列明其他 skill 各自何时用——你只需要记住它一个。<code>ask-matt</code> 就是这个问题的药。这也是你以后建自己 skill 库时要做的事。</p>
+
+  <h2>三、写作原理:Matt 的六条铁律</h2>
+
+  <p>以下全部出自 <a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md">writing-for-agents</a>(Matt 写 agent 文档的官方指南,强烈建议通读)。</p>
+
+  <h3>1. 触发靠措辞,不靠目标</h3>
+  <p>description 是指针(<em>context pointer</em>):模型靠<strong>指针的措辞</strong>决定何时伸手,而不是靠它指向的内容。一个"必达目标"配一句含糊的指针,就是 bug。每个真正独立的分支给一个触发词,同义反复只留一个。</p>
+
+  <h3>2. 禁止是失败模式</h3>
+  <p class="callout warn">这要修正课程 2 的说法:"Do NOT" 不是好组件——<strong>禁止会把被禁概念拉进上下文,反而让它更可用</strong>("别想大象",大象填满脑子)。写作指南的原话:steering by prohibition drags the forbidden behaviour into context and makes it <em>more</em> available。正确的做法是<strong>正面表述</strong>目标行为。那 to-spec 里的 "Do NOT interview the user" 为什么成立?看它的第二句:<em>"just synthesize what you already know"</em>——禁止后面紧跟着正面目标。禁止只有在"无法正面表述的硬护栏"时才配出现,且必须配对。</p>
+
+  <h3>3. 用模型已经懂的词(leading words)</h3>
+  <p>模型预训练里已有的词,是免费的锚点:<em>tracer bullet</em>(曳光弹)、<em>fog of war</em>(战争迷雾)、<em>tight loop</em>(紧循环)。一个词锚定一整片行为,比自造词省一堆定义 token。自造词可以,但你要付定义成本——先找已有的词。</p>
+
+  <h3>4. 每个步骤要有完成标准(completion criterion)</h3>
+  <p>两步属性:<strong>清晰性</strong>(agent 能分清做完没做完,否则会"提前完工")和<strong>要求强度</strong>("每个被改的模块都要说明" 就比 "列个变更清单" 逼出更多 legwork)。最弱的完成标准是"理解了"——永远别用。</p>
+
+  <h3>5. 环境是真源,skill 是缓存</h3>
+  <p>package.json 的脚本、配置、<code>--help</code> 输出——agent 自己翻得到的东西,别抄进 skill。skill 只该写环境<strong>查不到</strong>的:不成文的约定、决策背后的理由、配置文件不承认的坑。</p>
+
+  <h3>6. 一句话测试(no-op 测试)</h3>
+  <p>逐句问:"删掉这句话,agent 的行为会变吗?" 不会变就是 no-op——默认行为,付了负载没说事。测试是模型相对的:两人争论一句是不是废话,就去跑一遍,别辩论。</p>
+
+  <h2>四、验证:写之前先懂这些</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">选"手动触发"还是"自动触发",本质是在交易什么?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:自动触发付上下文负载,手动触发付认知负载。">上下文负载和认知负载</button>
+      <button class="quiz-opt" data-fb="错:和运行效率无关,这是触发方式的选择。">代码质量和运行速度</button>
+      <button class="quiz-opt" data-fb="错:功能多少是写作问题,不是触发问题。">功能数量和文件大小</button>
+      <button class="quiz-opt" data-fb="错:文档长短是修剪问题,不是触发问题。">注释多少和文档长短</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">自动触发型 skill 的 description 是写给谁看的?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:模型靠描述里的触发分支决定何时伸手。">给模型看触发分支</button>
+      <button class="quiz-opt" data-fb="错:手动触发型的描述才写给用户看。">给人看一句话摘要</button>
+      <button class="quiz-opt" data-fb="错:描述不负责展示用法。">给文档看使用示例</button>
+      <button class="quiz-opt" data-fb="错:配置说明属于环境,不该进描述。">给仓库看配置说明</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">"别想大象"这个比喻说明了什么?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:禁止会把被禁概念拉进上下文,反而更可用。">禁止会激活被禁概念</button>
+      <button class="quiz-opt" data-fb="错:这和动物常识无关,是心理学比喻。">大象比老虎更常见</button>
+      <button class="quiz-opt" data-fb="错:恰恰相反,正面目标更好懂。">正面目标反而更难懂</button>
+      <button class="quiz-opt" data-fb="错:比喻的长短不是要点。">比喻应该短小精悍</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">to-spec 的 "Do NOT interview the user" 为什么能成立?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:下一句 just synthesize... 就是正面目标,禁止必须配对。">因为它配了正面目标</button>
+      <button class="quiz-opt" data-fb="错:大写不加权,禁止照样是失败模式。">因为它是大写强调</button>
+      <button class="quiz-opt" data-fb="错:格式不影响禁止的副作用。">因为它是斜体文字</button>
+      <button class="quiz-opt" data-fb="错:位置不改变禁止的本质。">因为它出现在开头</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">完成标准(completion criterion)的两个属性是?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:清晰性防提前完工,要求强度逼出 legwork。">清晰性和要求强度</button>
+      <button class="quiz-opt" data-fb="错:长度是修剪问题,不是完成标准。">长度和详细程度</button>
+      <button class="quiz-opt" data-fb="错:数量是流程问题,不是完成标准的属性。">数量和复杂度</button>
+      <button class="quiz-opt" data-fb="错:格式属于写作风格,与完成判定无关。">格式和命名风格</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <h2>五、现在动手(20 分钟)</h2>
+  <ol>
+    <li>把上面的 <code>commit-check</code> 存到 <code>~/.agents/skills/commit-check/SKILL.md</code>,新开会话,输入 <code>commit-check</code> 验证它能跑。</li>
+    <li>改造它:让它符合<strong>你的</strong>仓库约定(或者换成你真正需要的工具——比如 release-notes 生成、PR 描述生成)。</li>
+    <li>用六条铁律自查:有禁止没配对吗?有 no-op 句吗?把环境能查到的写进去了吗?</li>
+    <li>把成品发给老师(我)review——我会用六条铁律给你打分。</li>
+  </ol>
+
+  <h2>六、主要阅读来源</h2>
+  <ul class="refs">
+    <li><a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md">writing-for-agents/SKILL.md(必读,一手来源)</a> — Matt 的 agent 文档写作哲学:指针、两种负载、信息层级、完成标准、修剪。</li>
+    <li><a href="https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL-MECHANICS.md">SKILL-MECHANICS.md(必读)</a> — skill 专属机制:触发方式的选择、路由器 skill。</li>
+    <li><a href="../reference/glossary.html">术语表</a> — 本课新增:context pointer、上下文/认知负载、completion criterion、no-op。</li>
+  </ul>
+
+  <hr>
+  <p class="callout"><strong>下一步?</strong> 零件会造了,该跑整条流水线了。下一课 <a href="0004-main-flow-in-practice.html">主流程实战</a>:拿一个真实场景,在你的真实仓库里跑 grill-with-docs → to-spec → to-tickets,亲眼看 idea 变成可执行的 ticket 图。有任何不懂的,现在就问你的老师(我)。</p>
+
+</main>
+</body>
+</html>

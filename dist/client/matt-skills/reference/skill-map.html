@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技能地图 — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Reference · The Map</div>
+    <h1>技能地图</h1>
+    <p class="lesson-nav"><a href="../lessons/0001-skill-ecosystem-map.html">课程 1: 生态地图</a> · <a href="glossary.html">术语表</a></p>
+  </header>
+
+  <p>来源:<a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/ask-matt/SKILL.md">ask-matt/SKILL.md</a> 的压缩版。ⓘ = 你本地已安装;缺 = 你本地未安装。</p>
+
+  <h2>主流程: idea → ship</h2>
+  <ol>
+    <li><strong>grill-with-docs</strong> ⓘ — 访谈打磨想法,留下 CONTEXT.md 与 ADR。在有工作目录时是默认起点。</li>
+    <li><strong>分支:能否在对话中定下一切?</strong>
+      <ul>
+        <li>需要可运行的答案 → <strong>handoff</strong> ⓘ 出去 → <strong>prototype</strong> ⓘ → <strong>handoff</strong> 回结论</li>
+        <li>多会话工程 → <strong>to-spec</strong> ⓘ → <strong>to-tickets</strong> ⓘ(每个 ticket 自包含、声明阻塞边)
+          <ul>
+            <li>本地 tracker:每个 ticket 一个文件,阻塞者优先手动开工</li>
+            <li>真实 tracker:阻塞变成原生链接,谁的解开谁拿</li>
+          </ul>
+        </li>
+        <li>单会话小活 → 直接 <strong>implement</strong> 缺(同一上下文窗口内)</li>
+      </ul>
+    </li>
+    <li><strong>implement</strong> 缺 — 内部驱动 <strong>tdd</strong> 缺(一次一条垂直切片),收尾跑 <strong>code-review</strong> 缺(Standards + Spec 双轴)再提交。</li>
+  </ol>
+
+  <p class="callout">上下文卫生:第 1–3 步保持同一上下文窗口,compact/clear 至少等到 to-tickets 之后;每个 implement 用干净上下文重新开始。接近 smart zone 就在阶段边界 /compact。</p>
+
+  <h2>On-ramps(并入主流程)</h2>
+  <ul>
+    <li><strong>triage</strong> 缺 — bug/需求堆积。只分诊"不是你创建的"issue;to-tickets 产出的已就绪,不要分诊。</li>
+    <li><strong>diagnosing-bugs</strong> 缺 — 硬 bug:先建立"对这个问题变红的"紧反馈循环,再假设、插桩、修复、回归测试。收尾可移交 improve-codebase-architecture。</li>
+    <li><strong>wayfinder</strong> ⓘ — 巨大模糊工程:在 tracker 上画决策 ticket 地图,逐个解决直到道路清晰。产出决策而非交付物,地图清空后交还 to-spec,不直接 implement。</li>
+  </ul>
+
+  <h2>代码库健康</h2>
+  <ul>
+    <li><strong>improve-codebase-architecture</strong> ⓘ — 扫描深化机会,产出 HTML 报告,挑选后进入主流程(grill-with-docs)。</li>
+  </ul>
+
+  <h2>词汇层(运行在其他 skill 之下)</h2>
+  <ul>
+    <li><strong>domain-modeling</strong> ⓘ — 领域语言:澄清模糊术语、化解一词多义、把难逆转的决策记成 ADR。</li>
+    <li><strong>codebase-design</strong> ⓘ — 深模块词汇:module、interface、depth、seam、adapter、leverage、locality。tdd 与 improve-codebase-architecture 都讲它。</li>
+  </ul>
+
+  <h2>独立工具(standalone)</h2>
+  <ul>
+    <li><strong>ask-matt</strong> 缺 — 路由器。"哪个 skill / 哪条流程适合我?" 问它。</li>
+    <li><strong>grill-me</strong> 缺 — 无状态 grilling;不在工作目录里时用。</li>
+    <li><strong>resolving-merge-conflicts</strong> 缺 — 按意图逐 hunk 解冲突,永不 --abort。</li>
+    <li><strong>research</strong> ⓘ — 后台子代理查一手来源,产出带引用的 markdown。喂给 grill-with-docs。</li>
+    <li><strong>wizard</strong> 缺 — 只有人能做的步骤(凭证、仪表盘、迁移),生成交互式 bash。</li>
+    <li><strong>wait-what</strong> ⓘ — 上一句没听懂?让 agent 重新讲。</li>
+    <li><strong>teach</strong> ⓘ — 当前课程,就是这个!</li>
+  </ul>
+
+  <h2>阶段边界五选项(最模糊的决定)</h2>
+  <ol>
+    <li><strong>Continue</strong> — 留在原地(先排除它,成本最低)</li>
+    <li><strong>/clear</strong> — 清空窗口,当"这里没有什么是下一步需要的"</li>
+    <li><strong>/handoff</strong> — 写可移植文件,只用于新 harness / 新目录 / 同事 / 中途分叉</li>
+    <li><strong>subagent</strong> — 紧任务丢独立窗口,拿报告回来</li>
+    <li><strong>/compact</strong> — 压缩上下文播种新会话,默认选项,别第一反应就选它</li>
+  </ol>
+
+  <h2>前置条件</h2>
+  <p><strong>setup-matt-pocock-skills</strong> ⓘ — 每个仓库跑一次:配置 issue tracker、分诊标签、文档布局。</p>
+
+</main>
+</body>
+</html>

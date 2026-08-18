@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="三门 AI 技能课程的学习索引：Agent 原理、Matt Pocock Skills、Superpowers。">
+  <title>学习索引</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --ink: #1a1a2e;
+      --ink-soft: #6b7280;
+      --line: #e5e7eb;
+      --accent: #6366f1;
+      --accent-soft: #eef2ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111118;
+        --card: #181825;
+        --ink: #eef0f6;
+        --ink-soft: #9aa0b0;
+        --line: #2a2a3a;
+        --accent: #8b8ff5;
+        --accent-soft: #23233a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
+    header.site {
+      margin-bottom: 40px;
+    }
+    header.site h1 {
+      font-size: 28px;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    header.site p {
+      margin: 0;
+      color: var(--ink-soft);
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .stats span {
+      font-size: 12px;
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 12px;
+    }
+    section.course { margin-top: 40px; }
+    section.course > h2 {
+      font-size: 18px;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    section.course > h2 .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: none;
+    }
+    section.course > p {
+      margin: 0 0 16px;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+    ol.list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+    ol.list li {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    ol.list li:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+    ol.list a {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .num {
+      flex: none;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .arrow {
+      margin-left: auto;
+      color: var(--ink-soft);
+      font-size: 15px;
+      transition: transform 0.15s ease;
+    }
+    ol.list a:hover .arrow { transform: translateX(3px); }
+    .course-agent .dot, .course-agent .num { --accent: #ef6c57; --accent-soft: #fdeeea; }
+    .course-matt .dot, .course-matt .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
+    .course-superpowers .dot, .course-superpowers .num { --accent: #6366f1; --accent-soft: #eef2ff; }
+    @media (prefers-color-scheme: dark) {
+      .course-agent .num { background: #3a2320; color: #f08977; }
+      .course-matt .num { background: #102b3a; color: #5cc4f2; }
+      .course-superpowers .num { background: #23233a; color: #8b8ff5; }
+      .course-agent .dot { background: #ef6c57; }
+      .course-matt .dot { background: #0ea5e9; }
+      .course-superpowers .dot { background: #8b8ff5; }
+    }
+    footer {
+      margin-top: 56px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <h1>学习索引</h1>
+      <p>三门课程的课程笔记，按课程分组。</p>
+      <div class="stats">
+        <span>3 门课程</span>
+        <span>17 课</span>
+      </div>
+    </header>
+
+    <section class="course course-agent">
+      <h2><span class="dot" style="background:#ef6c57"></span>Agent 原理课</h2>
+      <p>从受控循环到权限边界，理解工程化 Agent 的核心。</p>
+      <ol class="list">
+        <li><a href="agent/lessons/0001-agent-core-loop.html"><span class="num">01</span><span class="title">把 Agent 看成一个受控循环</span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0002-agent-task-contract.html"><span class="num">02</span><span class="title">先写任务契约，再委派给 Agent</span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0003-minimal-sufficient-context.html"><span class="num">03</span><span class="title">给 Agent 最小充分上下文</span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0004-agent-permission-checkpoints.html"><span class="num">04</span><span class="title">给 Agent 设置权限边界</span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+
+    <section class="course course-matt">
+      <h2><span class="dot" style="background:#0ea5e9"></span>Matt Pocock Skills</h2>
+      <p>从生态地图到独立写作，学会自己写 skill。</p>
+      <ol class="list">
+        <li><a href="matt-skills/lessons/0001-skill-ecosystem-map.html"><span class="num">01</span><span class="title">生态地图</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0002-skill-anatomy.html"><span class="num">02</span><span class="title">拆解一个 SKILL.md：解剖学与判断力</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0003-writing-a-skill.html"><span class="num">03</span><span class="title">写你自己的 skill</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0004-main-flow-in-practice.html"><span class="num">04</span><span class="title">主流程实战</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0005-ecosystem-tradeoffs.html"><span class="num">05</span><span class="title">两套生态的取舍</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0006-skill-library-engineering.html"><span class="num">06</span><span class="title">自己的 skill 库</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0007-graduation.html"><span class="num">07</span><span class="title">毕业课：合成演练</span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+
+    <section class="course course-superpowers">
+      <h2><span class="dot" style="background:#6366f1"></span>Superpowers</h2>
+      <p>认识并高效使用 Superpowers 技能系统。</p>
+      <ol class="list">
+        <li><a href="superpowers/lessons/0001-认识-superpowers.html"><span class="num">01</span><span class="title">认识 Superpowers</span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0002-高效使用-superpowers.html"><span class="num">02</span><span class="title">高效使用 Superpowers</span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0003-调试与验证.html"><span class="num">03</span><span class="title">调试与验证</span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0004-TDD-深潜.html"><span class="num">04</span><span class="title">TDD 深潜</span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0005-工作区与收尾.html"><span class="num">05</span><span class="title">工作区与收尾</span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0006-写自己的-skill.html"><span class="num">06</span><span class="title">写自己的 Skill</span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+
+    <footer>学习索引 · 课程笔记导航</footer>
+  </div>
+</body>
+</html>

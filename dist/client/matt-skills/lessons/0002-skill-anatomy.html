@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程 2: 拆解一个 SKILL.md — Matt Pocock Skills</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="lesson-head">
+    <div class="lesson-meta">Lesson 2 · 解剖学</div>
+    <h1>拆解一个 SKILL.md:解剖学与判断力</h1>
+    <p class="lesson-nav"><a href="0001-skill-ecosystem-map.html">← 课程 1: 生态地图</a> · <a href="0003-writing-a-skill.html">下一课: 写你自己的 skill →</a></p>
+  </header>
+
+  <p>地图给你了方向,现在学解剖。这一课你要学会:打开任意一个 SKILL.md,快速看懂它是什么、怎么触发、好不好。这是你以后<strong>写自己的 skill</strong> 的基本功。</p>
+
+  <h2>一、骨架:frontmatter + 正文</h2>
+
+  <p>每个 SKILL.md 就两部分——<strong>frontmatter</strong>(开头的 YAML 元数据)和<strong>正文</strong>(给 agent 的指令)。frontmatter 是"购物标签",agent 每一步都拿它与当前任务比对:</p>
+
+<pre><code>---
+name: to-spec                                        ← 名字,agent 显示给你看
+description: Turn the current conversation into a    ← 描述:什么场景、做什么。
+  spec and publish it to the project issue tracker   ←   决定模型何时自动调用
+  — no interview, just synthesis...
+disable-model-invocation: true                       ← true = 只有你显式调用
+---</code></pre>
+
+  <ul>
+    <li><strong>description</strong> — 整份文件最重要的字段。写得含糊,agent 就不知道该什么时候用它;</li>
+    <li><strong>disable-model-invocation: true</strong> — 声明"我是流程,等我喊你";没有这一行就是"你可以自动调用我"。</li>
+  </ul>
+
+  <h2>二、解剖台:三个真实样本</h2>
+
+  <p>你本地就有三种不同形态(<code>~/.agents/skills/</code>),按复杂度递增:</p>
+
+  <h3>样本 A:wait-what —— 最小形态(7 行)</h3>
+
+<pre><code>---
+name: wait-what
+description: Stop. That last message did not land — re-pitch it.
+disable-model-invocation: true
+---
+
+Wait — I don't understand where you've got to here.
+Re-pitch that: give me a little bit of context, talk in
+ASD-STE100 Simplified Technical English, and use the
+ubiquitous language from `CONTEXT.md`.</code></pre>
+
+  <p>没有流程、没有步骤——<strong>行为指令本身就是全部</strong>。它教给 agent 一句话:"重讲一遍,讲人话,用 CONTEXT.md 里的术语"。skill 可以小到这种程度。</p>
+
+  <h3>样本 B:research —— 委托形态(12 行)</h3>
+
+<pre><code>---
+name: research
+description: Investigate a question against high-trust
+  primary sources... Use when the user wants a topic
+  researched, docs or API facts gathered...
+---
+
+Spin up a <strong>background agent</strong> to do the research,
+so you keep working while it reads.
+
+Its job:
+1. Investigate against <strong>primary sources</strong> — official
+   docs, source code, specs — not a secondary write-up.
+2. Write findings to a single Markdown file, citing
+   each claim's source.
+3. Save it where the repo already keeps such notes.</code></pre>
+
+  <p>没有 <code>disable-model-invocation</code> → 模型自动调用。它只有 3 条委托指令,核心纪律是"<strong>一手来源</strong>"(<a href="../reference/glossary.html">术语表</a>已收录)。注意:委托≠放手,它规定了产出格式(单个 md、带引用)和落盘位置。</p>
+
+  <h3>样本 C:to-spec —— 完整流程形态(75 行)</h3>
+
+  <p>最典型的一种。四个组件(<a href="file:///Users/zhanghao/.agents/skills/to-spec/SKILL.md">打开原文对照</a>):</p>
+
+  <ul>
+    <li><strong>禁止规则</strong>:<em>"Do NOT interview the user — just synthesize what you already know."</em> 先立规矩,防住 agent 最常见的错误动作;</li>
+    <li><strong>前置条件</strong>:<em>"The issue tracker... should have been provided to you. If not, tell the user to run /setup-matt-pocock-skills."</em> 配置缺失时给明确出路;</li>
+    <li><strong>编号流程 + 检查点</strong>:步骤 2 探明测试接缝后 <em>"Check with the user that these seams match their expectations"</em> —— 卡在关键决策点等你确认;</li>
+    <li><strong>嵌入模板</strong>:从 Problem Statement 到 Out of Scope 的完整 spec 模板,连 user story 的格式和示例都给好。</li>
+  </ul>
+
+  <p class="callout">规律:一个 skill = <strong>触发条件(description)+ 行为指令(正文)</strong>。流程型再加:禁止规则 → 前置条件 → 编号步骤 → 检查点 → 模板。判断一个 skill 好不好,就数它这几个组件全不全、短不短。</p>
+
+  <h2>三、两种声音:Matt 与 superpowers 对照</h2>
+
+  <p>你同时装了 superpowers。解剖法直接帮你看出两套生态的差异——拿 TDD 类 skill 对比:</p>
+
+  <table>
+    <tr><th></th><th>Matt 的 tdd(仓库)</th><th>superpowers 的 test-driven-development</th></tr>
+    <tr><td>骨架</td><td>frontmatter + 正文,同样两件套</td><td>frontmatter + 正文,同样两件套</td></tr>
+    <tr><td>语气</td><td>干、编号流程、Do NOT 规则</td><td>修辞强势:"Stop. That's rationalization."</td></tr>
+    <tr><td>结构</td><td>Process 步骤,安静推进</td><td>When to Use / 例外 / "Iron Law" 大写标语</td></tr>
+    <tr><td>适配</td><td>可组合,插进主流程</td><td>自成纪律,强调绝不妥协</td></tr>
+  </table>
+
+  <p>两者解剖结构完全相同,差异在<strong>声音和强度</strong>。你现在有了判断"哪套适合你"的尺子:你喜欢被流程带着走,还是被铁律管着?这也是你写自己 skill 时要选的声音。</p>
+
+  <h2>四、验证:判断力测验</h2>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">决定 agent"何时自动调用"一个 skill 的是哪部分?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:description 是触发标签,agent 每步都拿它比对。">description 字段(触发靠它)</button>
+      <button class="quiz-opt" data-fb="错:name 只是显示名,不参与触发判断。">name 字段(触发靠它)</button>
+      <button class="quiz-opt" data-fb="错:正文是调用之后的行为指令,不负责触发。">正文部分(触发靠它)</button>
+      <button class="quiz-opt" data-fb="错:模板是产出格式,与触发无关。">模板部分(触发靠它)</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">disable-model-invocation: true 表示?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:它是流程,等你输入斜杠命令。">只有你显式调用才行</button>
+      <button class="quiz-opt" data-fb="错:恰恰相反,有这行就不会自动触发。">模型自动调用才行</button>
+      <button class="quiz-opt" data-fb="错:只是限制了触发方式,不是禁用。">任何情况下都不能用</button>
+      <button class="quiz-opt" data-fb="错:research 那种后台代理没有这一行。">只在后台代理里用</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">三个本地样本中,哪个是"行为指令即全部"的最小形态?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:7 行,没有流程没有模板,一句话教会 agent。">wait-what 只有七行</button>
+      <button class="quiz-opt" data-fb="错:to-spec 是 75 行的完整流程形态。">to-spec 有完整流程</button>
+      <button class="quiz-opt" data-fb="错:research 是委托后台代理的形态。">research 是自动调用</button>
+      <button class="quiz-opt" data-fb="错:grilling 是访谈原语,不在三个样本里。">grilling 是访谈原语</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">"不要采访用户,直接综合已有对话"属于什么组件?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:Do NOT 开头的规则,防住 agent 的默认错误动作。">禁止规则(Do NOT)</button>
+      <button class="quiz-opt" data-fb="错:检查点是流程中停下来等你确认的地方。">检查点(Check in)</button>
+      <button class="quiz-opt" data-fb="错:模板是 spec 的产出格式,不是行为约束。">嵌入模板(Template)</button>
+      <button class="quiz-opt" data-fb="错:前置条件是"配置缺失怎么办"的出路。">前置条件(Setup)</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <div class="quiz" data-correct="0">
+    <p class="quiz-q">to-spec 在哪个步骤之后停下来等你确认?</p>
+    <div class="quiz-opts">
+      <button class="quiz-opt" data-fb="对:探明的测试接缝要和你的预期一致,才继续写 spec。">探明测试接缝之后</button>
+      <button class="quiz-opt" data-fb="错:写完整份规格后再确认就太迟了,接缝是前置决策。">写完整份规格之后</button>
+      <button class="quiz-opt" data-fb="错:发布 issue 之后已经没有检查点了。">发布 issue 之后</button>
+      <button class="quiz-opt" data-fb="错:读术语表是写之前的事,不设检查点。">读取术语表之后</button>
+    </div>
+    <p class="quiz-feedback"></p>
+  </div>
+
+  <h2>五、现在动手(10 分钟)</h2>
+  <ol>
+    <li>打开 <code>~/.agents/skills/grill-with-docs/SKILL.md</code>(你本地最大的 skill 之一),用本课清单数一数:它有禁止规则吗?检查点?嵌入模板?——用 <code>~/.agents/skills/domain-modeling/SKILL.md</code> 再验一次。</li>
+    <li>打开 superpowers 的 <code>brainstorming/SKILL.md</code>,和 <code>grill-with-docs</code> 对照:找 3 处结构差异,想想各自为什么这么设计。</li>
+    <li>用一句话改写好 <code>research</code> 的 description(让它触发得更准),说给老师听,我帮你判。</li>
+  </ol>
+
+  <h2>六、主要阅读来源</h2>
+  <ul class="refs">
+    <li><a href="file:///Users/zhanghao/.agents/skills/to-spec/SKILL.md">本地 to-spec/SKILL.md(一手来源,解剖台)</a> — 完整流程形态的代表,75 行。</li>
+    <li><a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/writing-for-agents/SKILL.md">writing-for-agents(延伸阅读)</a> — Matt 写的"写给 agent 消费的文档"指南,下一课写你自己的 skill 时会用到。</li>
+    <li><a href="glossary.html">术语表</a> — 本课新增:frontmatter、description、模板、检查点。</li>
+  </ul>
+
+  <hr>
+  <p class="callout"><strong>下一步?</strong> 解剖完了,该造零件了。下一课 <a href="0003-writing-a-skill.html">写你自己的 skill</a>:从零写一个 15 行的最小 skill 装进你的 agent——比你以为的简单得多。有任何不懂的,现在就问你的老师(我)。</p>
+
+</main>
+</body>
+</html>

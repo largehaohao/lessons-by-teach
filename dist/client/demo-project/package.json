@@ -1,0 +1,14 @@
+{
+  "name": "word-counter",
+  "version": "1.0.0",
+  "description": "CLI tool to count words, lines, and characters in files",
+  "main": "src/index.js",
+  "bin": {
+    "wc2": "./src/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/**/*.test.js"
+  },
+  "keywords": ["cli", "word-count"],
+  "license": "MIT"
+}

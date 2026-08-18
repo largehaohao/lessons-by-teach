@@ -1,0 +1,5 @@
+Hello world, this is a sample file.
+It has multiple lines of text.
+
+This line has CJK characters: 你好世界
+And this line has an emoji: 🎉🚀

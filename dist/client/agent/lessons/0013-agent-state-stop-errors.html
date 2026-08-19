@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="运行本地 Python Agent，观察成功、工具错误、权限拒绝、重复进展、步数上限和人工确认。">
+  <title>第十三课：状态、停止条件与错误处理</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第十三课 · 约 18 分钟</p>
+      <h1>状态、停止条件与错误处理</h1>
+      <p class="lede">本课的胜利标准：你能运行测试，读懂每个停止原因，并区分“工具失败”“权限拒绝”和“没有进展”。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>如果工具返回错误，Agent 应该永远重试，还是永远停止？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>都不对。要把错误分类并写入状态：可修复的参数错误可以重试；权限拒绝通常需要人工或策略调整；重复进展和步数上限必须停止，避免无边界循环。</p>
+      </details>
+    </section>
+
+    <section id="state-loop" aria-labelledby="loop-title">
+      <h2 id="loop-title">运行时状态</h2>
+      <div class="trace">
+        <ol>
+          <li><strong>成功：</strong>工具返回 `goal_met=True`，并附带可验证输出。</li>
+          <li><strong>工具错误：</strong>把 `tool_not_found`、`invalid_args`、`execution_error` 记录到 Observation。</li>
+          <li><strong>权限拒绝：</strong>在 handler 执行前被 Policy 拦截，调用计数应保持为零。</li>
+          <li><strong>重复进展：</strong>相同 progress_key 多次出现但没有 changed，停止并报告无进展。</li>
+          <li><strong>步数上限：</strong>即使模型继续要求工具，也在 max_steps 停止。</li>
+          <li><strong>人工确认：</strong>工具属于 confirm 集合时暂停，不替用户批准。</li>
+        </ol>
+      </div>
+      <p>运行测试：</p>
+      <pre class="prompt-block" aria-label="运行 Python Agent 测试">python3 -m unittest -v tests/test_agent_lab.py</pre>
+    </section>
+
+    <section id="error-lab" class="quiz" aria-labelledby="lab-title">
+      <h2 id="lab-title">停止原因实验</h2>
+      <p>选择当前最应该写入状态并触发的动作。</p>
+      <article class="contract-card" data-quiz data-answer="success" data-correct-feedback="正确。goal_met 证据满足成功条件，可以停止并保存观察。">
+        <h3>场景一</h3><p>测试工具返回目标输出、changed=True、goal_met=True。</p>
+        <fieldset><legend>下一步：</legend>
+          <button type="button" data-choice="success" data-choice-feedback="正确。记录成功观察和 goal_met 停止原因。">记录成功</button>
+          <button type="button" data-choice="retry" data-choice-feedback="已经有目标证据，盲目重试会增加副作用和成本。">继续重试</button>
+          <button type="button" data-choice="deny" data-choice-feedback="没有权限问题；工具已经成功返回目标证据。">请求拒绝</button>
+          <button type="button" data-choice="manual" data-choice-feedback="不需要人工确认；停止条件已经由代码判定。">请求人工</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="deny" data-correct-feedback="正确。权限拒绝必须在工具执行前记录，不能靠重试绕过。">
+        <h3>场景二</h3><p>模型请求 write 工具，但 Policy 将该工具列为 denied，handler 尚未调用。</p>
+        <fieldset><legend>下一步：</legend>
+          <button type="button" data-choice="success" data-choice-feedback="没有执行，也没有目标证据，不能记录成功。">记录成功</button>
+          <button type="button" data-choice="retry" data-choice-feedback="重试相同被拒绝动作不会改变权限边界。">继续重试</button>
+          <button type="button" data-choice="deny" data-choice-feedback="正确。记录权限拒绝，按策略停止或转人工确认。">记录拒绝</button>
+          <button type="button" data-choice="manual" data-choice-feedback="只有策略允许确认时才请求人工；denied 表示明确禁止。">请求人工</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="retry" data-correct-feedback="正确。可修复的工具错误可以在记录证据后只改变一个变量重试。">
+        <h3>场景三</h3><p>测试命令因为模块路径参数错误返回 invalid_args，任务契约和权限仍然有效。</p>
+        <fieldset><legend>下一步：</legend>
+          <button type="button" data-choice="success" data-choice-feedback="命令没有成功执行，不能宣称目标达成。">记录成功</button>
+          <button type="button" data-choice="retry" data-choice-feedback="正确。记录 invalid_args，只修正路径参数并重跑同一检查。">单变量重试</button>
+          <button type="button" data-choice="deny" data-choice-feedback="这是参数错误，不是策略拒绝；不要混淆两个错误类别。">记录拒绝</button>
+          <button type="button" data-choice="manual" data-choice-feedback="如果路径事实不清才升级；当前错误给出了可修复的参数证据。">请求人工</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="manual" data-correct-feedback="正确。confirm 工具需要有权限的人批准，Agent 只能暂停等待。">
+        <h3>场景四</h3><p>模型请求发布工具，Policy 将它列为 confirm，当前没有用户批准。</p>
+        <fieldset><legend>下一步：</legend>
+          <button type="button" data-choice="success" data-choice-feedback="没有执行发布，也没有成功证据。">记录成功</button>
+          <button type="button" data-choice="retry" data-choice-feedback="重复请求不会产生授权；应保留一次请求并等待决定。">继续重试</button>
+          <button type="button" data-choice="deny" data-choice-feedback="confirm 不等于 denied；它表示需要人工确认而不是永久拒绝。">记录拒绝</button>
+          <button type="button" data-choice="manual" data-choice-feedback="正确。停止自动动作，向有权限的人展示目标、影响和证据。">请求人工</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="retry" data-correct-feedback="正确。只有在改变一个假设并保持验收不变时才重试，否则应停止。">
+        <h3>场景五</h3><p>同一 progress_key 连续两次出现，changed=False，输出没有新信息。</p>
+        <fieldset><legend>下一步：</legend>
+          <button type="button" data-choice="success" data-choice-feedback="没有新证据，不能把重复输出当作成功。">记录成功</button>
+          <button type="button" data-choice="retry" data-choice-feedback="正确。记录 no_progress；只有明确改变一个变量后才允许有限重试。">有限重试</button>
+          <button type="button" data-choice="deny" data-choice-feedback="这不是权限拒绝，问题在于没有产生进展。">记录拒绝</button>
+          <button type="button" data-choice="manual" data-choice-feedback="如果连续无进展仍有多个合理假设，可升级；第一步先记录并停止循环。">请求人工</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="manual" data-correct-feedback="正确。达到步数上限后应交给人工或更高层策略，不应无限延长。">
+        <h3>场景六</h3><p>Agent 已达到 max_steps，模型仍返回新的工具调用，但没有目标证据。</p>
+        <fieldset><legend>下一步：</legend>
+          <button type="button" data-choice="success" data-choice-feedback="步数上限本身不是成功证据。">记录成功</button>
+          <button type="button" data-choice="retry" data-choice-feedback="直接增加上限会隐藏循环问题；先审查轨迹和停止策略。">继续重试</button>
+          <button type="button" data-choice="deny" data-choice-feedback="没有权限拒绝证据；当前停止原因是 step_limit。">记录拒绝</button>
+          <button type="button" data-choice="manual" data-choice-feedback="正确。停止当前循环，请人工或上层策略决定是否改变条件。">请求人工</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">读一条执行轨迹</h2>
+      <pre class="prompt-block" aria-label="Agent 状态审计模板">step / Decision：
+工具与参数：
+ToolResult（ok / changed / goal_met）：
+error_kind / progress_key：
+状态变化：
+停止原因：成功 / 工具错误 / 权限拒绝 / 重复进展 / 步数上限 / 人工确认
+下一轮只改变的变量：</pre>
+      <p>把测试输出和这张审计卡一起发给 Agent 教师。我会检查停止原因是否由证据触发，而不是由模型口头宣称触发。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Python：</strong><a href="https://docs.python.org/3/library/unittest.html">unittest</a>。运行课程实验：<code>python3 -m unittest -v tests/test_agent_lab.py</code>。</p>
+      <p><strong>代码：</strong><a href="../agent_lab/minimal_agent.py">agent_lab/minimal_agent.py</a>，只使用标准库和本地假工具。</p>
+    </section>
+
+    <footer>
+      <p><a href="0012-minimal-agent-architecture.html">返回第十二课</a> · <a href="0014-agent-capstone-evaluation.html">进入第十四课</a> · <a href="../reference/0013-agent-state-stop-error-checklist.html">打开状态错误速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

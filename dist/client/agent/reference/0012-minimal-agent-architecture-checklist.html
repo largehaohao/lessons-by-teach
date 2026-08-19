@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Python 最小 Agent 的 ModelAdapter、ToolRegistry、Environment、StateStore、Policy 和 StopCondition 架构速查。">
+  <title>最小 Agent 架构速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · Python Agent</p>
+      <h1>最小 Agent 架构速查</h1>
+      <p class="lede">把决策、执行、状态、策略和停止拆开，才能在没有真实模型的情况下可靠测试。</p>
+    </header>
+
+    <section aria-labelledby="components-title">
+      <h2 id="components-title">六个组件</h2>
+      <div class="term-grid">
+        <dt>ModelAdapter</dt><dd>输入 AgentState，输出 Decision；不直接执行工具。</dd>
+        <dt>ToolRegistry</dt><dd>注册工具、校验参数、执行策略和错误归一化。</dd>
+        <dt>Environment</dt><dd>提供可观察的本地世界；动作结果必须结构化。</dd>
+        <dt>StateStore</dt><dd>保存目标、步数、决策、观察、错误和证据。</dd>
+        <dt>Policy</dt><dd>在执行前给出允许、确认或拒绝。</dd>
+        <dt>StopCondition</dt><dd>代码判定成功、失败、人工确认、重复进展和步数上限。</dd>
+      </div>
+    </section>
+
+    <section class="contract-card" aria-labelledby="contract-title">
+      <h2 id="contract-title">最小接口契约</h2>
+      <pre class="prompt-block" aria-label="最小 Agent 接口契约">Decision = tool(name, arguments) | stop(reason) | confirm(reason)
+ToolResult = ok / output / changed / goal_met / progress_key / error_kind
+Observation = step / decision / result
+AgentState = goal / observations / status / stop_reason / step
+AgentRunner.run(goal) -> AgentState</pre>
+      <p>实现见 <a href="../agent_lab/minimal_agent.py">agent_lab/minimal_agent.py</a>；它的假模型和内存工具让每个边界都能被测试。</p>
+    </section>
+
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">边界规则</h2>
+      <ul>
+        <li>模型只能提出结构化动作，不能绕过 Policy。</li>
+        <li>工具只能返回结构化观察，不能自己决定任务成功。</li>
+        <li>StateStore 是下一轮唯一可信的轨迹来源。</li>
+        <li>StopCondition 必须能被测试用例触发和解释。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0012-minimal-agent-architecture.html">返回第十二课</a> · <a href="../lessons/0011-multi-agent-conflict-acceptance.html">复习第十一课冲突验收</a> · <a href="../lessons/0013-agent-state-stop-errors.html">预览第十三课状态与错误</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

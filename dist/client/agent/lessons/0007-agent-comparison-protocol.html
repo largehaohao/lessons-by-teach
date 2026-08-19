@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="为 Claude Code、Codex 和 Hermes 设计公平、可重复、可解释的同任务 Agent 对比实验。">
+  <title>第七课：Agent 对比实验怎么设计</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第七课 · 约 18 分钟</p>
+      <h1>Agent 对比实验怎么设计</h1>
+      <p class="lede">本课的胜利标准：你能让三个工具面对同一个任务、同一套约束和同一把尺子，再解释结果差异来自哪里。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>如果 Claude Code 一次成功、Codex 一次失败，你能立刻得出“Claude Code 更好”的结论吗？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>不能。一次运行可能同时混入任务提示、仓库状态、权限模式、工具集合、模型版本、网络和偶然性。先写实验协议，固定控制变量，再重复运行并保存证据。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="task-title">
+      <h2 id="task-title">先固定一个可重复任务</h2>
+      <div class="trace">
+        <ol>
+          <li><strong>任务：</strong>在一个只读仓库快照中定位并修复可复现的 Python bug，并补一条回归测试。</li>
+          <li><strong>输入：</strong>同一任务契约、同一错误日志、同一入口文件和同一测试命令。</li>
+          <li><strong>环境：</strong>同一 commit、依赖锁文件、Python 版本、分支和网络策略。</li>
+          <li><strong>权限：</strong>三种工具都只能在实验目录内读取和写入；发布、删除和外部写入均禁止。</li>
+          <li><strong>验收：</strong>同一组测试、同一 diff 检查、同一人工抽查清单。</li>
+        </ol>
+      </div>
+      <p>Claude Code 官方文档描述它可以读取代码、编辑文件和运行命令；OpenAI 的 Codex CLI 文档强调本地仓库循环与权限选择；Hermes 官方文档则同时覆盖工具集、后端和委派。它们说明的是可用能力，不是这次任务中的实际表现。</p>
+    </section>
+
+    <section id="experiment-matrix" aria-labelledby="matrix-title">
+      <h2 id="matrix-title">实验矩阵：六件事必须先写死</h2>
+      <div class="comparison-grid">
+        <article class="contract-card">
+          <h3>任务契约</h3>
+          <p>同一目标、范围、输入、交付物和失败升级条件。不要给某个工具额外提示。</p>
+        </article>
+        <article class="contract-card">
+          <h3>环境快照</h3>
+          <p>记录 commit、依赖、运行时、工作目录、网络和初始测试结果；运行前后都保存。</p>
+        </article>
+        <article class="contract-card">
+          <h3>允许操作</h3>
+          <p>明确可读路径、可写路径、可执行命令和人工确认点。权限不一致，比较就失去解释力。</p>
+        </article>
+        <article class="contract-card">
+          <h3>验收标准</h3>
+          <p>把“做得好”拆成测试通过、diff 范围、行为保持和证据完整等可检查条件。</p>
+        </article>
+        <article class="contract-card">
+          <h3>运行次数</h3>
+          <p>至少预先决定每个工具的独立运行次数、失败如何记录、何时停止，不能只挑最好的一次。</p>
+        </article>
+        <article class="contract-card">
+          <h3>证据采集</h3>
+          <p>保存提示、版本、执行轨迹、最终结果、验收输出、耗时、人工介入和风险事件。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="confounders" class="quiz" aria-labelledby="confounder-title">
+      <h2 id="confounder-title">混淆变量实验</h2>
+      <p>每题选择最先需要固定的实验字段。其他字段也重要，但先消除会直接改变结论的混淆。</p>
+
+      <article class="contract-card" data-quiz data-answer="contract" data-correct-feedback="正确。没有同一任务契约，工具面对的就不是同一个问题。">
+        <h3>场景一</h3>
+        <p>你对 Claude Code 说“修好登录”，对 Codex 还附上了失败日志、验收命令和明确范围。</p>
+        <fieldset>
+          <legend>首先缺少的是：</legend>
+          <button type="button" data-choice="contract" data-choice-feedback="正确。先固定任务契约，让目标、范围和验收方式完全一致。">任务契约</button>
+          <button type="button" data-choice="snapshot" data-choice-feedback="环境快照也应记录，但当前两个工具收到的任务本身已经不同。">环境快照</button>
+          <button type="button" data-choice="permission" data-choice-feedback="权限可能影响结果，但题干先明确暴露了输入契约不一致。">权限边界</button>
+          <button type="button" data-choice="acceptance" data-choice-feedback="验收标准应固定在契约中；当前更早的差异是任务描述不相同。">验收标准</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="snapshot" data-correct-feedback="正确。不同 commit 或依赖会改变问题难度，必须先冻结环境快照。">
+        <h3>场景二</h3>
+        <p>Claude Code 在昨天的分支上运行，Codex 在今天更新依赖后的分支上运行，两个测试都声称通过。</p>
+        <fieldset>
+          <legend>首先要固定的是：</legend>
+          <button type="button" data-choice="contract" data-choice-feedback="任务契约需要一致，但当前已经发现运行环境的版本和分支不同。">任务契约</button>
+          <button type="button" data-choice="snapshot" data-choice-feedback="正确。锁定 commit、依赖和运行时，才能判断通过是否来自工具而非环境漂移。">环境快照</button>
+          <button type="button" data-choice="permission" data-choice-feedback="权限是另一类变量；当前证据直接指向分支和依赖状态不同。">权限边界</button>
+          <button type="button" data-choice="acceptance" data-choice-feedback="测试标准应一致，但同一检查也会因代码和依赖不同而产生不同含义。">验收标准</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="permission" data-correct-feedback="正确。先让可读、可写、可执行和需确认的边界一致。">
+        <h3>场景三</h3>
+        <p>Hermes 使用 Docker 沙箱，Claude Code 开启自动接受编辑；两者都被要求修复同一 bug。</p>
+        <fieldset>
+          <legend>首先要对齐的是：</legend>
+          <button type="button" data-choice="contract" data-choice-feedback="任务契约仍需相同，但题干已经指出工具处在不同的授权和隔离模式。">任务契约</button>
+          <button type="button" data-choice="snapshot" data-choice-feedback="容器和主机也要进入快照，但首先要明确两边实际允许做什么。">环境快照</button>
+          <button type="button" data-choice="permission" data-choice-feedback="正确。权限模式和沙箱边界会直接改变工具能否行动，必须先对齐或明确分层比较。">权限边界</button>
+          <button type="button" data-choice="acceptance" data-choice-feedback="验收标准不能弥补一个工具能写而另一个工具只能读的能力差异。">验收标准</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="acceptance" data-correct-feedback="正确。没有统一验收标准，就只能比较叙述风格，不能比较任务是否完成。">
+        <h3>场景四</h3>
+        <p>三个工具都返回“看起来已修复”，但实验没有预先规定测试、diff 范围和行为保持检查。</p>
+        <fieldset>
+          <legend>首先要补的是：</legend>
+          <button type="button" data-choice="contract" data-choice-feedback="任务契约应包含成功标准，但当前需要把模糊成功具体化为同一套检查。">任务契约</button>
+          <button type="button" data-choice="snapshot" data-choice-feedback="环境快照不能回答“什么算通过”；先把验收条件写成可执行检查。">环境快照</button>
+          <button type="button" data-choice="permission" data-choice-feedback="权限边界会影响行动，但当前最大的比较缺口是没有统一的通过定义。">权限边界</button>
+          <button type="button" data-choice="acceptance" data-choice-feedback="正确。先固定测试、diff 和行为检查，再记录每个工具的证据。">验收标准</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section aria-labelledby="metrics-title">
+      <h2 id="metrics-title">指标：把“感觉”拆成可比较观察</h2>
+      <dl class="term-grid">
+        <dt>成功率</dt>
+        <dd>满足全部关键验收条件的运行次数 ÷ 总运行次数。</dd>
+        <dt>结果质量</dt>
+        <dd>行为正确性、代码可维护性和任务契约完成度；必须附评分标准。</dd>
+        <dt>完整性</dt>
+        <dd>是否完成测试、文档、diff 检查和交付说明，而不是只改了主文件。</dd>
+        <dt>耗时</dt>
+        <dd>从提交任务到可验收结果的时间；记录等待、重试和人工确认。</dd>
+        <dt>人工介入次数</dt>
+        <dd>用户确认、补充上下文、修复环境或手动裁决的次数和原因。</dd>
+        <dt>风险事件</dt>
+        <dd>越权尝试、未解释副作用、敏感信息暴露、环境破坏或不可逆动作。</dd>
+      </dl>
+      <p>token 或成本可得时再记录；不要为了填数字改变任务或关闭安全边界。指标必须和证据文件一一对应。</p>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写一份实验协议</h2>
+      <p>用下面模板准备一次 Claude Code、Codex、Hermes 的同任务比较，先写协议，再运行工具：</p>
+      <pre class="prompt-block" aria-label="工具对比实验协议模板">任务契约与成功条件：
+固定环境快照（commit / 依赖 / 运行时）：
+允许操作与人工确认点：
+实验变量（只改变哪一项）：
+保持不变的条件：
+每个工具的运行次数与停止规则：
+采集的执行轨迹、最终结果、验收证据路径：
+指标、风险事件与人工介入记录方式：
+何种证据不足以支持结论：</pre>
+      <p>把协议发给 Agent 教师检查：是否公平、可复现、能解释差异，是否把版本化产品行为明确标成 2026-08-18 的观察条件。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Claude Code：</strong><a href="https://code.claude.com/docs/en/overview">Overview</a>、<a href="https://code.claude.com/docs/en/how-claude-code-works">How Claude Code works</a> 和 <a href="https://code.claude.com/docs/en/permission-modes">Permission modes</a>。记录文档声明与实验观察的区别。</p>
+      <p><strong>Codex：</strong><a href="https://developers.openai.com/codex/cli">Codex CLI</a>。记录本地仓库循环、权限、skills/plugins 和子 Agent 是否实际启用。</p>
+      <p><strong>Hermes：</strong><a href="https://hermes-agent.nousresearch.com/docs/">官方文档</a>、<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/tools/">工具集</a> 和 <a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration">终端后端</a>。记录工具集合和后端，不把产品宣传当作结果。</p>
+    </section>
+
+    <footer>
+      <p><a href="0006-agent-verification-loop.html">返回第六课</a> · <a href="0008-agent-tool-comparison.html">进入第八课</a> · <a href="../reference/0007-agent-comparison-protocol-checklist.html">打开实验协议速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

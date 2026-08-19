@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Python Agent 成功、工具错误、权限拒绝、重复进展、步数上限和人工确认的状态速查。">
+  <title>Agent 状态与停止错误速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 状态与错误</p>
+      <h1>Agent 状态与停止错误速查</h1>
+      <p class="lede">每个停止原因都要有结构化证据和下一步策略。</p>
+    </header>
+
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">停止原因表</h2>
+      <table>
+        <thead><tr><th>状态</th><th>触发证据</th><th>默认动作</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">成功</th><td>ToolResult.goal_met=True</td><td>保存最终结果与验收证据</td></tr>
+          <tr><th scope="row">工具错误</th><td>tool_not_found / invalid_args / execution_error</td><td>记录错误，判断是否能单变量重试</td></tr>
+          <tr><th scope="row">权限拒绝</th><td>Policy 在 handler 前拒绝</td><td>停止或请求合适授权，不重试绕过</td></tr>
+          <tr><th scope="row">重复进展</th><td>相同 progress_key 且 changed=False</td><td>停止循环，记录无新信息</td></tr>
+          <tr><th scope="row">步数上限</th><td>step == max_steps</td><td>停止并升级策略或人工审查</td></tr>
+          <tr><th scope="row">人工确认</th><td>Policy 返回 confirm</td><td>暂停自动动作，等待授权</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="contract-card" aria-labelledby="test-title">
+      <h2 id="test-title">测试命令</h2>
+      <pre class="prompt-block">python3 -m unittest -v tests/test_agent_lab.py</pre>
+      <p>测试应断言状态、停止原因、Observation.error_kind 和工具 handler 调用次数，而不是只断言最后一句文字。</p>
+    </section>
+
+    <section aria-labelledby="trace-title">
+      <h2 id="trace-title">审计字段</h2>
+      <div class="term-grid">
+        <dt>成功</dt><dd>目标证据和输出可复现。</dd>
+        <dt>工具错误</dt><dd>错误类别、参数和环境返回被保存。</dd>
+        <dt>权限拒绝</dt><dd>被拒动作不应增加 handler 调用次数。</dd>
+        <dt>重复进展</dt><dd>progress_key 和 changed 说明循环为什么没有新信息。</dd>
+        <dt>步数上限</dt><dd>记录最后一步和模型仍想做什么。</dd>
+        <dt>人工确认</dt><dd>记录影响范围、所需授权和等待者。</dd>
+      </div>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0013-agent-state-stop-errors.html">返回第十三课</a> · <a href="../lessons/0012-minimal-agent-architecture.html">复习第十二课架构</a> · <a href="../lessons/0014-agent-capstone-evaluation.html">进入第十四课综合验收</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

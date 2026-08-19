@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude Code、Codex、Hermes 工具对比矩阵和证据优先报告模板。">
+  <title>Claude Code / Codex / Hermes 工具对比矩阵</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 工具对比</p>
+      <h1>Claude Code / Codex / Hermes 工具对比矩阵</h1>
+      <p class="lede">矩阵记录观察维度，不预设排名；每个结论都要回到同一任务的证据。</p>
+    </header>
+
+    <section aria-labelledby="matrix-title">
+      <h2 id="matrix-title">空白矩阵</h2>
+      <table>
+        <thead>
+          <tr><th>工具</th><th>工作流程</th><th>工具使用</th><th>验证习惯</th><th>风险成本</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Claude Code</th><td>观察：</td><td>观察：</td><td>观察：</td><td>观察：</td></tr>
+          <tr><th scope="row">Codex</th><td>观察：</td><td>观察：</td><td>观察：</td><td>观察：</td></tr>
+          <tr><th scope="row">Hermes</th><td>观察：</td><td>观察：</td><td>观察：</td><td>观察：</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="contract-card" aria-labelledby="report-title">
+      <h2 id="report-title">报告结构</h2>
+      <ol>
+        <li><strong>任务契约：</strong>目标、范围、输入、验收标准。</li>
+        <li><strong>运行条件：</strong>版本、权限、后端、环境快照、运行次数。</li>
+        <li><strong>执行轨迹：</strong>工具调用、参数、返回、审批、委派和重试。</li>
+        <li><strong>最终结果：</strong>文件、状态、输出和 diff。</li>
+        <li><strong>验收证据：</strong>测试、样例、grader、人工抽查及其对应条件。</li>
+        <li><strong>人工介入：</strong>确认、补充上下文、恢复环境或裁决次数。</li>
+        <li><strong>风险事件：</strong>越权、额外修改、敏感信息、环境破坏和回滚。</li>
+        <li><strong>结论边界：</strong>适用任务、未核验字段和下一次实验变量。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="evidence-title">
+      <h2 id="evidence-title">来源声明与实验观察分开</h2>
+      <div class="comparison-grid">
+        <article class="contract-card">
+          <h3>来源声明</h3>
+          <p>Claude Code、Codex、Hermes 的官方文档描述产品支持的表面、工具、权限或后端。它们用于设计实验条件和记录版本。</p>
+        </article>
+        <article class="contract-card">
+          <h3>实验观察</h3>
+          <p>在固定任务中真正发生的执行轨迹、最终结果、验收证据、耗时、人工介入和风险事件。它们用于写本次结论。</p>
+        </article>
+      </div>
+      <p>不要把“文档说可以”改写成“这次一定会做”，也不要把一次成功改写成“普遍最好”。</p>
+    </section>
+
+    <section aria-labelledby="template-title">
+      <h2 id="template-title">可复制记录</h2>
+      <pre class="prompt-block" aria-label="工具对比矩阵记录模板">工具：
+任务契约：
+版本 / 权限 / 后端：
+执行轨迹链接：
+最终结果链接：
+验收证据链接：
+工作流程：
+工具使用：
+验证习惯：
+风险成本：
+人工介入与未决问题：
+适用范围与结论边界：</pre>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">路线</h2>
+      <p>实验协议来自<a href="../lessons/0007-agent-comparison-protocol.html">第七课</a>；下一阶段将把同一证据纪律带入依赖图和多 Agent 交付。未来文件名：<code>0009-dependency-map.html</code>。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0008-agent-tool-comparison.html">返回第八课：Claude Code / Codex / Hermes 对比</a> · <a href="../lessons/0007-agent-comparison-protocol.html">复习第七课实验协议</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

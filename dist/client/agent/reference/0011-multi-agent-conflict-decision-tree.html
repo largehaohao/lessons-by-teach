@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="多 Agent 文件冲突、结论冲突、过期状态、重复劳动和最终验收决策树。">
+  <title>多 Agent 冲突决策树</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 冲突处理</p>
+      <h1>多 Agent 冲突决策树</h1>
+      <p class="lede">保留原始证据，选择可逆动作，最后由单一验收者决定。</p>
+    </header>
+
+    <section aria-labelledby="tree-title">
+      <h2 id="tree-title">先分类</h2>
+      <div class="term-grid">
+        <dt>文件冲突</dt>
+        <dd>同一文件或状态出现重叠写入；先比较 diff 和所有权。</dd>
+        <dt>结论冲突</dt>
+        <dd>同一问题出现互斥假设；回到共同输入，设计区分性检查。</dd>
+        <dt>过期状态</dt>
+        <dd>commit、依赖、服务或权限在运行中改变；重新取得快照。</dd>
+        <dt>重复劳动</dt>
+        <dd>多个分支没有独立增量；停止无效分支并更新共享状态。</dd>
+      </div>
+    </section>
+
+    <section class="contract-card" aria-labelledby="actions-title">
+      <h2 id="actions-title">四种动作</h2>
+      <ul>
+        <li><strong>保留合并：</strong>改动不重叠、证据一致、最终检查可重跑。</li>
+        <li><strong>重新运行：</strong>假设可检验但证据不足，固定其他变量。</li>
+        <li><strong>人工裁决：</strong>外部影响、授权或不可逆风险需要责任人决定。</li>
+        <li><strong>停止升级：</strong>状态不可信、无新信息或风险超过授权范围。</li>
+      </ul>
+    </section>
+
+    <section id="final-check" aria-labelledby="final-title">
+      <h2 id="final-title">最终验收</h2>
+      <pre class="prompt-block" aria-label="最终验收清单">[ ] 任务契约与环境快照一致
+[ ] 变更范围和权限边界一致
+[ ] 每个关键条件有验收证据
+[ ] 冲突与未采用输出有审计记录
+[ ] 最终验收者写出接受 / 重跑 / 裁决 / 停止理由
+[ ] 下一次只改变一个可追踪变量</pre>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0011-multi-agent-conflict-acceptance.html">返回第十一课</a> · <a href="../lessons/0010-multi-agent-role-protocol.html">复习第十课角色协议</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

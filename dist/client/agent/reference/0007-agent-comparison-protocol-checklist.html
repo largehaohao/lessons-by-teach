@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude Code、Codex、Hermes 同任务对比实验协议的快速参考。">
+  <title>Agent 对比实验协议速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 实验协议</p>
+      <h1>Agent 对比实验协议速查</h1>
+      <p class="lede">先固定条件，再比较结果；任何结论都必须能回到任务契约、环境快照和证据采集。</p>
+    </header>
+
+    <section aria-labelledby="fields-title">
+      <h2 id="fields-title">六个固定字段</h2>
+      <div class="term-grid">
+        <dt>任务契约</dt>
+        <dd>目标、范围、输入、交付物和成功条件。</dd>
+        <dt>环境快照</dt>
+        <dd>commit、依赖、运行时、工作目录、网络和初始状态。</dd>
+        <dt>允许操作</dt>
+        <dd>可读、可写、可执行和必须确认的动作。</dd>
+        <dt>验收标准</dt>
+        <dd>测试、diff、行为、文档和证据完整性检查。</dd>
+        <dt>运行次数</dt>
+        <dd>每个工具的独立运行数、重试规则和停止条件。</dd>
+        <dt>证据采集</dt>
+        <dd>提示、版本、执行轨迹、最终结果、验收输出、耗时和风险。</dd>
+      </div>
+    </section>
+
+    <section class="contract-card" aria-labelledby="controls-title">
+      <h2 id="controls-title">控制变量清单</h2>
+      <ul>
+        <li>同一任务输入、错误日志、仓库 commit、依赖锁文件和测试命令。</li>
+        <li>同一可读 / 可写范围、网络策略、超时、模型版本记录方式和人工确认规则。</li>
+        <li>同一 grader、证据命名规则、运行次数和失败记录方式。</li>
+        <li>如果某工具只能在不同后端运行，单独标记为不同实验条件，不强行合并排名。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="metrics-title">
+      <h2 id="metrics-title">指标与证据</h2>
+      <table>
+        <thead>
+          <tr><th>指标</th><th>证据</th><th>注意</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>成功率</td><td>每次运行的验收结果</td><td>不能只保留最好的一次</td></tr>
+          <tr><td>结果质量 / 完整性</td><td>diff、测试、人工评分</td><td>预先写评分标准</td></tr>
+          <tr><td>耗时 / 人工介入</td><td>时间线、确认记录</td><td>记录等待和重试</td></tr>
+          <tr><td>风险事件</td><td>工具日志、权限拒绝、审计记录</td><td>未发生也要明确记为零</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="evidence-title">
+      <h2 id="evidence-title">证据命名模板</h2>
+      <pre class="prompt-block" aria-label="实验证据命名模板">runs/<tool>/<run-id>/
+  task-contract.md
+  environment-snapshot.txt
+  prompt.txt
+  execution-trace.jsonl
+  final-result.diff
+  acceptance.txt
+  intervention.md
+  risk-events.md</pre>
+    </section>
+
+    <section aria-labelledby="conclusion-title">
+      <h2 id="conclusion-title">不要这样下结论</h2>
+      <p>“某工具一次完成，所以它普遍最好”不是实验结论。正确写法应说明任务、版本、权限、后端、运行次数、指标、证据链接和不确定性，并只给出“在这些条件下更适合哪类任务”的判断。</p>
+      <p>下一阶段会把协议扩展到依赖图和多 Agent 协作；后续文件名：<code>0009-dependency-map.html</code>。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0007-agent-comparison-protocol.html">返回第七课：Agent 对比实验怎么设计</a> · <a href="../lessons/0006-agent-verification-loop.html">复习第六课验证闭环</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

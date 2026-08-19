@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="为协调者、执行者、审查者和最终验收者定义多 Agent 角色契约、共享状态和交付协议。">
+  <title>第十课：角色、共享状态与交付协议</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第十课 · 约 18 分钟</p>
+      <h1>角色、共享状态与交付协议</h1>
+      <p class="lede">本课的胜利标准：每个 Agent 都知道自己交付什么、依据什么、何时停，并且结果能被另一个角色接住。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>如果三个 Agent 都“负责完成整个任务”，为什么最后仍然可能没人能合并结果？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>因为角色边界、共享状态和交付协议没有定义。每个 Agent 可能重复探索、覆盖文件、遗漏证据，或者把“我改过了”当成可验收交付。</p>
+      </details>
+    </section>
+
+    <section id="role-contract" aria-labelledby="role-title">
+      <h2 id="role-title">角色契约：职责不能靠猜</h2>
+      <div class="comparison-grid">
+        <article class="contract-card">
+          <h3>协调者</h3>
+          <p>维护依赖图、分配边界、收集状态、处理阻塞，不直接吞掉所有实现细节。</p>
+        </article>
+        <article class="contract-card">
+          <h3>执行者</h3>
+          <p>只在授权范围内完成一个明确子任务，交付 diff、测试和未决问题。</p>
+        </article>
+        <article class="contract-card">
+          <h3>审查者</h3>
+          <p>独立检查目标、范围、副作用和证据；不默认相信执行者的口头总结。</p>
+        </article>
+        <article class="contract-card">
+          <h3>最终验收</h3>
+          <p>由单一责任人比较所有输出与任务契约，决定合并、重跑、人工裁决或停止。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="shared-state" aria-labelledby="state-title">
+      <h2 id="state-title">共享状态：只共享能改变决策的事实</h2>
+      <pre class="prompt-block" aria-label="多 Agent 共享状态示例">{
+  "task_id": "parser-empty-input",
+  "contract": {"goal": "...", "scope": ["..."], "acceptance": ["..."]},
+  "environment": {"commit": "...", "runtime": "..."},
+  "nodes": {
+    "reproduce": {"owner": "executor-a", "status": "done", "evidence": ["..."]},
+    "patch": {"owner": "executor-b", "status": "blocked", "depends_on": ["reproduce"]}
+  },
+  "conflicts": [],
+  "final_acceptor": "human-or-coordinator"
+}</pre>
+      <p>共享状态应能回答“谁负责、当前状态、依赖什么、证据在哪里、谁能最终验收”。不要把完整对话和未经筛选的猜测塞进共享区。</p>
+    </section>
+
+    <section id="delivery-lab" class="quiz" aria-labelledby="delivery-title">
+      <h2 id="delivery-title">交付协议实验</h2>
+      <p>选择当前最需要补齐的协议字段。</p>
+
+      <article class="contract-card" data-quiz data-answer="role" data-correct-feedback="正确。先明确谁负责什么，才能判断其他字段由谁填写。">
+        <h3>场景一</h3>
+        <p>两个 Agent 都在修改测试文件，但没人知道谁负责测试、谁负责实现。</p>
+        <fieldset>
+          <legend>最缺的是：</legend>
+          <button type="button" data-choice="role" data-choice-feedback="正确。先补角色契约和文件边界，停止重复劳动。">角色契约</button>
+          <button type="button" data-choice="state" data-choice-feedback="共享状态能记录现状，但不能替代谁拥有决策和写入责任。">共享状态</button>
+          <button type="button" data-choice="delivery" data-choice-feedback="交付协议要定义证据，但第一断点是责任和边界没有分配。">交付协议</button>
+          <button type="button" data-choice="accept" data-choice-feedback="最终验收不能解决两个执行者同时写同一文件的所有权问题。">验收门槛</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="state" data-correct-feedback="正确。先让所有角色看到同一状态、依赖和证据位置。">
+        <h3>场景二</h3>
+        <p>协调者不知道某子任务是否完成，执行者也不知道环境 commit 是否已经变化。</p>
+        <fieldset>
+          <legend>最缺的是：</legend>
+          <button type="button" data-choice="role" data-choice-feedback="角色可能已有，但当前缺少可供协调的共享事实。">角色契约</button>
+          <button type="button" data-choice="state" data-choice-feedback="正确。把状态、环境快照、owner 和证据路径写入共享状态。">共享状态</button>
+          <button type="button" data-choice="delivery" data-choice-feedback="交付协议定义完成时的输出；当前连实时状态都还看不见。">交付协议</button>
+          <button type="button" data-choice="accept" data-choice-feedback="最终验收需要状态证据，但不能替代持续同步的事实。">验收门槛</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="delivery" data-correct-feedback="正确。交付协议把完成定义成可接收的输出和证据。">
+        <h3>场景三</h3>
+        <p>执行者说“修好了”，但没有列出修改文件、测试命令、结果和未决问题。</p>
+        <fieldset>
+          <legend>最缺的是：</legend>
+          <button type="button" data-choice="role" data-choice-feedback="角色契约说明谁做，但当前缺的是交付内容和证据格式。">角色契约</button>
+          <button type="button" data-choice="state" data-choice-feedback="共享状态可以保存结果，但需要先规定交付者必须提交哪些字段。">共享状态</button>
+          <button type="button" data-choice="delivery" data-choice-feedback="正确。补齐交付协议：状态、diff、测试、证据、风险和阻塞。">交付协议</button>
+          <button type="button" data-choice="accept" data-choice-feedback="验收门槛是下一步检查，当前先让输出达到可验收格式。">验收门槛</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="accept" data-correct-feedback="正确。所有角色交付后由单一验收者按同一门槛作最终决定。">
+        <h3>场景四</h3>
+        <p>多个 Agent 都提交了看似合理的补丁，但没有人拥有最终合并和验收权限。</p>
+        <fieldset>
+          <legend>最缺的是：</legend>
+          <button type="button" data-choice="role" data-choice-feedback="角色契约要包含责任人，但这里要明确谁拥有最后的接受或拒绝权。">角色契约</button>
+          <button type="button" data-choice="state" data-choice-feedback="共享状态可以列出结果，但不能自动赋予某人最终验收责任。">共享状态</button>
+          <button type="button" data-choice="delivery" data-choice-feedback="交付协议规定如何交付；当前缺的是最终决定的授权门槛。">交付协议</button>
+          <button type="button" data-choice="accept" data-choice-feedback="正确。指定最终验收者和验收门槛，禁止多个 Agent 各自宣布完成。">验收门槛</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写一份交付协议</h2>
+      <pre class="prompt-block" aria-label="多 Agent 交付协议模板">角色与 owner：
+子任务输入 / 输出：
+允许读写范围：
+共享状态字段：
+交付必须包含：diff / 测试 / 证据 / 风险 / 阻塞
+接收者与最终验收者：
+合并前检查点：
+缺字段时的停止或重试规则：</pre>
+      <p>把协议发给 Agent 教师。我会检查角色契约、共享状态、交付协议和最终验收是否形成闭环。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Claude Code：</strong><a href="https://code.claude.com/docs/en/sub-agents">Sub-agents</a>，重点看隔离上下文、工具限制、模型选择和结果回传。</p>
+      <p><strong>Hermes：</strong><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation/">Subagent delegation</a>，重点看父子 Agent 的输入、工具继承和只回传最终摘要。</p>
+    </section>
+
+    <footer>
+      <p><a href="0009-dependency-decomposition.html">返回第九课</a> · <a href="0011-multi-agent-conflict-acceptance.html">进入第十一课</a> · <a href="../reference/0010-multi-agent-role-protocol.html">打开角色协议速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

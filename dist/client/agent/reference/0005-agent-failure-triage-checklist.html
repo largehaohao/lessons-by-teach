@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Agent 失败归因、单变量重试和停止升级条件的快速参考。">
+  <title>Agent 失败归因速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 单 Agent 恢复</p>
+      <h1>Agent 失败归因速查</h1>
+      <p class="lede">先找第一断点，再只改一个变量；不要用盲目重跑替代诊断。</p>
+    </header>
+
+    <section aria-labelledby="lens-title">
+      <h2 id="lens-title">六类失败</h2>
+      <dl class="term-grid">
+        <dt id="goal-unclear">目标不清</dt>
+        <dd>成功状态有多种解释。问：最终要改变什么可观察状态？</dd>
+
+        <dt id="context-missing">上下文不足</dt>
+        <dd>缺少直接证据、约束或入口。问：缺哪条信息才能改变下一次决策？</dd>
+
+        <dt id="tool-limited">工具受限</dt>
+        <dd>读取、写入或执行能力被权限或工具集合阻断。问：是否有安全替代路径？</dd>
+
+        <dt id="execution-error">执行错误</dt>
+        <dd>命令、参数或补丁落地失败。问：环境返回的具体错误是什么？</dd>
+
+        <dt id="verification-missing">验证缺失</dt>
+        <dd>动作完成但没有可执行验收证据。问：哪个检查还没有运行？</dd>
+
+        <dt id="environment-change">环境变化</dt>
+        <dd>文件、依赖、分支或外部服务在循环中漂移。问：哪些前提已经不再成立？</dd>
+      </dl>
+    </section>
+
+    <section class="contract-card" aria-labelledby="loop-title">
+      <h2 id="loop-title">单变量恢复五步</h2>
+      <ol>
+        <li>观察：保存失败输出、文件状态和当前任务契约。</li>
+        <li>分类：选择首要失败类别，记录证据。</li>
+        <li>只改一个变量：目标 / 上下文 / 工具 / 实现 / 验证 / 环境。</li>
+        <li>重跑：其余条件保持不变，比较新的观察。</li>
+        <li>停止或升级：风险上升、需要新授权或连续无进展时暂停。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="confusion-title">
+      <h2 id="confusion-title">容易混淆的边界</h2>
+      <ul>
+        <li><strong>目标不清 vs. 上下文不足：</strong>前者是“要去哪儿”不明确，后者是“现在在哪儿”的证据不够。</li>
+        <li><strong>执行错误 vs. 验证缺失：</strong>前者是动作本身失败，后者是动作完成后没有证明结果。</li>
+        <li><strong>工具受限 vs. 环境变化：</strong>前者是能力或权限阻断，后者是原本可用的前提在循环中改变。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="card-title">
+      <h2 id="card-title">可复制归因卡</h2>
+      <pre class="prompt-block" aria-label="失败归因卡模板">观察证据：
+首要失败类别：
+为什么不是其他类别：
+只改变的变量：
+预期下一次观察：
+停止或请求人工的条件：</pre>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">依据</h2>
+      <p>Anthropic 的 <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>强调明确任务输入和成功标准，并区分轨迹与最终结果。OpenAI 的 <a href="https://developers.openai.com/api/docs/guides/evals">Working with evals</a>介绍数据源、测试标准和 graders 的组合。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0005-agent-failure-triage.html">返回第五课：先分类，再恢复 Agent</a> · <a href="../lessons/0004-agent-permission-checkpoints.html">查看第四课权限清单</a> · <a href="../lessons/0006-agent-verification-loop.html">预览第六课</a></p>
+    </footer>
+  </main>
+</body>
+</html>

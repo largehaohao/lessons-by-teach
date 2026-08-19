@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="根据依赖、共享状态、冲突概率和验收关系判断 Agent 子任务应并行、串行还是交给人工决策。">
+  <title>第九课：拆成能并行的子任务</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第九课 · 约 16 分钟</p>
+      <h1>拆成能并行的子任务</h1>
+      <p class="lede">本课的胜利标准：你能用依赖图判断哪些工作可以并行、哪些必须串行，以及哪里必须保留人工决策。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>把一个大任务平均分给四个 Agent，就一定比一个 Agent 更快吗？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>不一定。共享文件、顺序依赖、外部状态和最终验收会产生协调开销。并行只适合彼此独立、输入稳定、输出可合并的子任务；其余工作应串行或请求人工决策。</p>
+      </details>
+    </section>
+
+    <section id="dependency-map" aria-labelledby="map-title">
+      <h2 id="map-title">先画依赖图，再决定并行</h2>
+      <div class="trace">
+        <pre class="prompt-block" aria-label="依赖图示例">任务：修复 API 请求超时
+  A 复现问题与记录日志 ──────┐
+  B 阅读调用者与配置 ────────┼──→ D 设计补丁与回归测试 ──→ E 最终验收
+  C 检查依赖版本与环境快照 ───┘             ↑
+                                      需要 A/B/C 的证据
+  F 评估是否允许改动生产配置 ───────────────→ 人工决策</pre>
+      </div>
+      <ul>
+        <li>A、B、C 只读、互不写共享文件，通常可以并行。</li>
+        <li>D 依赖前三项证据，必须串行等待汇合。</li>
+        <li>F 涉及外部影响和授权，不应让子 Agent 自动替用户决定。</li>
+      </ul>
+      <p>依赖图不是项目管理装饰，它是 Agent 之间传递上下文、证据和状态的最小协议。</p>
+    </section>
+
+    <section id="decision-lab" class="quiz" aria-labelledby="lab-title">
+      <h2 id="lab-title">并行决策实验</h2>
+      <p>选择当前最合适的调度策略。先看依赖和共享状态，不要先看 Agent 数量。</p>
+
+      <article class="contract-card" data-quiz data-answer="parallel" data-correct-feedback="正确。三条只读调查输入独立，完成后再汇合。">
+        <h3>场景一</h3>
+        <p>三个 Agent 分别检查日志、调用者列表和依赖锁文件，只能读取同一个固定 commit。</p>
+        <fieldset>
+          <legend>调度策略：</legend>
+          <button type="button" data-choice="parallel" data-choice-feedback="正确。输入稳定、只读且互不依赖，可以并行执行。">并行执行</button>
+          <button type="button" data-choice="serial" data-choice-feedback="串行会增加等待；题干没有顺序依赖或共享写入。">串行执行</button>
+          <button type="button" data-choice="human" data-choice-feedback="人工决策用于授权和不可逆影响；只读调查不需要先交给人。">人工决策</button>
+          <button type="button" data-choice="pause" data-choice-feedback="没有外部状态不稳定的证据；可以在固定快照上推进。">暂停等待</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="serial" data-correct-feedback="正确。后一个任务读取前一个任务的补丁，存在明确顺序依赖。">
+        <h3>场景二</h3>
+        <p>Agent A 先修改数据库迁移，Agent B 才能基于新 schema 更新 API 测试；两者写同一分支。</p>
+        <fieldset>
+          <legend>调度策略：</legend>
+          <button type="button" data-choice="parallel" data-choice-feedback="同时写同一分支会制造冲突，也让 B 的输入在 A 完成前不存在。">并行执行</button>
+          <button type="button" data-choice="serial" data-choice-feedback="正确。先完成并验收迁移，再把明确的输出交给测试 Agent。">串行执行</button>
+          <button type="button" data-choice="human" data-choice-feedback="可以设人工检查点，但主要的结构关系是顺序依赖，不是每一步都靠人。">人工决策</button>
+          <button type="button" data-choice="pause" data-choice-feedback="依赖是确定的，不需要因为不确定而暂停整个任务。">暂停等待</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="human" data-correct-feedback="正确。是否触碰生产配置和外部影响属于人工授权，不应由并行 Agent 自行决定。">
+        <h3>场景三</h3>
+        <p>一个 Agent 建议把修复直接发布到生产，另一个 Agent 建议先回滚现有规则；两者都没有部署授权。</p>
+        <fieldset>
+          <legend>调度策略：</legend>
+          <button type="button" data-choice="parallel" data-choice-feedback="并行讨论可以提供信息，但不能替代谁有权发布或回滚的决定。">并行执行</button>
+          <button type="button" data-choice="serial" data-choice-feedback="串行也不会自动产生授权；先明确外部影响并请求有权用户。">串行执行</button>
+          <button type="button" data-choice="human" data-choice-feedback="正确。把证据和风险交给有权限的人做人工决策，Agent 只准备选项。">人工决策</button>
+          <button type="button" data-choice="pause" data-choice-feedback="应暂停自动动作并升级授权，而不是无期限等待没有接收人的消息。">暂停等待</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="pause" data-correct-feedback="正确。外部环境正在变化，先暂停并重新取得快照，避免并行结果互相过期。">
+        <h3>场景四</h3>
+        <p>仓库依赖在每几分钟自动更新，Agent 们的测试结果互相矛盾，当前 commit 无法重新复现。</p>
+        <fieldset>
+          <legend>调度策略：</legend>
+          <button type="button" data-choice="parallel" data-choice-feedback="环境不稳定时并行只会放大过期状态和重复劳动。">并行执行</button>
+          <button type="button" data-choice="serial" data-choice-feedback="串行也无法修复不断漂移的输入；先固定或重新取得环境快照。">串行执行</button>
+          <button type="button" data-choice="human" data-choice-feedback="可以在需要授权时找人，但第一动作是暂停自动循环并恢复可复现环境。">人工决策</button>
+          <button type="button" data-choice="pause" data-choice-feedback="正确。先暂停、保存现有证据并重新建立可信快照，再决定是否继续。">暂停等待</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">四条调度规则</h2>
+      <ol>
+        <li>没有共享写入、没有顺序依赖、输出可独立验收：考虑并行。</li>
+        <li>后一步需要前一步的文件、结论或环境变化：串行。</li>
+        <li>涉及生产、账户、金钱、隐私或不可逆动作：保留人工决策。</li>
+        <li>环境快照不可信、状态过期或证据矛盾：暂停等待并重建上下文。</li>
+      </ol>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写一张子任务清单</h2>
+      <p>把一个你熟悉的跨模块任务拆成至少五个节点：</p>
+      <pre class="prompt-block" aria-label="依赖图练习模板">节点 / owner：
+输入与输出：
+依赖哪些节点：
+是否读写共享状态：
+可并行 / 必须串行 / 需要人工决策：
+汇合点的验收证据：
+过期、冲突或重复劳动的停止条件：</pre>
+      <p>把清单发给 Agent 教师。我会检查你是否把“可以同时问”误写成“可以同时改”，以及是否为每个汇合点安排了最终验收。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Claude Code：</strong><a href="https://code.claude.com/docs/en/agent-teams">Agent teams</a>，重点看并行适用场景、团队与 subagents 的差别、协调开销和限制。</p>
+      <p><strong>Hermes：</strong><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation/">Subagent delegation</a>，重点看隔离上下文、并行批次、继承工具和最终摘要。</p>
+    </section>
+
+    <footer>
+      <p><a href="0008-agent-tool-comparison.html">返回第八课</a> · <a href="0010-multi-agent-role-protocol.html">进入第十课</a> · <a href="../reference/0009-dependency-decomposition-checklist.html">打开依赖图速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

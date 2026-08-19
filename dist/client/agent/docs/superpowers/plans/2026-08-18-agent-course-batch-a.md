@@ -148,16 +148,15 @@ The practice template must ask for evidence, category, one changed variable, exp
 
 The reference page must contain the six-category table, the five-step recovery loop, common confusion pairs (`执行错误` vs. `验证缺失`, `上下文不足` vs. `目标不清`) and links to Lesson 4 and Lesson 6. Add `进入第五课` to the Lesson 4 footer.
 
-- [ ] **Step 6: Run the focused tests and then the full suite**
+- [ ] **Step 6: Run the focused test and the existing regression suite**
 
 Run:
 
 ```bash
 python3 -m unittest -v tests.test_learning_workspace.LearningWorkspaceTest.test_fifth_lesson_teaches_failure_triage
-python3 -m unittest -v tests/test_learning_workspace.py
 ```
 
-Expected: the focused test and all existing tests pass, including local link resolution.
+Also rerun the baseline 12-test suite from before Task 1, or run the existing test methods individually. Do not claim the full suite is green yet: Task 1 intentionally added the Lesson 6 contract and the Lesson 5 footer points to the future Lesson 6 page. The full suite becomes the required check after Task 3 creates that page.
 
 - [ ] **Step 7: Commit Lesson 5**
 

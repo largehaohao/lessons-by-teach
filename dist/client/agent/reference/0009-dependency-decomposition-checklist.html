@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="多 Agent 子任务依赖图、并行判断和人工决策检查清单。">
+  <title>多 Agent 依赖图速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 子任务调度</p>
+      <h1>多 Agent 依赖图速查</h1>
+      <p class="lede">先画输入、输出和共享状态，再决定并行、串行或人工决策。</p>
+    </header>
+
+    <section aria-labelledby="questions-title">
+      <h2 id="questions-title">四问过滤器</h2>
+      <ol>
+        <li>这个子任务是否依赖另一个子任务的文件、结论或环境变化？</li>
+        <li>它是否会写同一文件、分支、数据库、部署或共享队列？</li>
+        <li>输出能否独立验收，还是必须等汇合点才知道是否正确？</li>
+        <li>动作是否涉及外部影响、不可逆变化或必须由用户授权的人工决策？</li>
+      </ol>
+    </section>
+
+    <section class="term-grid" aria-labelledby="terms-title">
+      <h2 id="terms-title">术语</h2>
+      <dt>依赖图</dt>
+      <dd>节点表示子任务，箭头表示输入或状态依赖；汇合点必须有验收。</dd>
+      <dt>并行</dt>
+      <dd>独立、只读或隔离的工作同时推进，换取时间但增加协调成本。</dd>
+      <dt>串行</dt>
+      <dd>前一步输出稳定后才启动后一步，适合顺序依赖和共享写入。</dd>
+      <dt>人工决策</dt>
+      <dd>由有授权的人决定外部影响、风险接受和不可逆动作。</dd>
+    </section>
+
+    <section class="contract-card" aria-labelledby="stop-title">
+      <h2 id="stop-title">停止条件</h2>
+      <ul>
+        <li>输入快照过期或无法复现：暂停，重新建立环境。</li>
+        <li>两个 Agent 写入同一状态：停止自动合并，进入冲突处理。</li>
+        <li>结果互相矛盾：保留原始证据，重新运行或交给人工裁决。</li>
+        <li>任务需要发布、删除或改变权限：人工决策。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="template-title">
+      <h2 id="template-title">可复制节点模板</h2>
+      <pre class="prompt-block" aria-label="依赖图节点模板">节点：
+owner / Agent：
+输入：
+输出：
+前置依赖：
+共享状态与写入范围：
+调度：并行 / 串行 / 人工决策 / 暂停等待
+独立验收证据：
+汇合点与最终验收者：</pre>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0009-dependency-decomposition.html">返回第九课</a> · <a href="../lessons/0008-agent-tool-comparison.html">复习第八课工具对比</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

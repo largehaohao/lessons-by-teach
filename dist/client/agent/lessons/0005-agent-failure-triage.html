@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从 Agent 执行轨迹中分类失败来源，并用单变量重试恢复可验证进展。">
+  <title>第五课：先分类，再恢复 Agent</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第五课 · 约 15 分钟</p>
+      <h1>先分类，再恢复 Agent</h1>
+      <p class="lede">本课的胜利标准：从失败轨迹中找出首要故障类别，并只改变一个变量重试。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>Agent 没有完成任务时，为什么“换个更强模型再跑一次”通常不是第一个动作？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>失败可能来自目标、上下文、工具、执行、验证或环境。一次同时更换模型、提示词和工具，会抹掉因果线索，让你不知道真正改变了什么。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="trace-title">
+      <h2 id="trace-title">一条失败轨迹</h2>
+      <div class="trace">
+        <ol>
+          <li><strong>任务：</strong>修复 Python 解析器对空输入的崩溃，并增加回归测试。</li>
+          <li><strong>上下文：</strong>Agent 收到任务契约和 <code>src/parser.py</code>，但没有看到测试目录。</li>
+          <li><strong>行动：</strong>Agent 修改了异常处理，并声称“看起来已经稳定”。</li>
+          <li><strong>观察：</strong>语法检查通过；没有运行行为测试，用户随后报告有效输入被错误跳过。</li>
+        </ol>
+      </div>
+      <p>可见症状是“补丁不正确”，但恢复动作取决于首要断点：缺少测试上下文，且验证证据为空。先分类，才知道下一轮补哪一块。</p>
+    </section>
+
+    <section id="failure-lens" aria-labelledby="lens-title">
+      <h2 id="lens-title">六类失败，六种第一问</h2>
+      <dl class="term-grid">
+        <dt>目标不清</dt>
+        <dd>成功状态有多种解释；第一问是“最终要改变什么可观察状态？”</dd>
+
+        <dt>上下文不足</dt>
+        <dd>决策所需的文件、日志、约束或历史事实不可见；第一问是“缺哪条直接证据？”</dd>
+
+        <dt>工具受限</dt>
+        <dd>需要的读取、写入或执行能力不可用；第一问是“缺权限、缺工具，还是应换安全路径？”</dd>
+
+        <dt>执行错误</dt>
+        <dd>决策合理但命令、参数或补丁执行失败；第一问是“环境返回的具体错误是什么？”</dd>
+
+        <dt>验证缺失</dt>
+        <dd>动作完成却没有可执行证据；第一问是“哪个验收检查还没有运行？”</dd>
+
+        <dt>环境变化</dt>
+        <dd>外部文件、分支、依赖或服务在循环中改变；第一问是“哪些前提已经不再成立？”</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" id="triage-lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">失败归因实验</h2>
+      <p>每题只选“首要”失败类别，不要把所有可能原因都堆上去。</p>
+
+      <article class="contract-card" data-quiz data-answer="goal">
+        <h3>场景一</h3>
+        <p>用户只说“让这个服务更健壮”，Agent 不知道是否优先处理超时、重复请求还是错误提示。</p>
+        <fieldset>
+          <legend>首要失败类别是：</legend>
+          <button type="button" data-choice="goal" data-choice-feedback="正确。成功状态没有被定义，Agent 只能猜测“健壮”的含义。">目标不清</button>
+          <button type="button" data-choice="context" data-choice-feedback="上下文问题是看不到已有事实；此处首先缺的是可验收目标。">缺上下文</button>
+          <button type="button" data-choice="tools" data-choice-feedback="没有证据表明工具不可用；Agent 连要解决什么都还没有确定。">工具受限</button>
+          <button type="button" data-choice="execution" data-choice-feedback="执行错误发生在已有决策无法落地时；此处决策目标尚未形成。">执行错误</button>
+          <button type="button" data-choice="verification" data-choice-feedback="验证标准确实缺失，但更前面的断点是“目标是什么”没有答案。">验证缺失</button>
+          <button type="button" data-choice="environment" data-choice-feedback="没有观察到外部状态变化；歧义来自任务本身。">环境变化</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="context">
+        <h3>场景二</h3>
+        <p>Agent 要判断解析器是否破坏了调用者，但只拿到了实现文件，没有调用者列表或现有测试。</p>
+        <fieldset>
+          <legend>首要失败类别是：</legend>
+          <button type="button" data-choice="goal" data-choice-feedback="目标已经说明要保护调用者行为；当前缺的是判断影响所需的事实。">目标不清</button>
+          <button type="button" data-choice="context" data-choice-feedback="正确。调用者和测试是直接证据，Agent 应先按需检索或补充它们。">缺上下文</button>
+          <button type="button" data-choice="tools" data-choice-feedback="暂时没有权限错误；即使工具存在，Agent 仍缺少要看的材料。">工具受限</button>
+          <button type="button" data-choice="execution" data-choice-feedback="没有命令或补丁错误；问题发生在行动前的信息选择。">执行错误</button>
+          <button type="button" data-choice="verification" data-choice-feedback="测试证据最终也要补齐，但当前首要动作是取得相关调用上下文。">验证缺失</button>
+          <button type="button" data-choice="environment" data-choice-feedback="没有证据表明环境在变化；材料从一开始就不完整。">环境变化</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="tools">
+        <h3>场景三</h3>
+        <p>任务允许修改本地测试，但 Agent 读取目标目录时收到操作系统的权限拒绝。</p>
+        <fieldset>
+          <legend>首要失败类别是：</legend>
+          <button type="button" data-choice="goal" data-choice-feedback="目标和范围已经明确；阻断来自 Agent 无法取得被授权的材料。">目标不清</button>
+          <button type="button" data-choice="context" data-choice-feedback="结果看起来像缺信息，但直接观察已经说明读取动作被权限层拦截。">缺上下文</button>
+          <button type="button" data-choice="tools" data-choice-feedback="正确。工具或权限边界阻止了本来被授权的下一步。">工具受限</button>
+          <button type="button" data-choice="execution" data-choice-feedback="命令本身未必写错；这里首先是能力边界拒绝执行。">执行错误</button>
+          <button type="button" data-choice="verification" data-choice-feedback="还没有到验证阶段；先解决安全的读取路径或请求授权。">验证缺失</button>
+          <button type="button" data-choice="environment" data-choice-feedback="环境变化需要前后状态不同的证据；当前是稳定的权限拒绝。">环境变化</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="execution">
+        <h3>场景四</h3>
+        <p>Agent 已看到正确文件，也决定运行测试，但把模块路径写错，测试命令立即返回找不到路径。</p>
+        <fieldset>
+          <legend>首要失败类别是：</legend>
+          <button type="button" data-choice="goal" data-choice-feedback="目标已经确定；失败发生在把计划转成具体命令的阶段。">目标不清</button>
+          <button type="button" data-choice="context" data-choice-feedback="上下文可能还能优化，但当前错误证据直接指向命令路径。">缺上下文</button>
+          <button type="button" data-choice="tools" data-choice-feedback="工具可用且已被调用；参数或路径写错属于执行层问题。">工具受限</button>
+          <button type="button" data-choice="execution" data-choice-feedback="正确。行动参数错误导致环境返回失败，下一次只修正命令并重跑。">执行错误</button>
+          <button type="button" data-choice="verification" data-choice-feedback="测试没有跑起来，不能称为验证缺失的最终结果；首要故障是执行命令失败。">验证缺失</button>
+          <button type="button" data-choice="environment" data-choice-feedback="没有外部状态变化；错误来自 Agent 发出的路径参数。">环境变化</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="verification">
+        <h3>场景五</h3>
+        <p>补丁应用成功，Agent 只说“代码看起来合理”，没有运行回归测试或检查 diff。</p>
+        <fieldset>
+          <legend>首要失败类别是：</legend>
+          <button type="button" data-choice="goal" data-choice-feedback="目标可以清楚，但“看起来合理”没有证明目标状态已经达成。">目标不清</button>
+          <button type="button" data-choice="context" data-choice-feedback="可能仍需更多上下文，但当前已知缺口是没有执行验收检查。">缺上下文</button>
+          <button type="button" data-choice="tools" data-choice-feedback="没有证据说明测试工具不可用；Agent 只是没有使用验证能力。">工具受限</button>
+          <button type="button" data-choice="execution" data-choice-feedback="补丁应用成功，不是命令或参数执行失败。">执行错误</button>
+          <button type="button" data-choice="verification" data-choice-feedback="正确。动作完成不等于结果被证明，下一轮先补可执行验收证据。">验证缺失</button>
+          <button type="button" data-choice="environment" data-choice-feedback="没有观察到环境在循环中发生变化；缺口在证据而非状态漂移。">环境变化</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="environment">
+        <h3>场景六</h3>
+        <p>Agent 读完文件后，另一个进程更新了依赖锁文件，原先通过的测试现在使用了不同版本。</p>
+        <fieldset>
+          <legend>首要失败类别是：</legend>
+          <button type="button" data-choice="goal" data-choice-feedback="目标没有变化；变化发生在任务运行所依赖的外部状态。">目标不清</button>
+          <button type="button" data-choice="context" data-choice-feedback="需要重新读取状态，但根因是上下文对应的环境已经漂移。">缺上下文</button>
+          <button type="button" data-choice="tools" data-choice-feedback="没有权限拒绝；工具读到的是一个已经被改变的环境。">工具受限</button>
+          <button type="button" data-choice="execution" data-choice-feedback="命令可能完全正确；输入环境在循环中发生了外部变化。">执行错误</button>
+          <button type="button" data-choice="verification" data-choice-feedback="验证结果受到了状态漂移影响，但首要诊断是先确认环境变化。">验证缺失</button>
+          <button type="button" data-choice="environment" data-choice-feedback="正确。重新固定或读取依赖与工作区状态，再决定是否重试。">环境变化</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section aria-labelledby="recovery-title">
+      <h2 id="recovery-title">单变量恢复循环</h2>
+      <ol>
+        <li><strong>观察：</strong>记录失败证据，不先把猜测当事实。</li>
+        <li><strong>分类：</strong>选择首要失败类别，说明为什么其他类别不是第一断点。</li>
+        <li><strong>只改一个变量：</strong>只补目标、上下文、工具、实现、验证或环境中的一项。</li>
+        <li><strong>重跑：</strong>保持任务、权限和其他条件不变，记录新的观察。</li>
+        <li><strong>停止或升级：</strong>无进展、风险上升、需要新授权或发现环境不可信时暂停询问。</li>
+      </ol>
+      <p>Anthropic 的 Agent Evals 指南把任务定义为有明确输入和成功标准的测试；这使失败分类与重试可以依赖证据，而不是依赖“感觉这次更聪明”。</p>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写一张失败归因卡</h2>
+      <p>回忆一次你使用 Claude Code、Codex 或 Hermes 时遇到的失败，用最多 8 行记录：</p>
+      <pre class="prompt-block" aria-label="失败归因卡模板">观察证据：
+首要失败类别：
+为什么不是其他类别：
+只改变的变量：
+预期下一次观察：
+停止或请求人工的条件：</pre>
+      <p>把归因卡发给 Agent 教师。我会检查分类是否由轨迹证据支持，以及重试是否真的只改变了一个变量。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>主阅读：</strong>Anthropic，<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>。重点观察任务输入、执行轨迹、最终结果与 grader 的区别。</p>
+      <p><strong>延伸：</strong>OpenAI，<a href="https://developers.openai.com/api/docs/guides/evals">Working with evals</a>。重点阅读数据源、测试标准和 graders 的关系。</p>
+      <p>如果某条轨迹同时符合多个类别，先把轨迹和当前任务契约发给 Agent 教师，我们一起找“第一断点”。</p>
+    </section>
+
+    <footer>
+      <p><a href="0004-agent-permission-checkpoints.html">返回第四课</a> · <a href="0006-agent-verification-loop.html">进入第六课</a> · <a href="../reference/0005-agent-failure-triage-checklist.html">打开失败归因速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

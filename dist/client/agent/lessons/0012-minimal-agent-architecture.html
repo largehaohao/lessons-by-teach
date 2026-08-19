@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用 Python 标准库把最小 Agent 拆成模型适配器、工具注册表、环境、状态、策略和停止条件。">
+  <title>第十二课：自建最小 Agent 的架构</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第十二课 · 约 18 分钟</p>
+      <h1>自建最小 Agent 的架构</h1>
+      <p class="lede">本课的胜利标准：你能把模型决策、工具执行、状态记录、权限策略和停止判定拆成可替换、可测试的边界。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>把“调用模型、执行 shell、写文件、判断完成”塞进一个函数，短期看起来更快，长期会带来什么问题？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>无法单独测试权限、工具错误和停止条件，也无法替换模型或环境。最小 Agent 应把可变依赖隔离，把每次决策和观察写入结构化状态。</p>
+      </details>
+    </section>
+
+    <section id="architecture-map" aria-labelledby="map-title">
+      <h2 id="map-title">六个边界组成一条循环</h2>
+      <div class="trace">
+        <pre class="prompt-block" aria-label="最小 Agent 架构图">任务 / 当前状态
+        │
+        ▼
+  ModelAdapter ──返回 Decision──→ Policy ──允许 / 确认 / 拒绝──→ ToolRegistry
+        ▲                                                      │
+        │                                                      ▼
+   StateStore ←────Observation──── Environment ←────执行──────┘
+        │
+        └──────────────→ StopCondition（成功 / 失败 / 人工 / 上限）</pre>
+      </div>
+      <p>课程代码位于 <a href="../agent_lab/minimal_agent.py">agent_lab/minimal_agent.py</a>。它使用脚本模型和内存工具，不需要真实 API key，也不会访问网络。</p>
+    </section>
+
+    <section aria-labelledby="interfaces-title">
+      <h2 id="interfaces-title">接口卡片</h2>
+      <div class="comparison-grid">
+        <article class="contract-card"><h3>ModelAdapter</h3><p>输入当前 AgentState，返回结构化 Decision；不直接执行工具。</p></article>
+        <article class="contract-card"><h3>ToolRegistry</h3><p>注册工具、校验参数、统一错误类别；不让模型绕过权限。</p></article>
+        <article class="contract-card"><h3>Environment</h3><p>提供可观察的本地世界，例如内存文件或明确沙箱；所有改变都能返回 ToolResult。</p></article>
+        <article class="contract-card"><h3>StateStore</h3><p>保存目标、步数、决策、观察、错误和证据；让下一轮看到同一事实。</p></article>
+        <article class="contract-card"><h3>Policy</h3><p>在动作执行前判断允许、请求确认或拒绝；策略不依赖模型自觉。</p></article>
+        <article class="contract-card"><h3>StopCondition</h3><p>根据可验证结果、重复进展、人工请求和步数上限决定是否停止。</p></article>
+      </div>
+    </section>
+
+    <section id="interface-lab" class="quiz" aria-labelledby="lab-title">
+      <h2 id="lab-title">边界选择实验</h2>
+      <p>选择最应该拥有该职责的组件。</p>
+      <article class="contract-card" data-quiz data-answer="model" data-correct-feedback="正确。模型适配器只把状态变成结构化决策，不直接修改环境。">
+        <h3>场景一</h3><p>需要替换真实模型为确定性的脚本模型，且不改动工具和停止逻辑。</p>
+        <fieldset><legend>负责边界：</legend>
+          <button type="button" data-choice="model" data-choice-feedback="正确。替换 ModelAdapter，其他边界保持不变。">模型适配</button>
+          <button type="button" data-choice="tools" data-choice-feedback="工具注册表承载工具契约，不应决定模型如何产生决策。">工具注册</button>
+          <button type="button" data-choice="state" data-choice-feedback="状态存储保留轨迹，但不负责生成下一步行动。">状态存储</button>
+          <button type="button" data-choice="stop" data-choice-feedback="停止条件判断何时结束，不负责选择模型供应商。">停止判断</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="tools" data-correct-feedback="正确。工具注册表应统一注册、参数和执行错误。">
+        <h3>场景二</h3><p>所有工具都需要在执行前经过同一权限检查，并把异常变成结构化错误。</p>
+        <fieldset><legend>负责边界：</legend>
+          <button type="button" data-choice="model" data-choice-feedback="模型可以提出工具调用，但不应独自定义权限和异常语义。">模型适配</button>
+          <button type="button" data-choice="tools" data-choice-feedback="正确。ToolRegistry 是工具契约、权限入口和错误归一化的边界。">工具注册</button>
+          <button type="button" data-choice="state" data-choice-feedback="状态存储记录结果，但不应复制每个工具的执行校验。">状态存储</button>
+          <button type="button" data-choice="stop" data-choice-feedback="停止判断会消费错误结果，却不负责执行前的工具策略。">停止判断</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="state" data-correct-feedback="正确。状态存储让下一轮看到目标、轨迹和当前观察。">
+        <h3>场景三</h3><p>调试时需要查看每一步的 Decision、ToolResult、步数和停止原因。</p>
+        <fieldset><legend>负责边界：</legend>
+          <button type="button" data-choice="model" data-choice-feedback="模型适配器只产生决策，不能成为审计日志的唯一来源。">模型适配</button>
+          <button type="button" data-choice="tools" data-choice-feedback="工具可返回结果，但统一保存完整轨迹需要独立状态边界。">工具注册</button>
+          <button type="button" data-choice="state" data-choice-feedback="正确。StateStore 记录目标、观察、步数和停止原因。">状态存储</button>
+          <button type="button" data-choice="stop" data-choice-feedback="停止判断只给出结束理由，不能替代完整状态历史。">停止判断</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+      <article class="contract-card" data-quiz data-answer="stop" data-correct-feedback="正确。停止条件应由可验证证据、重复进展和上限决定。">
+        <h3>场景四</h3><p>模型连续说“完成”，但没有目标证据；循环还需要在重复无进展时自动停下。</p>
+        <fieldset><legend>负责边界：</legend>
+          <button type="button" data-choice="model" data-choice-feedback="不能把停止责任交给模型的自然语言声明。">模型适配</button>
+          <button type="button" data-choice="tools" data-choice-feedback="工具提供观察，但是否满足目标应由独立条件判定。">工具注册</button>
+          <button type="button" data-choice="state" data-choice-feedback="状态保存重复记录，但不单独决定何时停止。">状态存储</button>
+          <button type="button" data-choice="stop" data-choice-feedback="正确。StopCondition 根据 goal_met、no_progress、人工和 step_limit 停止。">停止判断</button>
+        </fieldset><p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">画出你的模块边界</h2>
+      <pre class="prompt-block" aria-label="最小 Agent 架构练习模板">ModelAdapter 输入 / 输出：
+ToolRegistry 工具名、参数和错误：
+Environment 可观察状态与安全边界：
+StateStore 保存哪些字段：
+Policy 允许、确认、拒绝规则：
+StopCondition 成功、失败、人工和上限条件：
+如何替换任一组件而不改动循环：</pre>
+      <p>下一课会运行这套本地接口，观察成功、工具错误、权限拒绝、重复进展、步数上限和人工确认。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Python：</strong><a href="https://docs.python.org/3/library/dataclasses.html">dataclasses</a> 和 <a href="https://docs.python.org/3/library/pathlib.html">pathlib</a>。重点关注状态对象和安全路径的可读表达。</p>
+    </section>
+
+    <footer>
+      <p><a href="0011-multi-agent-conflict-acceptance.html">返回第十一课</a> · <a href="0013-agent-state-stop-errors.html">进入第十三课</a> · <a href="../reference/0012-minimal-agent-architecture-checklist.html">打开架构速查</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

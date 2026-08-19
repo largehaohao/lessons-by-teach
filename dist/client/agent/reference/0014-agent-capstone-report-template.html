@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI Agent 综合验收报告模板：任务契约、上下文、权限、执行轨迹、验收证据、失败恢复、成本和风险。">
+  <title>Agent 综合验收报告模板</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 阶段验收</p>
+      <h1>Agent 综合验收报告模板</h1>
+      <p class="lede">一份报告同时回答目标是否达成、Agent 做了什么、证据是什么、哪里需要人工以及下一步如何实验。</p>
+    </header>
+
+    <section aria-labelledby="required-title">
+      <h2 id="required-title">必填章节</h2>
+      <ol>
+        <li><strong>任务契约：</strong>目标、范围、约束、交付物、验收标准。</li>
+        <li><strong>上下文：</strong>文件、日志、环境快照和按需检索说明。</li>
+        <li><strong>权限：</strong>允许、确认、禁止和沙箱边界。</li>
+        <li><strong>执行轨迹：</strong>决策、工具、参数、观察、错误和停止。</li>
+        <li><strong>验收证据：</strong>测试、diff、样例、grader 和人工检查。</li>
+        <li><strong>失败恢复：</strong>失败分类、重试变量、结果和升级条件。</li>
+        <li><strong>成本与风险：</strong>耗时、费用（若可得）、人工介入、副作用和风险事件。</li>
+      </ol>
+    </section>
+
+    <section class="contract-card" aria-labelledby="decision-title">
+      <h2 id="decision-title">最终问题</h2>
+      <ul>
+        <li>目标是否达成？哪条验收证据支持？</li>
+        <li>Agent 做了什么？哪些动作被权限层拦截？</li>
+        <li>哪里需要人工？人工拥有什么授权和信息？</li>
+        <li>下一次只改变哪个变量？为什么这个变量最值得实验？</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="template-title">
+      <h2 id="template-title">可复制模板</h2>
+      <pre class="prompt-block" aria-label="综合验收报告模板">任务：
+目标 / 范围 / 约束 / 交付物 / 验收：
+上下文与环境快照：
+权限策略与实际审批：
+Agent 执行轨迹链接：
+最终结果与验收证据链接：
+失败类别与恢复记录：
+耗时 / 成本 / 人工介入：
+风险事件与副作用：
+结论边界：
+下一假设（只改一个变量）：</pre>
+    </section>
+
+    <section aria-labelledby="quality-title">
+      <h2 id="quality-title">合格线</h2>
+      <p>报告可以明确写“失败”或“证据不足”，但不能缺少状态、轨迹和理由。高质量报告让别人能复跑同一任务、审查权限、定位失败并提出下一步改进。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0014-agent-capstone-evaluation.html">返回第十四课</a> · <a href="../lessons/0013-agent-state-stop-errors.html">复习第十三课状态与错误</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

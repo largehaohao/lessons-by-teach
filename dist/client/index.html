@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="三门 AI 技能课程的学习索引：Agent 原理、Matt Pocock Skills、Superpowers。">
+  <meta name="description" content="三门 AI 技能课程的学习索引。">
   <title>学习索引</title>
   <style>
     :root {
@@ -37,18 +37,13 @@
       -webkit-font-smoothing: antialiased;
     }
     .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
-    header.site {
-      margin-bottom: 40px;
-    }
+    header.site { margin-bottom: 40px; }
     header.site h1 {
       font-size: 28px;
       margin: 0 0 6px;
       letter-spacing: -0.02em;
     }
-    header.site p {
-      margin: 0;
-      color: var(--ink-soft);
-    }
+    header.site p { margin: 0; color: var(--ink-soft); }
     .stats {
       display: flex;
       gap: 8px;
@@ -70,17 +65,8 @@
       align-items: center;
       gap: 10px;
     }
-    section.course > h2 .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex: none;
-    }
-    section.course > p {
-      margin: 0 0 16px;
-      color: var(--ink-soft);
-      font-size: 14px;
-    }
+    section.course > h2 .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    section.course > p { margin: 0 0 16px; color: var(--ink-soft); font-size: 14px; }
     ol.list {
       list-style: none;
       margin: 0;
@@ -121,34 +107,82 @@
       align-items: center;
       justify-content: center;
     }
-    .title {
-      font-weight: 600;
-      font-size: 15px;
-    }
-    .arrow {
-      margin-left: auto;
-      color: var(--ink-soft);
-      font-size: 15px;
-      transition: transform 0.15s ease;
-    }
+    .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .title { font-weight: 600; font-size: 15px; }
+    .desc { font-size: 13px; color: var(--ink-soft); }
+    .arrow { margin-left: auto; color: var(--ink-soft); font-size: 15px; transition: transform 0.15s ease; }
     ol.list a:hover .arrow { transform: translateX(3px); }
-    .course-agent .dot, .course-agent .num { --accent: #ef6c57; --accent-soft: #fdeeea; }
-    .course-matt .dot, .course-matt .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
-    .course-superpowers .dot, .course-superpowers .num { --accent: #6366f1; --accent-soft: #eef2ff; }
+    .course-agent .num { --accent: #ef6c57; --accent-soft: #fdeeea; }
+    .course-matt .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
+    .course-superpowers .num { --accent: #6366f1; --accent-soft: #eef2ff; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
       .course-matt .num { background: #102b3a; color: #5cc4f2; }
       .course-superpowers .num { background: #23233a; color: #8b8ff5; }
-      .course-agent .dot { background: #ef6c57; }
-      .course-matt .dot { background: #0ea5e9; }
-      .course-superpowers .dot { background: #8b8ff5; }
     }
-    footer {
-      margin-top: 56px;
-      text-align: center;
-      color: var(--ink-soft);
+    section.course.closed ol.list { display: none; }
+    .prog {
       font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
     }
+    .prog.complete {
+      color: #16a34a;
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+    @media (prefers-color-scheme: dark) {
+      .prog.complete { color: #4ade80; border-color: #14532d; background: #0b1f12; }
+    }
+    .fold {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 12px;
+      cursor: pointer;
+    }
+    .fold:hover { color: var(--ink); border-color: var(--accent); }
+    .check {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .check:hover { border-color: var(--accent); }
+    li.done .check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    li.done { opacity: 0.55; }
+    li.done .title { text-decoration: line-through; }
+    .reset {
+      font-size: 12px;
+      color: var(--ink-soft);
+      background: none;
+      border: none;
+      border-bottom: 1px dashed var(--line);
+      padding: 0 0 2px;
+      cursor: pointer;
+    }
+    .reset:hover { color: var(--ink); }
+    footer { margin-top: 56px; text-align: center; color: var(--ink-soft); font-size: 12px; }
+    footer .reset { margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -158,7 +192,8 @@
       <p>三门课程的课程笔记，按课程分组。</p>
       <div class="stats">
         <span>3 门课程</span>
-        <span>17 课</span>
+        <span>27 课</span>
+        <span id="total-prog"></span>
       </div>
     </header>
 
@@ -166,41 +201,50 @@
       <h2><span class="dot" style="background:#ef6c57"></span>Agent 原理课</h2>
       <p>从受控循环到权限边界，理解工程化 Agent 的核心。</p>
       <ol class="list">
-        <li><a href="agent/lessons/0001-agent-core-loop.html"><span class="num">01</span><span class="title">把 Agent 看成一个受控循环</span><span class="arrow">→</span></a></li>
-        <li><a href="agent/lessons/0002-agent-task-contract.html"><span class="num">02</span><span class="title">先写任务契约，再委派给 Agent</span><span class="arrow">→</span></a></li>
-        <li><a href="agent/lessons/0003-minimal-sufficient-context.html"><span class="num">03</span><span class="title">给 Agent 最小充分上下文</span><span class="arrow">→</span></a></li>
-        <li><a href="agent/lessons/0004-agent-permission-checkpoints.html"><span class="num">04</span><span class="title">给 Agent 设置权限边界</span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0001-agent-core-loop.html"><span class="num">01</span><span class="text"><span class="title">第一课：把 Agent 看成一个受控循环</span><span class="desc">用七个分析要素理解 AI Agent 的受控执行循环。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0002-agent-task-contract.html"><span class="num">02</span><span class="text"><span class="title">第二课：先写任务契约，再委派给 Agent</span><span class="desc">用五字段任务契约把模糊工程请求变成 Agent 可执行、可暂停、可验收的任务。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0003-minimal-sufficient-context.html"><span class="num">03</span><span class="text"><span class="title">第三课：给 Agent 最小充分上下文</span><span class="desc">为 Agent 构造最小充分上下文：首轮提供高信号信息，其余内容按需检索。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0004-agent-permission-checkpoints.html"><span class="num">04</span><span class="text"><span class="title">第四课：给 Agent 设置权限边界</span><span class="desc">根据授权范围、可逆性、影响半径和外部影响，为 Agent 设置本地代码与 Git 操作检查点。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0005-agent-failure-triage.html"><span class="num">05</span><span class="text"><span class="title">第五课：先分类，再恢复 Agent</span><span class="desc">从 Agent 执行轨迹中分类失败来源，并用单变量重试恢复可验证进展。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0006-agent-verification-loop.html"><span class="num">06</span><span class="text"><span class="title">第六课：把“完成”变成可证明</span><span class="desc">为 Agent 建立从目标到验收证据的验证闭环，并用单变量重试定位改进是否有效。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0007-agent-comparison-protocol.html"><span class="num">07</span><span class="text"><span class="title">第七课：Agent 对比实验怎么设计</span><span class="desc">为 Claude Code、Codex 和 Hermes 设计公平、可重复、可解释的同任务 Agent 对比实验。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0008-agent-tool-comparison.html"><span class="num">08</span><span class="text"><span class="title">第八课：Claude Code / Codex / Hermes 对比</span><span class="desc">依据同任务运行记录比较 Claude Code、Codex 和 Hermes 的工作流、工具使用、验证习惯与风险成本。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0009-dependency-decomposition.html"><span class="num">09</span><span class="text"><span class="title">第九课：拆成能并行的子任务</span><span class="desc">根据依赖、共享状态、冲突概率和验收关系判断 Agent 子任务应并行、串行还是交给人工决策。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0010-multi-agent-role-protocol.html"><span class="num">10</span><span class="text"><span class="title">第十课：角色、共享状态与交付协议</span><span class="desc">为协调者、执行者、审查者和最终验收者定义多 Agent 角色契约、共享状态和交付协议。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0011-multi-agent-conflict-acceptance.html"><span class="num">11</span><span class="text"><span class="title">第十一课：多 Agent 冲突与最终验收</span><span class="desc">处理多 Agent 的文件冲突、结论冲突、过期状态和重复劳动，并由单一验收者整合结果。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0012-minimal-agent-architecture.html"><span class="num">12</span><span class="text"><span class="title">第十二课：自建最小 Agent 的架构</span><span class="desc">用 Python 标准库把最小 Agent 拆成模型适配器、工具注册表、环境、状态、策略和停止条件。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0013-agent-state-stop-errors.html"><span class="num">13</span><span class="text"><span class="title">第十三课：状态、停止条件与错误处理</span><span class="desc">运行本地 Python Agent，观察成功、工具错误、权限拒绝、重复进展、步数上限和人工确认。</span></span><span class="arrow">→</span></a></li>
+        <li><a href="agent/lessons/0014-agent-capstone-evaluation.html"><span class="num">14</span><span class="text"><span class="title">第十四课：综合验收与 Agent 评估</span><span class="desc">从任务契约到 Agent 评估完成端到端实验，报告目标、上下文、权限、轨迹、验收、失败恢复、成本和风险。</span></span><span class="arrow">→</span></a></li>
       </ol>
     </section>
-
-    <section class="course course-matt">
+    <section class="course course-matt-skills">
       <h2><span class="dot" style="background:#0ea5e9"></span>Matt Pocock Skills</h2>
       <p>从生态地图到独立写作，学会自己写 skill。</p>
       <ol class="list">
-        <li><a href="matt-skills/lessons/0001-skill-ecosystem-map.html"><span class="num">01</span><span class="title">生态地图</span><span class="arrow">→</span></a></li>
-        <li><a href="matt-skills/lessons/0002-skill-anatomy.html"><span class="num">02</span><span class="title">拆解一个 SKILL.md：解剖学与判断力</span><span class="arrow">→</span></a></li>
-        <li><a href="matt-skills/lessons/0003-writing-a-skill.html"><span class="num">03</span><span class="title">写你自己的 skill</span><span class="arrow">→</span></a></li>
-        <li><a href="matt-skills/lessons/0004-main-flow-in-practice.html"><span class="num">04</span><span class="title">主流程实战</span><span class="arrow">→</span></a></li>
-        <li><a href="matt-skills/lessons/0005-ecosystem-tradeoffs.html"><span class="num">05</span><span class="title">两套生态的取舍</span><span class="arrow">→</span></a></li>
-        <li><a href="matt-skills/lessons/0006-skill-library-engineering.html"><span class="num">06</span><span class="title">自己的 skill 库</span><span class="arrow">→</span></a></li>
-        <li><a href="matt-skills/lessons/0007-graduation.html"><span class="num">07</span><span class="title">毕业课：合成演练</span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0001-skill-ecosystem-map.html"><span class="num">01</span><span class="text"><span class="title">课程 1: 生态地图 — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0002-skill-anatomy.html"><span class="num">02</span><span class="text"><span class="title">课程 2: 拆解一个 SKILL.md — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0003-writing-a-skill.html"><span class="num">03</span><span class="text"><span class="title">课程 3: 写你自己的 skill — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0004-main-flow-in-practice.html"><span class="num">04</span><span class="text"><span class="title">课程 4: 主流程实战 — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0005-ecosystem-tradeoffs.html"><span class="num">05</span><span class="text"><span class="title">课程 5: 两套生态的取舍 — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0006-skill-library-engineering.html"><span class="num">06</span><span class="text"><span class="title">课程 6: 自己的 skill 库 — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
+        <li><a href="matt-skills/lessons/0007-graduation.html"><span class="num">07</span><span class="text"><span class="title">毕业课: 合成演练 — Matt Pocock Skills</span></span><span class="arrow">→</span></a></li>
       </ol>
     </section>
-
     <section class="course course-superpowers">
       <h2><span class="dot" style="background:#6366f1"></span>Superpowers</h2>
       <p>认识并高效使用 Superpowers 技能系统。</p>
       <ol class="list">
-        <li><a href="superpowers/lessons/0001-认识-superpowers.html"><span class="num">01</span><span class="title">认识 Superpowers</span><span class="arrow">→</span></a></li>
-        <li><a href="superpowers/lessons/0002-高效使用-superpowers.html"><span class="num">02</span><span class="title">高效使用 Superpowers</span><span class="arrow">→</span></a></li>
-        <li><a href="superpowers/lessons/0003-调试与验证.html"><span class="num">03</span><span class="title">调试与验证</span><span class="arrow">→</span></a></li>
-        <li><a href="superpowers/lessons/0004-TDD-深潜.html"><span class="num">04</span><span class="title">TDD 深潜</span><span class="arrow">→</span></a></li>
-        <li><a href="superpowers/lessons/0005-工作区与收尾.html"><span class="num">05</span><span class="title">工作区与收尾</span><span class="arrow">→</span></a></li>
-        <li><a href="superpowers/lessons/0006-写自己的-skill.html"><span class="num">06</span><span class="title">写自己的 Skill</span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0001-认识-superpowers.html"><span class="num">01</span><span class="text"><span class="title">第 1 课:认识 Superpowers</span></span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0002-高效使用-superpowers.html"><span class="num">02</span><span class="text"><span class="title">第 2 课:高效使用 Superpowers</span></span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0003-调试与验证.html"><span class="num">03</span><span class="text"><span class="title">第 3 课:调试与验证</span></span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0004-TDD-深潜.html"><span class="num">04</span><span class="text"><span class="title">第 4 课:TDD 深潜</span></span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0005-工作区与收尾.html"><span class="num">05</span><span class="text"><span class="title">第 5 课:工作区与收尾</span></span><span class="arrow">→</span></a></li>
+        <li><a href="superpowers/lessons/0006-写自己的-skill.html"><span class="num">06</span><span class="text"><span class="title">第 6 课:写自己的 Skill</span></span><span class="arrow">→</span></a></li>
       </ol>
     </section>
 
     <footer>学习索引 · 课程笔记导航</footer>
   </div>
+  <script src="index.js" defer></script>
 </body>
 </html>

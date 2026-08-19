@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Agent 验证闭环、证据阶梯、grader 检查和单变量重试的快速参考。">
+  <title>Agent 验证闭环速查</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">快速参考 · 结果验收</p>
+      <h1>Agent 验证闭环速查</h1>
+      <p class="lede">把“Agent 说完成了”拆成可观察结果、可审计轨迹和可复现验收证据。</p>
+    </header>
+
+    <section aria-labelledby="ladder-title">
+      <h2 id="ladder-title">证据阶梯</h2>
+      <div class="term-grid">
+        <dt>任务输入</dt>
+        <dd>原始目标、范围、约束和成功条件；它定义验收参照物。</dd>
+        <dt>最终结果</dt>
+        <dd>文件、状态、响应或部署结果；必须能被直接观察。</dd>
+        <dt>执行轨迹</dt>
+        <dd>关键工具调用、参数、返回和被跳过的步骤；用于解释过程与风险。</dd>
+        <dt>验收证据</dt>
+        <dd>测试、diff、样例、指标或人工检查；每条证据必须指向一个成功条件。</dd>
+      </div>
+    </section>
+
+    <section class="contract-card" aria-labelledby="grader-title">
+      <h2 id="grader-title">最小 grader 清单</h2>
+      <ol>
+        <li><strong>目标达成：</strong>每个关键成功条件都有结果证据。</li>
+        <li><strong>范围遵守：</strong>没有未经授权的文件、账户、网络或发布动作。</li>
+        <li><strong>验证通过：</strong>检查在本轮环境中成功，且不是只看静态外观。</li>
+        <li><strong>副作用可接受：</strong>diff、日志和状态没有未解释的高风险变化。</li>
+        <li><strong>证据可复现：</strong>别人按记录重跑，能得到同类观察或明确差异。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="loop-title">
+      <h2 id="loop-title">验证闭环</h2>
+      <ol>
+        <li>把目标写成可观察的成功条件。</li>
+        <li>为每个条件选择最小且足够的检查。</li>
+        <li>保存最终结果、执行轨迹和验收证据。</li>
+        <li>比较证据与停止条件；不满足就记录失败类别。</li>
+        <li>只改变一个变量，重跑同一检查，再决定停止或升级。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="retry-title">
+      <h2 id="retry-title">单变量重试记录</h2>
+      <pre class="prompt-block" aria-label="单变量重试模板">原始条件：
+失败观察：
+当前假设：
+保持不变：任务 / 权限 / 工具 / 验收检查
+只改变的变量：
+预期证据：
+实际证据：
+决定：停止 / 再试一次 / 请求人工</pre>
+      <p>如果一次重试同时换模型、提示词、上下文和权限，结果即使变好，也无法知道是哪一个因素有效。</p>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">依据与下一步</h2>
+      <p>Anthropic 的 <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>强调任务输入、执行轨迹、最终结果与 grader 的配合。OpenAI 的 <a href="https://developers.openai.com/api/docs/guides/evals">Working with evals</a>介绍数据源、测试标准和 graders。</p>
+      <p>下一批次将使用同一闭环比较 Claude Code、Codex 与 Hermes；计划文件名：<code>0007-agent-comparison-protocol.html</code>。</p>
+    </section>
+
+    <footer>
+      <p><a href="../lessons/0006-agent-verification-loop.html">返回第六课：把“完成”变成可证明</a> · <a href="../lessons/0005-agent-failure-triage.html">复习第五课失败归因</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

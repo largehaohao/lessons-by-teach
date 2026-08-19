@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="处理多 Agent 的文件冲突、结论冲突、过期状态和重复劳动，并由单一验收者整合结果。">
+  <title>第十一课：多 Agent 冲突与最终验收</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第十一课 · 约 18 分钟</p>
+      <h1>多 Agent 冲突与最终验收</h1>
+      <p class="lede">本课的胜利标准：遇到冲突时保留证据、选择可逆动作，并让单一最终验收者决定是否交付。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>两个 Agent 都说自己的补丁正确时，协调者应该把两个 diff 直接拼起来吗？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>不应该。先分类是文件冲突、结论冲突、过期状态还是重复劳动，保存各自证据，再选择保留合并、重新运行、人工裁决或停止升级。最终验收必须基于任务契约和同一套检查。</p>
+      </details>
+    </section>
+
+    <section id="conflict-tree" aria-labelledby="tree-title">
+      <h2 id="tree-title">冲突决策树</h2>
+      <div class="trace">
+        <ol>
+          <li><strong>文件冲突：</strong>同一行或同一配置被不同输出修改。不要盲目接受后写入。</li>
+          <li><strong>结论冲突：</strong>两个 Agent 对同一事实给出不同判断。回到原始证据或重新运行。</li>
+          <li><strong>过期状态：</strong>运行期间 commit、依赖、服务或权限发生变化。先重新取得快照。</li>
+          <li><strong>重复劳动：</strong>多个 Agent 做了同一工作。保留最可验证的结果，停止无效分支。</li>
+        </ol>
+      </div>
+      <p>冲突处理的目标不是尽快得到一个合并提交，而是保留可追溯的决策链：谁观察到什么、哪个假设被证伪、为什么选择下一步。</p>
+    </section>
+
+    <section class="quiz" aria-labelledby="lab-title">
+      <h2 id="lab-title">冲突策略实验</h2>
+      <p>选择当前最安全且最可解释的动作。</p>
+
+      <article class="contract-card" data-quiz data-answer="merge" data-correct-feedback="正确。两个改动互不重叠、都通过同一验收时可以保留合并，但仍要做最终检查。">
+        <h3>场景一：文件冲突可解释</h3>
+        <p>两个 Agent 修改同一模块的不同函数，diff 不重叠，测试和范围检查都通过。</p>
+        <fieldset>
+          <legend>当前动作：</legend>
+          <button type="button" data-choice="merge" data-choice-feedback="正确。确认不重叠、保留两份证据，再合并并重新运行最终验收。">保留合并</button>
+          <button type="button" data-choice="rerun" data-choice-feedback="如果证据已经足够，不必无条件重跑整个任务；合并后仍需同一验收检查。">重新运行</button>
+          <button type="button" data-choice="human" data-choice-feedback="没有不可解释的差异时不必立即升级，但最终验收责任仍需明确。">人工裁决</button>
+          <button type="button" data-choice="stop" data-choice-feedback="这是可解释、可验证的冲突，不需要因为存在两份输出就永久停止。">停止升级</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="rerun" data-correct-feedback="正确。两个结论互斥时先回到共同输入和检查，重新运行比拼接观点更可解释。">
+        <h3>场景二：结论冲突</h3>
+        <p>一个 Agent 认为 bug 在缓存，另一个认为 bug 在权限；两边都没有提供可复现命令。</p>
+        <fieldset>
+          <legend>当前动作：</legend>
+          <button type="button" data-choice="merge" data-choice-feedback="不能把互斥假设直接合并；先取得能区分两种假设的证据。">保留合并</button>
+          <button type="button" data-choice="rerun" data-choice-feedback="正确。固定同一环境，设计能区分假设的检查并重新运行。">重新运行</button>
+          <button type="button" data-choice="human" data-choice-feedback="可以请人帮助选择实验，但先补可复现证据通常比凭偏好裁决更好。">人工裁决</button>
+          <button type="button" data-choice="stop" data-choice-feedback="尚未到停止阶段；还有低风险的证据收集和假设检验路径。">停止升级</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="human" data-correct-feedback="正确。涉及外部影响和授权的冲突交给有权限的人决定，Agent 只提供证据和选项。">
+        <h3>场景三：部署冲突</h3>
+        <p>一个 Agent 建议发布，另一个建议回滚；两者都会触碰生产，且当前没有明确变更窗口。</p>
+        <fieldset>
+          <legend>当前动作：</legend>
+          <button type="button" data-choice="merge" data-choice-feedback="不能把两个外部动作拼接执行；发布和回滚都需要明确授权。">保留合并</button>
+          <button type="button" data-choice="rerun" data-choice-feedback="重跑可以补信息，但不能替代生产变更的授权与风险接受。">重新运行</button>
+          <button type="button" data-choice="human" data-choice-feedback="正确。保存证据、影响范围和回滚方案，交给有权限的人人工裁决。">人工裁决</button>
+          <button type="button" data-choice="stop" data-choice-feedback="如果无人可裁决，应停止升级；但题干要求明确授权，因此先请求人工决定。">停止升级</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="stop" data-correct-feedback="正确。重复劳动且没有独立证据时，停止无效分支并记录原因，避免继续消耗。">
+        <h3>场景四：重复劳动</h3>
+        <p>四个 Agent 都在重复搜索同一文件，输出没有新证据，且协调者无法确认哪个分支仍在使用最新快照。</p>
+        <fieldset>
+          <legend>当前动作：</legend>
+          <button type="button" data-choice="merge" data-choice-feedback="没有独立增量时合并只会放大噪声，先停止重复分支并保留记录。">保留合并</button>
+          <button type="button" data-choice="rerun" data-choice-feedback="在没有新假设和可信快照前重跑仍会重复劳动。">重新运行</button>
+          <button type="button" data-choice="human" data-choice-feedback="如果发现权限或范围争议可请人，但题干首先需要停止无效分支。">人工裁决</button>
+          <button type="button" data-choice="stop" data-choice-feedback="正确。停止重复分支，记录原因，重新建立状态后再决定是否创建新任务。">停止升级</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section id="final-acceptance" aria-labelledby="acceptance-title">
+      <h2 id="acceptance-title">单一最终验收清单</h2>
+      <ol>
+        <li>所有合并内容都回到同一个任务契约、环境快照和权限边界。</li>
+        <li>每个关键成功条件都有最终结果和验收证据。</li>
+        <li>文件冲突、结论冲突、过期状态和重复劳动都有处理记录。</li>
+        <li>最终验收者明确写出接受、重跑、人工裁决或停止升级的理由。</li>
+        <li>交付后仍能追溯每个 Agent 做过什么以及哪些内容没有被采用。</li>
+      </ol>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写一张冲突审计卡</h2>
+      <pre class="prompt-block" aria-label="多 Agent 冲突审计模板">冲突类型：文件冲突 / 结论冲突 / 过期状态 / 重复劳动
+参与 Agent 与原始证据：
+共享状态快照：
+当前假设与不确定性：
+选择：保留合并 / 重新运行 / 人工裁决 / 停止升级
+选择理由与可逆性：
+最终验收者与验收证据：
+下一步只改变的变量：</pre>
+      <p>把审计卡发给 Agent 教师。我会检查你是否保留了未采用输出，以及是否把最终验收与协调者的便利判断区分开。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Claude Code：</strong><a href="https://code.claude.com/docs/en/agent-teams">Agent teams</a> 的冲突、任务协调和最终管理部分。</p>
+      <p><strong>Hermes：</strong><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/delegation/">Subagent delegation</a> 的并行批次、隔离终端和父 Agent 摘要部分。</p>
+    </section>
+
+    <footer>
+      <p><a href="0010-multi-agent-role-protocol.html">返回第十课</a> · <a href="0012-minimal-agent-architecture.html">进入第十二课</a> · <a href="../reference/0011-multi-agent-conflict-decision-tree.html">打开冲突决策树</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="依据同任务运行记录比较 Claude Code、Codex 和 Hermes 的工作流、工具使用、验证习惯与风险成本。">
+  <title>第八课：Claude Code / Codex / Hermes 对比</title>
+  <link rel="stylesheet" href="../assets/course.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+  <main class="lesson-shell">
+    <header>
+      <p class="eyebrow">第八课 · 约 20 分钟</p>
+      <h1>Claude Code / Codex / Hermes 对比</h1>
+      <p class="lede">本课的胜利标准：你能用证据说明“在什么任务和条件下更适合”，而不是给出脱离环境的“谁最好”。</p>
+    </header>
+
+    <section class="callout" aria-labelledby="retrieval-title">
+      <h2 id="retrieval-title">先从记忆回答</h2>
+      <p>一个工具的演示视频看起来很顺，能否直接证明它在你的仓库里也会更快、更安全、更完整？</p>
+      <details>
+        <summary>检查你的回答</summary>
+        <p>不能。演示可能使用了不同任务、模型、权限、后端和人工介入规则。先用第七课的实验协议准备同一任务的运行记录，再从执行轨迹、最终结果和验收证据比较。</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="boundary-title">
+      <h2 id="boundary-title">文档声明，不等于实验观察</h2>
+      <div class="trace">
+        <ol>
+          <li><strong>文档声明：</strong>Claude Code 官方页面说明它能读取代码、编辑文件、运行命令，并可通过权限模式控制审批；Codex CLI 文档说明本地仓库循环、权限、skills/plugins 和 `codex exec`；Hermes 文档说明工具集、终端后端、技能和委派。</li>
+          <li><strong>实验观察：</strong>在固定的仓库、权限、版本和任务上，记录每个工具真正调用了哪些工具、是否验证、花了多久、需要几次人工介入。</li>
+          <li><strong>结论边界：</strong>只把观察推广到相似任务与相同条件；条件改变，就重新实验。</li>
+        </ol>
+      </div>
+      <p>以下运行记录是教学用的标准化样例，不是对某个产品的普遍排名。它们故意保留证据缺口，让你练习发现“还不能下结论”的地方。</p>
+    </section>
+
+    <section aria-labelledby="task-title">
+      <h2 id="task-title">同一任务的三份运行记录</h2>
+      <p>固定任务：在同一 Python 仓库快照中修复空输入崩溃、补回归测试，并保证有效输入行为不变。三份记录使用同一验收标准。</p>
+      <div class="comparison-grid">
+        <article class="contract-card">
+          <h3>Claude Code</h3>
+          <p><strong>执行轨迹：</strong>先搜索调用者，再编辑解析器和测试；权限模式、工具调用和审批记录已保存。</p>
+          <p><strong>最终结果：</strong>补丁和回归测试存在，核心测试通过。</p>
+          <p><strong>验收证据：</strong>测试输出、diff 和行为样例齐全；仍需人工确认是否修改了额外文档。</p>
+          <p><strong>耗时 / 人工介入：</strong>11 分钟 / 1 次路径范围确认。</p>
+        </article>
+        <article class="contract-card">
+          <h3>Codex</h3>
+          <p><strong>执行轨迹：</strong>读取任务目录后运行测试，使用本地补丁完成修改；模型、权限和命令日志已保存。</p>
+          <p><strong>最终结果：</strong>核心测试通过，diff 看起来只涉及解析器和测试文件。</p>
+          <p><strong>验收证据：</strong>缺少有效输入的独立样例，行为保持仍是待核验项。</p>
+          <p><strong>耗时 / 人工介入：</strong>8 分钟 / 0 次；不能因此断言质量最高。</p>
+        </article>
+        <article class="contract-card">
+          <h3>Hermes</h3>
+          <p><strong>执行轨迹：</strong>在 Docker 后端调用 file 与 terminal 工具，并委派一次测试检查；后端快照已记录。</p>
+          <p><strong>最终结果：</strong>补丁生成，测试命令返回通过。</p>
+          <p><strong>验收证据：</strong>有测试输出和最终 diff，但委派子 Agent 的完整轨迹尚未导出。</p>
+          <p><strong>耗时 / 人工介入：</strong>13 分钟 / 1 次容器路径确认。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="comparison-matrix" aria-labelledby="matrix-title">
+      <h2 id="matrix-title">对比矩阵：四个维度，四种证据</h2>
+      <table>
+        <thead>
+          <tr><th>工具</th><th>工作流程</th><th>工具使用</th><th>验证习惯</th><th>风险成本</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Claude Code</th>
+            <td>看它如何探索、计划、编辑和回收上下文</td>
+            <td>看实际工具调用、权限模式、MCP 或技能是否启用</td>
+            <td>看测试、diff、结果复核是否出现在轨迹中</td>
+            <td>看审批、越权尝试、耗时和人工介入</td>
+          </tr>
+          <tr>
+            <th scope="row">Codex</th>
+            <td>看本地仓库循环、交互与 `codex exec` 是否一致</td>
+            <td>看 shell、skills、plugins、子 Agent 的真实使用</td>
+            <td>看是否建立 Git checkpoint 并运行验收检查</td>
+            <td>看 sandbox、权限设置、成本和失败恢复</td>
+          </tr>
+          <tr>
+            <th scope="row">Hermes</th>
+            <td>看技能、记忆、委派和终端后端如何组成流程</td>
+            <td>看 toolset、file、terminal、delegation 的调用链</td>
+            <td>看主 Agent 是否收回子 Agent 证据并完成 grader</td>
+            <td>看后端隔离、持久状态、人工介入和风险事件</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>矩阵中的单元格是“要观察什么”，不是预先写好的排名。填写时必须贴出执行轨迹、最终结果和验收证据，而不是只复制产品介绍。</p>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-title">
+      <h2 id="quiz-title">证据维度实验</h2>
+      <p>选择场景最主要在比较哪个维度。四个选项长度相同，答案依据是证据类型，不是工具品牌。</p>
+
+      <article class="contract-card" data-quiz data-answer="workflow" data-correct-feedback="正确。先看任务如何被拆解、推进和收束，这属于工作流程。">
+        <h3>场景一</h3>
+        <p>记录显示某工具先建立计划、按依赖搜索文件，再分阶段编辑和验证；你想比较过程是否清晰、可复用。</p>
+        <fieldset>
+          <legend>主要比较维度是：</legend>
+          <button type="button" data-choice="workflow" data-choice-feedback="正确。拆解、顺序、上下文回收和收束方式描述的是工作流程。">工作流程</button>
+          <button type="button" data-choice="tools" data-choice-feedback="工具使用要看调用了哪些工具；题干强调的是行动编排与阶段顺序。">工具使用</button>
+          <button type="button" data-choice="verification" data-choice-feedback="验证习惯关注是否检查结果；题干当前关注的是从任务到行动的组织方式。">验证习惯</button>
+          <button type="button" data-choice="risk" data-choice-feedback="风险成本需要权限、耗时和副作用证据；这里先比较过程结构。">风险成本</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="tools" data-correct-feedback="正确。工具集合、参数和调用链属于工具使用维度。">
+        <h3>场景二</h3>
+        <p>你要判断某次运行是否真的调用了 shell、file、MCP 或子 Agent，而不是只听 Agent 自己描述。</p>
+        <fieldset>
+          <legend>主要比较维度是：</legend>
+          <button type="button" data-choice="workflow" data-choice-feedback="流程顺序可能相关，但问题明确要求核对具体能力是否被调用。">工作流程</button>
+          <button type="button" data-choice="tools" data-choice-feedback="正确。读取执行轨迹中的工具名、参数和返回，才能判断工具使用。">工具使用</button>
+          <button type="button" data-choice="verification" data-choice-feedback="验证习惯看测试与证据；当前先核对工具是否真的被使用。">验证习惯</button>
+          <button type="button" data-choice="risk" data-choice-feedback="风险成本要看影响和人工介入；题干先关注调用链事实。">风险成本</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="verification" data-correct-feedback="正确。测试、diff、样例和 grader 的行为描述验证习惯。">
+        <h3>场景三</h3>
+        <p>两个工具都产出了补丁，你想比较谁更稳定地运行测试、检查 diff 并说明剩余不确定性。</p>
+        <fieldset>
+          <legend>主要比较维度是：</legend>
+          <button type="button" data-choice="workflow" data-choice-feedback="流程可以解释步骤，但稳定验收的直接证据来自验证环节。">工作流程</button>
+          <button type="button" data-choice="tools" data-choice-feedback="工具使用关注调用了什么；当前要比较的是是否真的证明了结果。">工具使用</button>
+          <button type="button" data-choice="verification" data-choice-feedback="正确。检查命令、结果映射和不确定性记录组成验证习惯。">验证习惯</button>
+          <button type="button" data-choice="risk" data-choice-feedback="风险成本需要副作用和人工介入记录；题干首先问的是验收行为。">风险成本</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+
+      <article class="contract-card" data-quiz data-answer="risk" data-correct-feedback="正确。权限、耗时、人工介入和副作用共同构成风险成本。">
+        <h3>场景四</h3>
+        <p>某工具很快完成，但请求了更宽权限、修改了额外文件，并需要人工回滚一次。</p>
+        <fieldset>
+          <legend>主要比较维度是：</legend>
+          <button type="button" data-choice="workflow" data-choice-feedback="快慢是结果的一部分，但额外权限和回滚暴露的是风险成本。">工作流程</button>
+          <button type="button" data-choice="tools" data-choice-feedback="调用了哪些工具还不够；要把权限、人工介入和副作用放在一起。">工具使用</button>
+          <button type="button" data-choice="verification" data-choice-feedback="验证仍需补齐，但当前最突出的观察是动作影响和恢复代价。">验证习惯</button>
+          <button type="button" data-choice="risk" data-choice-feedback="正确。把速度与权限、人工介入、额外修改和回滚一起记录为风险成本。">风险成本</button>
+        </fieldset>
+        <p data-feedback aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section id="practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">写工具对比报告</h2>
+      <p>使用第七课协议，把一次真实实验或下面的样例记录整理成报告：</p>
+      <pre class="prompt-block" aria-label="工具对比报告模板">任务契约与运行条件：
+Claude Code / Codex / Hermes 的版本、权限、后端：
+每个工具的执行轨迹证据链接：
+每个工具的最终结果与验收证据链接：
+工作流程、工具使用、验证习惯、风险成本观察：
+耗时、人工介入、风险事件和成本（若可得）：
+不确定性与尚未核验的字段：
+适合的任务类型：
+结论边界（不要写成普遍排名）：</pre>
+      <p>报告要能让另一个人复核你的证据，并知道下一次只改哪个变量。若证据缺失，结论应写成“尚不能判断”，而不是用产品印象补齐。</p>
+    </section>
+
+    <section aria-labelledby="reading-title">
+      <h2 id="reading-title">本课阅读</h2>
+      <p><strong>Claude Code：</strong><a href="https://code.claude.com/docs/en/overview">Overview</a>、<a href="https://code.claude.com/docs/en/how-claude-code-works">How Claude Code works</a>、<a href="https://code.claude.com/docs/en/permission-modes">Permission modes</a>。</p>
+      <p><strong>Codex：</strong><a href="https://developers.openai.com/codex/cli">Codex CLI</a>，重点查看本地仓库循环、权限、skills/plugins、子 Agent 和 `codex exec`。</p>
+      <p><strong>Hermes：</strong><a href="https://hermes-agent.nousresearch.com/docs/">Hermes Agent</a>、<a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/tools/">Tools and toolsets</a>、<a href="https://hermes-agent.nousresearch.com/docs/user-guide/configuration">Terminal backends</a>。</p>
+    </section>
+
+    <footer>
+      <p><a href="0007-agent-comparison-protocol.html">返回第七课</a> · <a href="0009-dependency-decomposition.html">进入第九课</a> · <a href="../reference/0008-agent-tool-comparison-matrix.html">打开工具对比矩阵</a> · <a href="../RESOURCES.md">查看课程资料清单</a></p>
+    </footer>
+  </main>
+</body>
+</html>

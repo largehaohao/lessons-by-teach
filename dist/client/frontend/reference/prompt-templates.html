@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 指挥 Prompt 模板速查</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Reference</p>
+      <h1>AI 指挥 Prompt 模板速查</h1>
+      <p class="deck">第七课的配套速查。照着填空即可。原则: 背景 → 技术栈约束 → 清单 → 状态交互 → 样式 → 边界异常。</p>
+    </div>
+
+    <h2>1. 生成新组件/页面</h2>
+
+<pre><code>做一个【组件名/页面名】, 用途是【给谁用, 解决什么问题】。
+
+技术栈: 【框架 + meta-framework, 如 Next.js(App Router)】
+         【组件库: shadcn/ui】  【样式: Tailwind 语义 token】
+【交互部分加 'use client', 其余 Server Component】
+
+功能:
+- 【功能 1】
+- 【功能 2】
+
+状态与交互:
+- 【用户能做什么】 【数据从哪来】
+- 【什么触发什么】
+
+样式:
+- 【布局要求】 【必须支持深色模式, 颜色一律用语义 token】
+- 【必须响应式, 手机到桌面】
+
+边界:
+- 为每个数据区域设计 loading / empty / error 三种状态
+- 交互元素有 aria-label, 键盘可操作
+- 【其他约束, 如输入为空禁用按钮】</code></pre>
+
+    <h2>2. 修改现有组件</h2>
+
+<pre><code>修改 【文件路径】 里的 【组件名】。
+
+背景: 【为什么改, 现在有什么问题】
+
+改动点(一次一项):
+- 【第 1 项改动, 具体到行为和期望结果】
+
+保持: 【样式/结构/已有 props】不变。
+约束: 【技术栈、深色模式、类型等】</code></pre>
+
+    <h2>3. 审查 AI 输出(自查清单)</h2>
+
+<pre><code>请审查下面这段代码, 逐条检查并报告问题:
+1. 是否存在 any 类型? 换成具体类型
+2. 是否硬编码颜色(bg-white 等)? 换成语义 token
+3. 是否直接操作 DOM(document./getElementById)? 改用框架 state
+4. 交互数据是否被写死? 应改为 state
+5. 是否有响应式断点(md:/lg:)?
+6. 交互组件是否缺少 'use client'?
+7. 是否缺少 loading / empty / error 状态?
+只改发现的问题, 不要重构无关代码。</code></pre>
+
+    <h2>4. 让 AI 解释代码(学习模式)</h2>
+
+<pre><code>逐行解释 【文件路径】 里的组件:
+- 它接收什么(props/入参)?
+- 它记忆什么(state)?
+- 它渲染什么?
+- 这个文件为什么放在这个目录?
+用中文, 面向有编程经验但不懂前端的人。</code></pre>
+
+    <h2>常用约束清单(可复制到项目规则)</h2>
+
+<ul>
+  <li>必须用语义颜色 token, 禁止硬编码色值, 支持深色模式</li>
+  <li>所有 props 定义明确类型, 禁止使用 any</li>
+  <li>交互一律用框架 state 管理, 禁止直接操作 DOM</li>
+  <li>所有页面/组件必须响应式(手机 → 桌面)</li>
+  <li>每个数据区域必须有 loading / empty / error 三种状态</li>
+  <li>交互元素必须具备可访问性(aria-label、键盘操作)</li>
+  <li>需要交互的组件必须标注 'use client'</li>
+  <li>AI 输出视为初稿, 合入前必须过审查清单</li>
+</ul>
+
+    <h2 id="rules">5. 项目规则文件(Codex + Cursor 共用)</h2>
+
+    <p>Codex 读 <code>AGENTS.md</code>(项目根, 嵌套目录也可), Cursor 也支持 <code>AGENTS.md</code>。所以<b>通用约束写一份 <code>AGENTS.md</code> 两种工具都生效</b>; Cursor 需要按文件范围精确控制时, 再加 <code>.cursor/rules/*.mdc</code>(旧的 <code>.cursorrules</code> 已废弃)。</p>
+
+    <p>放仓库根目录的 <code>AGENTS.md</code>(从本页约束清单提炼, 保持简短):</p>
+
+<pre><code># 项目规则
+
+## 技术栈
+- Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
+- 交互组件加 'use client'; 其余默认 Server Component
+
+## 命令
+- 开发: npm run dev     类型检查: npx tsc --noEmit
+- 构建: npm run build
+
+## 前端约定
+- 颜色一律用语义 token (bg-background 等), 禁硬编码色值, 支持深色模式
+- 所有 props 定义明确类型, 禁止 any
+- 交互一律用框架 state, 禁止直接操作 DOM
+- 组件必须响应式 (手机 → 桌面, 用 md:/lg: 断点)
+- 数据区域必须有 loading / empty / error 三态
+- 交互元素具备可访问性 (aria-label、键盘操作)
+
+## Done when
+- npx tsc --noEmit 通过
+- 上述前端约定全部满足
+</code></pre>
+
+    <p>Cursor 专属: 需要按文件范围才生效的规则用 <code>.cursor/rules/frontend.mdc</code>:</p>
+
+<pre><code>---
+description: 前端组件与页面开发约定
+globs: "**/*.tsx, **/*.ts"
+alwaysApply: false
+---
+- 颜色用语义 token, 禁硬编码色值
+- 交互用框架 state, 禁直接操作 DOM
+- 为所有 props 定义类型, 禁 any
+</code></pre>
+
+    <p>验证 Codex 是否加载: 在项目根运行 <code>codex --ask-for-approval never "Summarize the current instructions."</code>, 输出里应包含你的约定。改完 <code>AGENTS.md</code> 要重开会话才生效。</p>
+
+    <div class="lesson-foot">
+      <p class="ask">模板用完再补充你自己的高频约束, 它会越来越贴合你的项目。遇到疑问直接问我。</p>
+      <p>返回 <a href="../lessons/0007-commanding-ai.html">第七课: 与 AI 沟通前端</a> · <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+  </div>
+</body>
+</html>

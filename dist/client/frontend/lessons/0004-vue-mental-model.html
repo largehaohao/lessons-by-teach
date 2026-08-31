@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第四课: Vue 心智模型</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 04</p>
+      <h1>Vue 心智模型 — 看懂 AI 生成的 Vue 代码</h1>
+      <p class="deck">学完这一课, 你能读懂 AI 生成的 Vue 组件, 并说出它和 React 是同一个想法的两种写法。</p>
+      <p class="meta">前置: <a href="0003-react-mental-model.html">第三课</a> · 约 20 分钟 · 配套: <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+
+    <h2>Vue 组件 = 单文件组件(SFC)</h2>
+
+    <p>Vue 用一个 <code>.vue</code> 文件装下一个组件的三部分:</p>
+
+<pre><code>&lt;script setup&gt;
+import { ref } from "vue";
+const count = ref(0);          // 响应式状态
+const plus = () =&gt; count.value++;   // 改值要 .value
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button @click="plus"&gt;点了 {{ count }} 次&lt;/button&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+button { color: red; }          // scoped: 只作用于本组件
+&lt;/style&gt;</code></pre>
+
+    <p>三个区各自对应:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>区块</th>
+          <th>对应 React 的</th>
+          <th>职责</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>&lt;template&gt;</code></td>
+          <td>JSX(返回的界面)</td>
+          <td>声明「界面长什么样」</td>
+        </tr>
+        <tr>
+          <td><code>&lt;script setup&gt;</code></td>
+          <td>组件函数体</td>
+          <td>状态、逻辑</td>
+        </tr>
+        <tr>
+          <td><code>&lt;style scoped&gt;</code></td>
+          <td>CSS(React 无内建)</td>
+          <td>本组件的样式</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>模板语法: 声明界面的方式</h2>
+
+    <p>Vue 用「模板」声明界面, 比 JSX 更像 HTML。常用语法:</p>
+
+<pre><code>&lt;!-- 插值: 显示数据 --&gt;
+&lt;p&gt;你好, {{ name }}&lt;/p&gt;
+
+&lt;!-- 事件: @ 开头 (v-on 简写) --&gt;
+&lt;button @click="handleClick"&gt;点我&lt;/button&gt;
+
+&lt;!-- 条件: v-if --&gt;
+&lt;p v-if="loggedIn"&gt;欢迎回来&lt;/p&gt;
+
+&lt;!-- 列表: v-for --&gt;
+&lt;li v-for="todo in todos" :key="todo.id"&gt;{{ todo.text }}&lt;/li&gt;
+
+&lt;!-- 绑定属性: : 开头 (v-bind 简写) --&gt;
+&lt;img :src="avatar" /&gt;</code></pre>
+
+    <div class="callout">
+      <span class="label">和 JSX 的口诀对照</span>
+      <p>React 用 <code>{表达式}</code>、<code>onClick</code>、<code>.map()</code>; Vue 用 <code>{{ 表达式 }}</code>、<code>@click</code>、<code>v-for</code>。做的是同一件事: <b>声明式描述界面</b>。</p>
+    </div>
+
+    <h2>响应式: Vue 的招牌</h2>
+
+    <p>Vue 让数据「自带通知能力」—— 叫 <strong>响应式(reactive)</strong>。用 <code>ref()</code> 包一下, 数据就活了过来:</p>
+
+<pre><code>const count = ref(0);
+count.value++;              // 改值
+// 界面自动更新, 不需要任何额外操作</code></pre>
+
+    <p>在模板里 Vue 会自动解包, 直接写 <code>{{ count }}</code> 就行。为什么叫「响应式」: 数据是「源」, 界面是「果」, 源变果自动变 —— 你从头到尾没碰过 DOM。</p>
+
+    <h2>props 与 emit: 父子通信</h2>
+
+<pre><code>&lt;script setup&gt;
+defineProps(["title"]);          // 父传子: props, 只读
+const emit = defineEmits(["like"]);
+const like = () =&gt; emit("like"); // 子通知父: emit 事件
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h3&gt;{{ title }}&lt;/h3&gt;
+  &lt;button @click="like"&gt;点赞&lt;/button&gt;
+&lt;/template&gt;</code></pre>
+
+    <p>和 React 对照: props 一样(入参), 但「子通知父」的机制不同 —— React 传的是<strong>回调函数</strong>, Vue 用的是 <strong>emit 事件</strong>。心智相同, 语法不同。</p>
+
+    <h2>React vs Vue 对照表</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>概念</th>
+          <th>React</th>
+          <th>Vue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>组件</td>
+          <td>函数 + JSX(<code>.tsx</code>)</td>
+          <td>单文件组件(<code>.vue</code>)</td>
+        </tr>
+        <tr>
+          <td>界面写法</td>
+          <td>JSX(JS 里写标签)</td>
+          <td>模板(HTML 里写语法)</td>
+        </tr>
+        <tr>
+          <td>内部状态</td>
+          <td><code>useState</code></td>
+          <td><code>ref</code> / <code>reactive</code></td>
+        </tr>
+        <tr>
+          <td>事件</td>
+          <td><code>onClick</code></td>
+          <td><code>@click</code></td>
+        </tr>
+        <tr>
+          <td>数据入参</td>
+          <td>props(只读)</td>
+          <td>props(只读)</td>
+        </tr>
+        <tr>
+          <td>通知父组件</td>
+          <td>传回调函数</td>
+          <td>emit 事件</td>
+        </tr>
+        <tr>
+          <td>状态变 → ?</td>
+          <td>组件函数重跑, 对比后更新</td>
+          <td>响应式自动更新</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="key-takeaway">
+      <span class="label">第二课结论的验证</span>
+      <p>看到没: React 和 Vue 的<b>概念列完全一样</b>, 只是每行右边的写法不同。第二课说的「同一个想法的两种实现」, 在这里被证实了。</p>
+    </div>
+
+    <h2>实战: 拆一个 AI 生成的 Vue 待办</h2>
+
+<pre><code>&lt;script setup&gt;
+import { ref } from "vue";
+const done = ref({});                    // 响应式状态
+function toggle(id) { done.value[id] = !done.value[id]; }
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;ul&gt;
+    &lt;li v-for="t in todos" :key="t.id"&gt;   &lt;!-- v-for 渲染列表 --&gt;
+      {{ t.text }}
+      &lt;input type="checkbox" @change="toggle(t.id)" /&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/template&gt;</code></pre>
+
+    <p>对照第三课 React 版待办: 概念一一对应(<code>done</code> 是 state, <code>v-for</code> 对应 <code>.map()</code>, <code>@change</code> 对应 <code>onChange</code>)。两种框架的 AI 代码, 读起来是同一个思路。</p>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验",
+      "questions": [
+        {
+          "q": "Vue 组件文件的扩展名是什么?",
+          "options": [".vue", ".tsx", ".jsx", ".html"],
+          "answer": 0,
+          "explain": ".vue 是单文件组件, 一个文件包含 template + script + style 三个区。"
+        },
+        {
+          "q": "Vue 里让数据变得「响应式」用哪个 API?",
+          "options": ["query", "fetch", "ref", "emit"],
+          "answer": 2,
+          "explain": "ref() 包住数据, 数据变了界面自动更新。query/fetch 是请求, emit 是通知父组件。"
+        },
+        {
+          "q": "Vue 模板里插值显示数据用什么符号?",
+          "options": ["双大括号", "双圆括号", "双方括号", "双尖括号"],
+          "answer": 0,
+          "explain": "{{ count }}。React 用的是单大括号 {count}, 注意区分。"
+        },
+        {
+          "q": "子组件想通知父组件, Vue 用什么机制?",
+          "options": ["props", "store", "cache", "emit"],
+          "answer": 3,
+          "explain": "emit 发出事件, 父组件监听。props 是父传子(只读), 方向相反。"
+        },
+        {
+          "q": "Vue 的 @click 对应 React 的哪个属性?",
+          "options": ["onChange", "onLoad", "onClick", "onScroll"],
+          "answer": 2,
+          "explain": "@click = onClick, 都是点击事件。Vue 用 @ 简写 v-on, React 用驼峰 onClick。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(真实世界, 10 分钟)</h2>
+
+    <ol>
+      <li>让 AI 用 Vue 生成和第三课一模一样的「待办清单」组件</li>
+      <li>并排对照两个版本, 逐行找「对应关系」(state↔ref, map↔v-for, onChange↔@change …)</li>
+      <li>总结一句话: 两种写法, 一个想法 —— 写下来, 你会记住很久</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我。比如「为什么 Vue 要在 .value 上点来点去?」「Vue 和 React 到底该学哪个?」—— 后一个问题, 下一课专门讲。</p>
+      <p>推荐阅读(主参考): <a href="https://vuejs.org/guide/essentials/reactivity-fundamentals" target="_blank" rel="noopener">vuejs.org: Reactivity Fundamentals</a> · 组件基础: <a href="https://vuejs.org/guide/essentials/component-basics" target="_blank" rel="noopener">vuejs.org: Components Basics</a></p>
+      <div class="nav-links">
+        <a href="0003-react-mental-model.html">← 第三课: React 心智模型</a>
+        <a href="0005-framework-selection.html">第五课: 选型与 meta-framework →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

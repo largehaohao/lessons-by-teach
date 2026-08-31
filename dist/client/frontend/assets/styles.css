@@ -1,0 +1,287 @@
+:root {
+  --paper: #fffff8;
+  --ink: #111111;
+  --muted: #666666;
+  --accent: #3366cc;
+  --accent-soft: #eef2fb;
+  --rule: #d8d5c9;
+  --code-bg: #f6f5f0;
+  --correct: #1a7f37;
+  --wrong: #c62828;
+  --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --measure: 44rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding: 0 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.075rem;
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+}
+
+.wrap {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+/* ---------- Header / footer ---------- */
+
+.lesson-head { margin-bottom: 2.5rem; }
+.lesson-head .kicker {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.6rem;
+}
+.lesson-head h1 {
+  font-family: var(--sans);
+  font-size: 2.05rem;
+  line-height: 1.22;
+  margin: 0 0 0.5rem;
+}
+.lesson-head .deck {
+  font-size: 1.15rem;
+  color: var(--muted);
+  margin: 0;
+}
+.lesson-head .meta {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.9rem;
+}
+
+.lesson-foot {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.lesson-foot .ask {
+  font-family: var(--serif);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 0.9rem 1.1rem;
+  margin: 0 0 1.4rem;
+}
+.nav-links { display: flex; justify-content: space-between; gap: 1rem; }
+
+/* ---------- Prose ---------- */
+
+h2 {
+  font-family: var(--sans);
+  font-size: 1.4rem;
+  margin: 2.6rem 0 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule);
+}
+h2:first-of-type { border-top: none; margin-top: 1.4rem; }
+h3 {
+  font-family: var(--sans);
+  font-size: 1.12rem;
+  margin: 1.9rem 0 0.6rem;
+}
+
+p { margin: 0 0 1.1rem; }
+
+ul, ol { margin: 0 0 1.2rem; padding-left: 1.4rem; }
+li { margin-bottom: 0.45rem; }
+
+strong { font-weight: 700; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--code-bg);
+  border: 1px solid #e5e2d8;
+  border-radius: 3px;
+  padding: 0.08em 0.32em;
+}
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid #e5e2d8;
+  border-radius: 4px;
+  padding: 0.9rem 1.1rem;
+  overflow-x: auto;
+  line-height: 1.55;
+  margin: 0 0 1.2rem;
+}
+pre code { background: none; border: none; padding: 0; font-size: 0.86rem; }
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.3rem;
+  font-size: 0.98rem;
+}
+th, td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+th {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--ink);
+}
+
+/* ---------- Callouts ---------- */
+
+.callout {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.3rem;
+  border-radius: 0 4px 4px 0;
+}
+.callout .label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.callout p:last-child { margin-bottom: 0; }
+
+.key-takeaway {
+  background: #fffbe6;
+  border-left: 3px solid #d9a406;
+  padding: 0.85rem 1.1rem;
+  margin: 0 0 1.3rem;
+  border-radius: 0 4px 4px 0;
+}
+.key-takeaway .label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a07b00;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.key-takeaway p:last-child { margin-bottom: 0; }
+
+/* ---------- Quiz widget ---------- */
+
+.quiz-box { margin: 1.5rem 0 2rem; }
+.quiz-box h3 { margin-top: 0; }
+.quiz-q {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem 1.1rem 0.9rem;
+  margin-bottom: 1rem;
+}
+.quiz-qtext { font-weight: 700; margin: 0 0 0.7rem; }
+.quiz-opts { display: flex; flex-direction: column; gap: 0.5rem; }
+.quiz-opt {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.quiz-opt:hover:not([data-used]) { border-color: var(--accent); }
+.quiz-opt-correct {
+  border-color: var(--correct);
+  background: #ecf6ee;
+  color: var(--correct);
+}
+.quiz-opt-wrong {
+  border-color: var(--wrong);
+  background: #fbeeee;
+  color: var(--wrong);
+}
+.quiz-opt[data-used] { cursor: default; }
+.quiz-expl {
+  font-size: 0.95rem;
+  margin: 0.8rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--rule);
+}
+.quiz-score {
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.9rem;
+  margin-bottom: 1rem;
+}
+.quiz-reset {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.quiz-reset:hover { background: var(--accent-soft); }
+
+/* ---------- Glossary ---------- */
+
+.gloss-term {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0 1.2rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.gloss-term:last-child { border-bottom: none; }
+.gloss-name {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.gloss-name .cn { display: block; font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+.gloss-def { font-size: 0.98rem; }
+
+/* ---------- Print ---------- */
+
+@media print {
+  body { background: #fff; font-size: 0.95rem; }
+  .wrap { padding: 1rem 0 2rem; max-width: none; }
+  .quiz-opt { border: 1px solid #999; }
+  a { color: inherit; }
+}

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考 · 8pt 间距速查表（R03）</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .sp-scale { width:100%; border-collapse:collapse; font-size:0.92rem; margin:1.5rem 0; }
+  .sp-scale th { text-align:left; font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); padding:0.5rem 0.8rem; border-bottom:2px solid var(--ink); }
+  .sp-scale td { padding:0.55rem 0.8rem; border-bottom:1px solid var(--line); }
+  .sp-scale code { background:none; padding:0; font-weight:700; color:var(--accent); }
+  .sp-bar { height:10px; background:var(--accent-soft); border:1px solid var(--accent); border-radius:3px; }
+  .sp-table { width:100%; border-collapse:collapse; font-size:0.92rem; margin:1.5rem 0; }
+  .sp-table th { text-align:left; font-size:0.78rem; color:var(--ink-faint); padding:0.5rem 0.8rem; border-bottom:2px solid var(--ink); }
+  .sp-table td { padding:0.55rem 0.8rem; border-bottom:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · R03</p>
+  <h1>8pt 间距速查表</h1>
+  <p class="subtitle">间距不是逐像素抠出来的感觉，而是一张只有 8 个值的固定菜单。</p>
+
+  <blockquote>先给足空间，再逐级收紧——比从挤开始往外扩，效果好得多。<span class="cite">[Refactoring UI]</span></blockquote>
+
+  <h2>标准间距阶梯</h2>
+  <table class="sp-scale">
+    <tr><th>Token</th><th>值</th><th>尺度</th><th>典型用途</th></tr>
+    <tr><td>space-1</td><td><code>4px</code></td><td><div class="sp-bar" style="width:20px;"></div></td><td>图标与文字微调、Tag 内边距</td></tr>
+    <tr><td>space-2</td><td><code>8px</code></td><td><div class="sp-bar" style="width:36px;"></div></td><td>同一组内元素间距（标签↔输入框）</td></tr>
+    <tr><td>space-3</td><td><code>12px</code></td><td><div class="sp-bar" style="width:52px;"></div></td><td>按钮内边距（竖）、紧凑列表行距</td></tr>
+    <tr><td>space-4</td><td><code>16px</code></td><td><div class="sp-bar" style="width:68px;"></div></td><td>段落间距、列表项之间、表单行之间</td></tr>
+    <tr><td>space-5</td><td><code>24px</code></td><td><div class="sp-bar" style="width:100px;"></div></td><td>卡片内边距、区块之间</td></tr>
+    <tr><td>space-6</td><td><code>32px</code></td><td><div class="sp-bar" style="width:132px;"></div></td><td>卡片组之间、章节内部留白</td></tr>
+    <tr><td>space-7</td><td><code>48px</code></td><td><div class="sp-bar" style="width:196px;"></div></td><td>页面区块之间（大分区）</td></tr>
+    <tr><td>space-8</td><td><code>64px</code></td><td><div class="sp-bar" style="width:260px;"></div></td><td>页面主区块之间、Hero 区上下</td></tr>
+  </table>
+  <p style="font-size:0.88rem;color:var(--ink-soft)">允许的例外：<code>12px</code>（= 8 的 1.5 倍）作为紧凑场景的半步。除此之外<strong>不存在其他值</strong>——17px、21px、26px 都是bug。</p>
+
+  <h2>组件默认间距配方</h2>
+  <table class="sp-table">
+    <tr><th>组件</th><th>内边距 Padding</th><th>元素间距 Gap</th></tr>
+    <tr><td>卡片 Card</td><td>24px</td><td>标题↔正文 8px · 正文↔操作 16px</td></tr>
+    <tr><td>按钮 Button</td><td>8px 16px（横竖）</td><td>图标↔文字 8px</td></tr>
+    <tr><td>表单 Form</td><td>—</td><td>字段之间 16–24px · 标签↔输入 4–8px</td></tr>
+    <tr><td>列表项 Row</td><td>12px 16px</td><td>图标↔文字 12px</td></tr>
+    <tr><td>页面区块 Section</td><td>—</td><td>区块之间 48–64px</td></tr>
+    <tr><td>网格卡片 Grid</td><td>—</td><td>卡片间 16–24px</td></tr>
+  </table>
+
+  <h2>三条组织原则</h2>
+  <div class="note note--key">
+    <strong>① 接近性：</strong>相关的靠近（8px），无关的远离（24px+）。距离就是分组，用户是靠距离读结构的。<br><br>
+    <strong>② 层级同构：</strong>内容越重要、包裹越外层，间距越大。正文行距用 1.5–1.7，区块之间用 48px。<br><br>
+    <strong>③ 一致性：</strong>同类元素永远用同一组间距。卡片内边距这张卡 24px、张张 24px。
+  </div>
+
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">复制给 AI：</p>
+    <pre><code>Use an 8pt spacing system with tokens: 4/8/12/16/24/32/48/64.
+- Card padding: 24px; section spacing: 48px; form field gaps: 16px
+- Spacing between related elements: 8px; unrelated: 24px+
+- Never use arbitrary values (e.g. 13px, 18px, 26px)</code></pre>
+  </div>
+
+  <div class="lesson-footer">
+    <p><strong>出处：</strong><a href="https://www.refactoringui.com/">Refactoring UI</a>「Spacing」章节；<a href="https://m3.material.io/foundations/layout/applying-layout/window-size-classes">Material 3 Layout</a>；8pt 概念源自 <a href="https://spec.fm/specifics/8-pt-grid">Bounty: The 8-Point Grid</a>。</p>
+    <div class="nav-links">
+      <a href="../lessons/0003-spacing-system.html">← 第 3 课：间距系统</a>
+      <a href="ui-diagnostic-checklist.html">R01 · 五轴诊断清单 →</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

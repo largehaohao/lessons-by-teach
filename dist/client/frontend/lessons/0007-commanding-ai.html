@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第七课: 与 AI 有效沟通前端 — 指挥者的核心技能</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 07</p>
+      <h1>与 AI 有效沟通前端 — 指挥者的核心技能</h1>
+      <p class="deck">学完这一课, 你会写「结构化」的前端需求让 AI 一次做对, 并会用审查清单抓住 AI 输出的常见坑。这是整个课程的目标课。</p>
+      <p class="meta">前置: <a href="0006-modern-stack.html">第六课</a> · 约 25 分钟 · 配套: <a href="../reference/prompt-templates.html">Prompt 模板速查</a></p>
+    </div>
+
+    <h2>把 AI 当「新来的初级工程师」</h2>
+
+    <p>有效指挥 AI 的第一原则:<strong>它不了解你的项目、你的上下文、你的审美</strong>。你交代得越模糊, 它越只能给「通用答案」。</p>
+
+    <p>「做个好看的登录页」这种需求, 就像对新同事说「把登录页做一下」—— 结果必然是默认模板: 中间一个框, 两个输入框, 一个蓝色按钮。这不是 AI 不行, 是<strong>你没给它判断依据</strong>。</p>
+
+    <div class="key-takeaway">
+      <span class="label">心态</span>
+      <p>你在「带人」, 不是在「许愿」。把需求写成新同事能独立执行的规格说明书, AI 的表现会直线上升。</p>
+    </div>
+
+    <h2>结构化需求的六个部分</h2>
+
+    <p>写需求时, 按这六块过一遍(完整模板在 <a href="../reference/prompt-templates.html">Prompt 模板速查</a>):</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>部分</th>
+          <th>要写什么</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 背景/目标</strong></td>
+          <td>这是给谁用的、解决什么问题(1 句即可)</td>
+        </tr>
+        <tr>
+          <td><strong>2. 技术栈约束</strong></td>
+          <td>框架、组件库、样式方案、server/client 边界 —— 明确写出来</td>
+        </tr>
+        <tr>
+          <td><strong>3. 页面/组件清单</strong></td>
+          <td>需要哪几样东西, 各自放哪</td>
+        </tr>
+        <tr>
+          <td><strong>4. 状态与交互</strong></td>
+          <td>用户能做什么、数据从哪来、什么触发什么</td>
+        </tr>
+        <tr>
+          <td><strong>5. 样式与设计</strong></td>
+          <td>布局、深色模式、响应式、语义颜色 token</td>
+        </tr>
+        <tr>
+          <td><strong>6. 边界与异常</strong></td>
+          <td>loading / 空数据 / 出错三种状态、无障碍</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>对比感受一下:</p>
+
+<pre><code>✗ 弱需求:
+「做一个任务管理页面, 好看一点, 支持增删改。」
+
+✓ 强需求:
+「做一个任务清单组件(TodoList), 放在 components/features/ 下。
+- 技术栈: Next.js + shadcn/ui + Tailwind, Server Component 包装, 交互部分加 'use client'
+- 功能: 输入框回车新增任务; 每条任务有勾选完成、删除按钮
+- 状态: 本地 useState 即可, 不需要后端
+- 样式: 语义 token 支持深色模式; 空列表显示 '暂无任务' 空态
+- 边界: 输入为空时禁用新增按钮; 删除前无需确认
+- 无障碍: 勾选框有 aria-label, 键盘可操作」</code></pre>
+
+    <h2>审查循环: AI 的输出是初稿, 不是成品</h2>
+
+    <p>收到代码先别直接信, 按清单过一遍。下面几条覆盖了 AI 前端输出 80% 的坑:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>检查项</th>
+          <th>怎么看</th>
+          <th>对应课程</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>类型是不是 <code>any</code></td>
+          <td>搜 <code>: any</code>, 换成具体类型</td>
+          <td>第六课 TypeScript</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>有没有硬编码颜色</td>
+          <td>搜 <code>bg-white</code> <code>text-black</code> 等字面值, 换成语义 token</td>
+          <td>第六课 Tailwind</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>有没有绕过框架直接操作 DOM</td>
+          <td>搜 <code>document.</code> <code>getElementById</code>, 提醒改用 state</td>
+          <td>第二、三课</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>该用 state 却写死</td>
+          <td>交互数据是不是被硬编码了, 让 AI 改成 state</td>
+          <td>第三课</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>响应式断点</td>
+          <td>有没有 <code>md:</code> <code>lg:</code> 前缀, 手机上会不会崩</td>
+          <td>第六课</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>server/client 边界</td>
+          <td>交互组件有没有 <code>'use client'</code></td>
+          <td>第五课</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>空态/加载态/错误态</td>
+          <td>数据为空、加载中、失败时界面是什么样</td>
+          <td>第六课</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>把这套清单变成一个固定 prompt(模板见速查页), 每次收到输出后直接丢给 AI, 让它自查一遍, 再人工抽查 —— 这就是完整的「指挥 → 审查 → 迭代」循环。</p>
+
+    <div class="callout">
+      <span class="label">迭代纪律</span>
+      <p><b>一次只改一个方面</b>: 布局、颜色、逻辑、数据分开问。一次要求全改, AI 容易顾此失彼。小步快跑, 每次验收。</p>
+    </div>
+
+    <h2>常见失败模式 → 在 prompt 里预防</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>AI 常见翻车</th>
+          <th>在 prompt 里怎么写才能防</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>生成通用模板 UI</td>
+          <td>写清目标用户、页面用途、参考样例(截图/链接)</td>
+        </tr>
+        <tr>
+          <td>颜色写死, 破坏深色模式</td>
+          <td>「所有颜色必须用语义 token, 禁写硬编码色值」</td>
+        </tr>
+        <tr>
+          <td>类型全是 any</td>
+          <td>「为所有 props 定义明确类型, 不要用 any」</td>
+        </tr>
+        <tr>
+          <td>交互逻辑走 DOM 操作</td>
+          <td>「必须用框架的 state 管理交互, 禁止直接操作 DOM」</td>
+        </tr>
+        <tr>
+          <td>没考虑空/加载/错误态</td>
+          <td>「为每个数据区域设计 loading、empty、error 三种状态」</td>
+        </tr>
+        <tr>
+          <td>手机上一塌糊涂</td>
+          <td>「必须响应式, 从手机到桌面都可用, 加断点前缀」</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>实践: 完整走一遍指挥循环</h2>
+
+    <p>给你的工具(记下你现在用哪个, 告诉我; 我会针对性补充该工具的指令规范)。标准流程:</p>
+
+    <ol>
+      <li><strong>描述</strong>: 用六部分结构化模板写需求(模板速查页)</li>
+      <li><strong>生成</strong>: 让 AI 实现</li>
+      <li><strong>审查</strong>: 丢审查清单让它自查 + 你自己抽查几个关键点</li>
+      <li><strong>迭代</strong>: 一次一项地改, 直到满意</li>
+      <li><strong>沉淀</strong>: 把好用的约束写进项目规则文件 —— <code>AGENTS.md</code>(Codex 和 Cursor 都读)放通用约束, Cursor 专属的按文件范围规则用 <code>.cursor/rules/*.mdc</code>, 让 AI 每次都自动遵守</li>
+    </ol>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验",
+      "questions": [
+        {
+          "q": "「做个好看的登录页」这类模糊需求, 通常导致?",
+          "options": ["完美的定制", "通用凑合的UI", "直接拒绝", "语法错误"],
+          "answer": 1,
+          "explain": "AI 没有判断依据, 只能给默认模板。写清目标、约束、边界, 它才能给定制输出。"
+        },
+        {
+          "q": "AI 输出的代码, 默认应该被视为?",
+          "options": ["成品", "规范", "模板", "初稿"],
+          "answer": 3,
+          "explain": "AI 输出是初稿。按审查清单过一遍(类型/颜色/边界)再合入, 是专业工作流。"
+        },
+        {
+          "q": "组件里出现大量 any 类型, 说明什么?",
+          "options": ["性能最优", "规范写法", "类型不严谨", "用了框架"],
+          "answer": 2,
+          "explain": "any 是 AI 偷懒的默认。换成具体类型能暴露很多潜在 bug, 也等于给组件写文档。"
+        },
+        {
+          "q": "想保证组件支持深色模式, prompt 里应强调什么?",
+          "options": ["硬编码颜色", "只做浅色", "用图片", "语义颜色token"],
+          "answer": 3,
+          "explain": "要求「颜色必须用语义 token(如 bg-background)」, 才能随主题切换。"
+        },
+        {
+          "q": "让 AI 同时改「布局+颜色+逻辑+数据」, 通常怎么更好?",
+          "options": ["一起改效率最高", "一次一项更可控", "无法修改", "必须重写"],
+          "answer": 1,
+          "explain": "一次一个方面, 小步迭代。全改一起提, AI 顾此失彼, 改坏了还难定位。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(最终实战, 30 分钟)</h2>
+
+    <ol>
+      <li>在第六课搭的 Next.js 项目里, 用结构化模板让 AI 加一个「任务清单」小组件(含空态、深色模式、响应式)</li>
+      <li>收到输出后, 跑一遍 7 条审查清单, 把发现的问题逐条让 AI 修</li>
+      <li>把你认为最通用的约束写进项目规则文件: 用 <a href="../reference/prompt-templates.html#rules">模板速查里的 AGENTS.md 样例</a>(Codex 和 Cursor 都读它), Cursor 再按需加 <code>.cursor/rules/*.mdc</code></li>
+      <li>完成后回来: 我会把这轮实战写进学习记录, 决定下一课(会是真·项目指挥或深入某工具)</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我, 我是你的老师。也告诉我你用的 AI 工具(Cursor / Claude Code / v0 / 其他)和遇到的卡点 —— 下一步我可以针对你的工具定制指挥技巧。</p>
+      <p>配套速查: <a href="../reference/prompt-templates.html">Prompt 模板速查(可打印)</a> · 术语: <a href="../reference/glossary.html">术语表</a></p>
+      <div class="nav-links">
+        <a href="0006-modern-stack.html">← 第六课: 现代前端工程栈</a>
+        <a href="0001-html-css-js.html">回到第一课温故 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

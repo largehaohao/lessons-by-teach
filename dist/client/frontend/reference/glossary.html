@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>前端术语表 · Glossary</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Reference</p>
+      <h1>前端术语表</h1>
+      <p class="deck">本工作区课程的共用词汇。每节课引入的新术语都会加到这里。英文术语保留原名, 配中文解释。</p>
+    </div>
+
+    <h2>网页基础</h2>
+
+    <div class="gloss-term">
+      <div class="gloss-name">HTML<span class="cn">超文本标记语言</span></div>
+      <div class="gloss-def">定义页面「有什么」: 内容与结构。由标签(tag)组成。浏览器把它解析成 DOM 树。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">CSS<span class="cn">层叠样式表</span></div>
+      <div class="gloss-def">定义页面「长什么样」: 颜色、大小、间距、布局。通过选择器选中元素应用样式。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">JavaScript / JS<span class="cn">脚本语言</span></div>
+      <div class="gloss-def">定义页面「做什么」: 交互、事件、数据、逻辑。浏览器唯一能原生执行的语言。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">DOM<span class="cn">文档对象模型</span></div>
+      <div class="gloss-def">浏览器把 HTML 解析成的树形数据结构。前端一切的基石 —— JS 的本质就是读取和修改这棵树。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Tag / Element<span class="cn">标签 / 元素</span></div>
+      <div class="gloss-def">HTML 的组成单元, 如 <code>&lt;button&gt;</code>。元素是 DOM 树上的节点。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Attribute<span class="cn">属性</span></div>
+      <div class="gloss-def">写在标签上的附加信息, 如 <code>&lt;button class="btn"&gt;</code> 里的 <code>class</code>。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Selector<span class="cn">选择器</span></div>
+      <div class="gloss-def">CSS 里选中元素的方式, 如 <code>.btn</code>(class) 或 <code>#nav</code>(id)。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Event<span class="cn">事件</span></div>
+      <div class="gloss-def">用户或浏览器触发的动作(点击、输入、滚动)。JS 通过监听事件来响应交互。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Render<span class="cn">渲染</span></div>
+      <div class="gloss-def">浏览器把 DOM + CSS 计算成像素画面并绘制的过程。广义上也指框架根据状态生成界面。</div>
+    </div>
+
+    <h2>框架概念</h2>
+
+    <div class="gloss-term">
+      <div class="gloss-name">Component<span class="cn">组件</span></div>
+      <div class="gloss-def">界面可复用的最小单元: 一段带自己数据、样式和行为的代码。React 和 Vue 的核心思想, 就是把界面拆成组件拼装。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">State<span class="cn">状态</span></div>
+      <div class="gloss-def">组件内部会随时间变化的数据。状态一变, 界面自动重新渲染。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Props<span class="cn">属性(数据)</span></div>
+      <div class="gloss-def">父组件传给子组件的数据, 子组件只读。数据从父到子单向流动。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Framework<span class="cn">框架</span></div>
+      <div class="gloss-def">解决「如何优雅地更新 DOM 树」的库。主流: React、Vue。(React 官方自称 library, 但习惯上都叫框架。)</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Meta-framework<span class="cn">元框架 / 应用框架</span></div>
+      <div class="gloss-def">建立在框架之上、补齐路由/SSR/构建/部署的「完整应用框架」。React → Next.js, Vue → Nuxt。2026 年选型主要在这个层面。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Build Tool<span class="cn">构建工具</span></div>
+      <div class="gloss-def">把源码打包、转换、提供开发服务器(如 Vite)。AI 脚手架创建的项目都基于它。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Scaffolding<span class="cn">脚手架</span></div>
+      <div class="gloss-def">用一条命令生成标准项目结构, 如 <code>create-next-app</code>。AI 工具常替你执行这一步。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">JSX<span class="cn">JavaScript 语法扩展</span></div>
+      <div class="gloss-def">React 用的一种写法: 在 JS 里直接写 HTML 形状的标签。Vue 用模板语法, 理念类似。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Single-File Component<span class="cn">单文件组件</span></div>
+      <div class="gloss-def">Vue 的特色: 一个 <code>.vue</code> 文件同时包含模板、样式、逻辑。React 对应的是每个 <code>.tsx</code> 文件一个组件。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Virtual DOM<span class="cn">虚拟 DOM</span></div>
+      <div class="gloss-def">React/Vue 在内存里维护的 DOM 树「替身」。状态变化时先改替身, 算出差异后再一次性更新真实 DOM, 以提高性能。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Reactive / Reactivity<span class="cn">响应式</span></div>
+      <div class="gloss-def">数据一变, 依赖它的界面自动更新的机制。Vue 的招牌概念。</div>
+    </div>
+
+    <h2>应用形态</h2>
+
+    <div class="gloss-term">
+      <div class="gloss-name">SPA<span class="cn">单页应用</span></div>
+      <div class="gloss-def">只有一个 HTML 页面, 切换视图靠 JS 在浏览器内完成, 不整页刷新。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">SSR<span class="cn">服务端渲染</span></div>
+      <div class="gloss-def">HTML 先在服务器生成好再发给浏览器, 首屏更快、利于 SEO。Next.js / Nuxt 默认支持。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Hydration<span class="cn">水合 / 注水</span></div>
+      <div class="gloss-def">SSR 的 HTML 到浏览器后, 再挂载 JS 让它变得可交互的过程。</div>
+    </div>
+
+    <h2>AI 工具栈</h2>
+
+    <div class="gloss-term">
+      <div class="gloss-name">Tailwind CSS<span class="cn">原子化 CSS 框架</span></div>
+      <div class="gloss-def">用类名直接写样式(如 <code>bg-blue-500</code>), 不写独立 CSS 文件。2026 年 AI 生成前端的默认样式方案。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">shadcn/ui<span class="cn">组件库</span></div>
+      <div class="gloss-def">React 组件库, 特别之处是把代码「复制进你的项目」而非当依赖安装。AI 生成组件与本地项目的「胶水」。</div>
+    </div>
+    <div class="gloss-term">
+      <div class="gloss-name">Prompt<span class="cn">提示词 / 指令</span></div>
+      <div class="gloss-def">你对 AI 说的话。结构化的 prompt(组件、状态、交互、约束)能让 AI 一次做对。</div>
+    </div>
+
+    <div class="lesson-foot">
+      <p class="ask">有想查的词没在表里? 直接问我, 我会解释并把它加进来。</p>
+      <p>返回 <a href="../lessons/0001-html-css-js.html">第一课: 网页三件套</a></p>
+    </div>
+  </div>
+</body>
+</html>

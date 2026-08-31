@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第五课: 2026 怎么选 — React vs Vue 与 meta-framework</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 05</p>
+      <h1>2026 怎么选 — React vs Vue 与 meta-framework</h1>
+      <p class="deck">学完这一课, 你能看懂一个 Next.js / Nuxt 项目的目录结构, 并知道「选型」在 2026 年真正该问的问题是什么。</p>
+      <p class="meta">前置: <a href="0004-vue-mental-model.html">第四课</a> · 约 20 分钟 · 配套: <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+
+    <h2>2026 的市场事实</h2>
+
+    <p>先校准认知(数据来自 <a href="https://www.pkgpulse.com/guides/real-market-share-javascript-frameworks-npm-data" target="_blank" rel="noopener">2026 npm 新项目统计</a> 与 <a href="https://stateofjs.com/" target="_blank" rel="noopener">State of JS</a>):</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>生态</th>
+          <th>2026 新项目占比</th>
+          <th>特点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>React 生态</strong></td>
+          <td>≈ 60%(其中 Next.js ≈ 35%)</td>
+          <td>AI 训练最深、招聘池最大(约 Vue 的 4-5 倍)、组件生态最全</td>
+        </tr>
+        <tr>
+          <td><strong>Vue 生态</strong></td>
+          <td>≈ 12-15%</td>
+          <td>学习曲线平缓、工具链官方统一, 亚洲(中国/日本)强势</td>
+        </tr>
+        <tr>
+          <td>其他(Svelte/Astro 等)</td>
+          <td>合计 ≈ 15%</td>
+          <td>小而美, 各有 niche, 本次课程不展开</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="key-takeaway">
+      <span class="label">关键判断</span>
+      <p>「React 还是 Vue」已不是 2026 年最该问的问题。<b>真正的问题是「Next.js 还是 Nuxt」</b> —— 因为新项目几乎都用 meta-framework 起步。</p>
+    </div>
+
+    <h2>meta-framework: 框架之上的完整应用</h2>
+
+    <p>裸的 React / Vue 只是「渲染库」: 只管组件和界面。路由、页面跳转、服务端渲染、API、部署 —— 这些都得自己搭。meta-framework 把这些<strong>开箱即用</strong>地打包进来:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>渲染库</th>
+          <th>meta-framework</th>
+          <th>解决的痛点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>React</td>
+          <td><strong>Next.js</strong></td>
+          <td>路由、SSR、API 路由、构建、部署</td>
+        </tr>
+        <tr>
+          <td>Vue</td>
+          <td><strong>Nuxt</strong></td>
+          <td>同上(基于 Nitro 服务器)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>这解释了你在 AI 生成的项目里看到的目录 —— 下面两节带你各读一个。</p>
+
+    <h2>读一个 Next.js 项目</h2>
+
+<pre><code>my-app/
+├── app/                     # 路由 = 文件系统(App Router)
+│   ├── layout.tsx           #   全局布局(外壳, 每页共用)
+│   ├── page.tsx             #   / 首页(路由页面)
+│   ├── globals.css          #   全局样式
+│   └── dashboard/
+│       └── page.tsx         #   /dashboard 页面
+├── components/              # 可复用组件(UI 组件/业务组件)
+├── lib/                     # 工具函数、数据层
+├── public/                  # 静态资源(图片等)
+└── package.json</code></pre>
+
+    <ul>
+      <li><strong>路由 = 文件</strong>: <code>app/dashboard/page.tsx</code> 就是网址 <code>/dashboard</code></li>
+      <li><strong>Server Component 默认</strong>: 文件里没写 <code>'use client'</code> 的组件在服务端渲染, 浏览器少加载 JS</li>
+      <li><strong>'use client'</strong>: 一旦组件需要 <code>useState</code> / <code>onClick</code>, 顶部加这一行, 该子树在浏览器端运行</li>
+    </ul>
+
+    <h2>读一个 Nuxt 项目</h2>
+
+<pre><code>my-app/
+├── pages/                   # 路由 = 文件系统
+│   ├── index.vue            #   / 首页
+│   └── about.vue            #   /about
+├── components/              # 自动导入的组件
+├── layouts/                 # 布局
+├── server/
+│   └── api/                 # 后端 API 路由
+├── nuxt.config.ts
+└── package.json</code></pre>
+
+    <p>和 Next.js 是同一种思路: 路由靠文件、组件集中放、可写服务端逻辑。学会一个, 另一个上手很快。</p>
+
+    <h2>AI 视角: 为什么「选 React」常常是务实答案</h2>
+
+    <p>站在「指挥 AI」的立场, 有几个数据点值得知道:</p>
+    <ul>
+      <li><strong>AI 训练深度</strong>: React 是各类 AI 编码助手训练数据最多的框架。实测首轮生成准确率 React 生态约 80%, Vue 约 60%</li>
+      <li><strong>生态领先</strong>: shadcn/ui、Radix、Vercel AI SDK 等 AI 时代组件/工具 <strong>React 先行 6-18 个月</strong>, Vue 靠社区移植</li>
+      <li><strong>v0 等生成工具默认输出</strong>: React + Tailwind + shadcn/ui, 进项目几乎零适配</li>
+    </ul>
+
+    <p>但这不是「Vue 不好」—— 而是<strong>生态成熟度差异</strong>。Vue 官方工具链更统一、学习更平缓, 在中国市场(Vue 约 35%)团队和资料都充足。选型建议:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>你的场景</th>
+          <th>更合适</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>个人/小团队, 全球市场, 重度依赖 AI 辅助</td>
+          <td>React + Next.js</td>
+        </tr>
+        <tr>
+          <td>团队已熟 Vue / 面向中国业务 / 想上手最平缓</td>
+          <td>Vue + Nuxt</td>
+        </tr>
+        <tr>
+          <td>只是想看懂 AI 输出的通用能力</td>
+          <td>先懂 React(资料最多), Vue 概念已在本课打通</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <span class="label">一句话总结</span>
+      <p>两个生态都能做成好东西。<b>选型 = 生态与团队匹配</b>; 而「指挥 AI」这件事, 选 React 通常阻力最小。</p>
+    </div>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验",
+      "questions": [
+        {
+          "q": "2026 年新项目占比最高的框架生态是?",
+          "options": ["Vue 生态", "Angular 生态", "React 生态", "Svelte 生态"],
+          "answer": 2,
+          "explain": "React 生态约 60% 新项目, 其中 Next.js 占约 35%。Vue 约 12-15%。"
+        },
+        {
+          "q": "React 的全栈 meta-framework 是?",
+          "options": ["Next.js", "Nuxt", "SvelteKit", "Astro"],
+          "answer": 0,
+          "explain": "React → Next.js; Vue → Nuxt。它们补齐路由、SSR、API、部署。"
+        },
+        {
+          "q": "Vue 的全栈 meta-framework 是?",
+          "options": ["Next.js", "Nuxt", "SvelteKit", "Astro"],
+          "answer": 1,
+          "explain": "Nuxt 是 Vue 的 meta-framework, 基于 Nitro 服务器, 支持 SSR 和 API 路由。"
+        },
+        {
+          "q": "在 Next.js 中, app/dashboard/page.tsx 对应哪个网址?",
+          "options": ["/dashboard", "/app", "/page", "/files"],
+          "answer": 0,
+          "explain": "App Router 里路由 = 文件系统: app/<路径>/page.tsx 对应 /<路径>。"
+        },
+        {
+          "q": "AI 训练最深、生成质量通常最高的前端生态是?",
+          "options": ["Vue 生态", "Svelte 生态", "Angular 生态", "React 生态"],
+          "answer": 3,
+          "explain": "React 是 AI 助手训练数据最多的框架, 首轮生成准确率约 80%(Vue 约 60%), 生态组件也先行。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(真实世界, 10 分钟)</h2>
+
+    <ol>
+      <li>打开任意一个开源的 Next.js 项目(GitHub 搜 <code>nextjs starter</code>), 对照本课的目录图找: <code>app/</code>、<code>components/</code>、一个带 <code>'use client'</code> 的文件</li>
+      <li>让 AI 解释一个你挑中的组件的目录归属:「这个文件为什么放在这?」</li>
+      <li>下一次看到 <code>create-next-app</code> / <code>npx nuxi init</code> 命令时, 你已经知道它会生成什么了</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我。比如「Server Component 到底和普通组件差在哪?」「SSR 为什么重要?」—— 都是好问题, 第六课会从工程栈角度再碰一次。</p>
+      <p>推荐阅读(主参考): <a href="https://nextjs.org/docs" target="_blank" rel="noopener">Next.js 官方文档</a> · <a href="https://nuxt.com/docs" target="_blank" rel="noopener">Nuxt 官方文档</a> · 市场数据来源: <a href="https://www.pkgpulse.com/guides/real-market-share-javascript-frameworks-npm-data" target="_blank" rel="noopener">PkgPulse 2026</a></p>
+      <div class="nav-links">
+        <a href="0004-vue-mental-model.html">← 第四课: Vue 心智模型</a>
+        <a href="0006-modern-stack.html">第六课: 现代前端工程栈 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

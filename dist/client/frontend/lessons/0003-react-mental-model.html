@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第三课: React 心智模型</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 03</p>
+      <h1>React 心智模型 — 看懂 AI 生成的 React 代码</h1>
+      <p class="deck">学完这一课, 你能读懂任何 AI 生成的 React 组件: 说出它接收什么(props)、记忆什么(state)、渲染什么。</p>
+      <p class="meta">前置: <a href="0002-why-frameworks.html">第二课</a> · 约 20 分钟 · 配套: <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+
+    <h2>React 组件 = 返回 JSX 的函数</h2>
+
+    <p>React 里一切皆组件, 组件就是<strong>一个返回 JSX 的 JavaScript 函数</strong>:</p>
+
+<pre><code>function Greeting({ name }) {        // props 是入参
+  return &lt;p&gt;你好, {name}!&lt;/p&gt;;       // JSX: 长得像 HTML 的 JS
+}</code></pre>
+
+    <p>两个关键点:</p>
+    <ul>
+      <li><strong>JSX</strong>: 在 JS 里直接写 HTML 形状的标签。注意规则: 用 <code>className</code> 不是 <code>class</code>, 事件用驼峰 <code>onClick</code>, 属性可以塞 <code>{表达式}</code></li>
+      <li><strong>props</strong>: 父组件传下来的入参, <strong>只读</strong>, 单向流动(父 → 子)</li>
+    </ul>
+
+    <div class="callout">
+      <span class="label">渲染的本质</span>
+      <p>「渲染」= 调用这个函数并拿到返回的 JSX。React 拿新 JSX 和上一次对比, 算出差异, 再去更新真实 DOM。这就是第二课说的「声明式」。</p>
+    </div>
+
+    <h2>State: 组件的记忆</h2>
+
+    <p>组件要「记住」会变化的东西, 用 <code>useState</code>:</p>
+
+<pre><code>function Counter() {
+  const [count, setCount] = useState(0);   // count=当前值, setCount=改它的函数
+
+  return (
+    &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+      点了 {count} 次
+    &lt;/button&gt;
+  );
+}</code></pre>
+
+    <p>运行逻辑:</p>
+    <ul>
+      <li><code>useState(0)</code> 给组件一块记忆, 初始值 0</li>
+      <li>点击 → <code>setCount(count + 1)</code> → 状态变了 → <strong>整个函数重跑</strong>, 返回新 JSX</li>
+      <li>React 对比后只更新按钮上的文字</li>
+    </ul>
+
+    <div class="key-takeaway">
+      <span class="label">最重要的一个直觉</span>
+      <p>React 组件函数是<b>每次状态变化都会从头重跑</b>的。所以「state 一变, 界面自动刷新」, 你永远不需要手动碰 DOM。这是第二课三地基里的「状态驱动渲染」。</p>
+    </div>
+
+    <h2>props vs state 一句话区分</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>术语</th>
+          <th>一句话</th>
+          <th>谁能改它</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>props</strong></td>
+          <td>父组件传入的数据</td>
+          <td>父组件(子组件只读)</td>
+        </tr>
+        <tr>
+          <td><strong>state</strong></td>
+          <td>组件自己记忆的数据</td>
+          <td>组件自己(用 setXxx)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>实战: 拆一个 AI 生成的待办组件</h2>
+
+    <p>下面是一段很典型的 AI 输出, 我们逐行拆:</p>
+
+<pre><code>function TodoList({ todos }) {
+  const [done, setDone] = useState({});   // done: 记录哪些已完成
+
+  return (
+    &lt;ul&gt;
+      {todos.map((t) =&gt; (                 // 列表 → map 渲染
+        &lt;li key={t.id}&gt;                   // key: React 追踪每项的身份
+          {t.text}
+          &lt;input
+            type="checkbox"
+            checked={!!done[t.id]}
+            onChange={() =&gt;               // 勾选 → 更新 state
+              setDone({ ...done, [t.id]: true })
+            }
+          /&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>代码</th>
+          <th>是什么</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>function TodoList({ todos })</code></td>
+          <td>组件函数 + 入参 props(todos 由父组件传入)</td>
+        </tr>
+        <tr>
+          <td><code>useState({})</code></td>
+          <td>组件记忆(done 是 state)</td>
+        </tr>
+        <tr>
+          <td><code>todos.map(...)</code></td>
+          <td>渲染列表(声明式: 描述「每个 todo 渲染成一个 li」)</td>
+        </tr>
+        <tr>
+          <td><code>key={t.id}</code></td>
+          <td>React 要求列表项有唯一 key, 用于高效对比更新</td>
+        </tr>
+        <tr>
+          <td><code>onChange</code> / <code>setDone</code></td>
+          <td>事件 → 改 state → 触发重渲染</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>注意: 全代码里没有一行「手动改 DOM」 —— 这就是第二课说的, 你看到的是描述, 不是操作。</p>
+
+    <h2>Thinking in React(五步法)</h2>
+
+    <p>React 官方推荐的思考流程, 也是你<strong>审查 AI 设计</strong>时的检查清单:</p>
+    <ol>
+      <li>把设计稿<strong>拆成组件</strong>(UI = 组件的树)</li>
+      <li>先做<strong>静态版</strong>(只用 props, 不用 state)</li>
+      <li>找出<strong>最小的 state 集合</strong>(能推导出来的就不是 state)</li>
+      <li>决定<strong>state 放在哪个组件</strong>(能放低就放低)</li>
+      <li><strong>反向数据流</strong>: 子组件要改数据, 父组件把函数传下去</li>
+    </ol>
+
+    <p>审查 AI 代码时, 常问「这真的是 state 吗? 这个数据放这里对吗?」 用的就是这套标准。</p>
+
+    <div class="callout">
+      <span class="label">提前预告: 'use client'</span>
+      <p>在 Next.js 里, 带 <code>onClick</code> / <code>useState</code> 的组件文件顶部会有一行 <code>'use client'</code>。它是「这个组件要在浏览器端运行」的标记。第五课讲项目结构时会展开。</p>
+    </div>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验",
+      "questions": [
+        {
+          "q": "React 组件本质是什么?",
+          "options": ["输出标签函数", "操作DOM类", "样式配置类", "请求数据逻辑"],
+          "answer": 0,
+          "explain": "组件就是一个返回 JSX 的 JavaScript 函数。它是声明式的, 不操作 DOM。"
+        },
+        {
+          "q": "父组件传给子组件的数据叫什么?",
+          "options": ["props", "state", "event", "style"],
+          "answer": 0,
+          "explain": "props 从父流向子, 只读。state 是组件自己记忆的数据。"
+        },
+        {
+          "q": "修改 state 后会发生什么?",
+          "options": ["页面整体刷新", "组件重新渲染", "浏览器重启", "样式全部重置"],
+          "answer": 1,
+          "explain": "setState 改状态 → 组件函数重跑 → 返回新 JSX → React 对比后更新界面。"
+        },
+        {
+          "q": "想让按钮点击后执行某函数, 用哪个属性?",
+          "options": ["onChange", "onScroll", "onLoad", "onClick"],
+          "answer": 3,
+          "explain": "onClick 处理点击。onChange 用于输入框等表单控件。"
+        },
+        {
+          "q": "Next.js 里, 需要交互的组件文件顶部要加什么?",
+          "options": ["use server", "use state", "use effect", "use client"],
+          "answer": 3,
+          "explain": "use client 声明这个组件在浏览器端运行(含 useState/onClick)。Server Components 默认在服务端运行。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(真实世界, 10 分钟)</h2>
+
+    <ol>
+      <li>打开 <a href="https://react.dev/learn/tutorial-tic-tac-toe" target="_blank" rel="noopener">react.dev 的井字棋教程</a>, 跟着改前两小节</li>
+      <li>用本课的「三问」审一段你让 AI 生成的 React 组件: 它接收什么(props)? 记忆什么(state)? 渲染什么?</li>
+      <li>如果 AI 的代码里有 <code>document.</code> 开头的行 —— 那是它绕过了 React 直接操作 DOM, 提醒它改用 state 写法</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我。比如「useState 和普通变量有什么区别?」「为什么列表一定要 key?」—— 都是理解 React 的关键。</p>
+      <p>推荐阅读(主参考): <a href="https://react.dev/learn/thinking-in-react" target="_blank" rel="noopener">react.dev: Thinking in React</a> · 权威速览: <a href="https://react.dev/learn" target="_blank" rel="noopener">React Quick Start</a></p>
+      <div class="nav-links">
+        <a href="0002-why-frameworks.html">← 第二课: 为什么需要框架</a>
+        <a href="0004-vue-mental-model.html">第四课: Vue 心智模型 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

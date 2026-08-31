@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 2 课 · 看图识名：UI 组件词汇</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* ---- 本课专用：测验用 mock 组件 ---- */
+  .l2-stage { position:relative; border:1px dashed #ddd8ce; border-radius:10px; background:#fbfaf5; height:110px; margin:1.5rem 0 1rem; overflow:hidden; }
+  .l2-ln { height:5px; border-radius:3px; background:#d7d2c7; }
+  .l2-ln--soft { background:#e6e1d6; }
+
+  /* Modal */
+  .l2-modal-overlay { position:absolute; inset:0; background:rgba(58,54,47,.38); display:flex; align-items:center; justify-content:center; }
+  .l2-modal { width:62%; background:#fff; border-radius:8px; padding:10px 12px; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+  .l2-modal .l2-ln--title { width:45%; height:7px; }
+  .l2-modal .l2-ln--body { width:82%; margin-top:6px; }
+  .l2-modal .l2-btns { display:flex; gap:5px; margin-top:9px; justify-content:flex-end; }
+  .l2-modal .l2-btn { width:30px; height:11px; border-radius:3px; background:#1a1a1a; }
+  .l2-modal .l2-btn--sec { background:#fff; border:1px solid #c9c3b6; }
+
+  /* Toast */
+  .l2-toast { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); background:#3a362f; color:#fff; font-size:12px; padding:7px 14px; border-radius:8px; white-space:nowrap; box-shadow:0 4px 10px rgba(0,0,0,.25); }
+
+  /* Breadcrumb */
+  .l2-crumb { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:8px; font-size:14px; color:#8a867f; }
+  .l2-crumb .sep { color:#c9c3b6; }
+  .l2-crumb .here { color:#a0522d; font-weight:700; }
+
+  /* ---- 组件速览网格 ---- */
+  .l2-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:0.8rem; margin:1.5rem 0; }
+  .l2-item { border:1px solid var(--line); border-radius:10px; background:#fff; padding:0.8rem 0.9rem; }
+  .l2-item .l2-viz { height:40px; border:1px dashed #ddd8ce; border-radius:8px; background:#fbfaf5; display:flex; align-items:center; justify-content:center; margin-bottom:0.5rem; }
+  .l2-item b { font-size:0.92rem; display:block; }
+  .l2-item span { font-family:"SF Mono",Menlo,monospace; font-size:0.7rem; color:var(--accent); font-weight:700; letter-spacing:0.06em; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 002 · 组件词汇</p>
+  <h1>看图识名：跟 AI 说行话</h1>
+  <p class="subtitle">名字说得准，产出就准 —— 组件词汇是设计沟通的最小单元</p>
+
+  <h2>为什么"名字"是杠杆</h2>
+  <p>AI 模型见过数百万个用<strong>标准组件名</strong>写的设计文档和代码。你说 "Modal"，它瞬间调出整套模式（遮罩、居中、Esc 关闭、焦点陷阱）；你说"那个弹出来的东西"，它只能靠猜——猜出来的就是<span class="cite">[<a href="https://m3.material.io/components">Material 3</a> / <a href="https://ui.shadcn.com/">shadcn/ui</a>]</span> 里概率最高的东西，未必是你要的。</p>
+  <div class="note note--key">
+    <strong>本课唯一目标：</strong>能看图认出 10 个高频组件、叫出中英文名字。完整 40+ 组件词条在 <a href="../reference/ui-component-glossary.html">R02 组件词汇表</a>，建议收藏。
+  </div>
+
+  <h2>十个高频组件速览</h2>
+  <div class="l2-grid">
+    <div class="l2-item"><div class="l2-viz"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#a0522d,#d97b4f);"></div></div><b>头像</b><span>Avatar</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="position:relative;"><div style="width:18px;height:18px;border-radius:50%;background:#d7d2c7;"></div><div style="position:absolute;top:-4px;right:-5px;min-width:13px;height:13px;background:#b3402e;border-radius:7px;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;padding:0 2px;">3</div></div></div><b>徽章</b><span>Badge</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="padding:2px 9px;border-radius:9px;background:#f5e9e0;color:#a0522d;font-size:11px;font-weight:700;">前端</div></div><b>标签</b><span>Tag / Chip</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="font-size:12px;color:#8a867f;">首页 <span style="color:#c9c3b6;">/</span> <span style="color:#a0522d;font-weight:700;">分类</span></div></div><b>面包屑</b><span>Breadcrumb</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="display:flex;gap:5px;width:64%;"><div style="flex:1;height:12px;background:#a0522d;border-radius:4px 4px 0 0;"></div><div style="flex:1;height:12px;background:#ddd8ce;border-radius:4px 4px 0 0;"></div><div style="flex:1;height:12px;background:#ddd8ce;border-radius:4px 4px 0 0;"></div></div></div><b>标签页</b><span>Tabs</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="width:64%;border:1.5px solid #c9c3b6;border-radius:6px;padding:5px 6px;display:flex;align-items:center;justify-content:space-between;"><div class="l2-ln" style="width:40%;"></div><span style="color:#a09a8d;font-size:9px;">▾</span></div></div><b>下拉选择</b><span>Select</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="width:64%;display:flex;flex-direction:column;gap:5px;padding:5px;border:1px solid #e6e1d6;border-radius:6px;background:linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%);"><div class="l2-ln" style="width:55%;"></div><div class="l2-ln" style="width:80%;"></div></div></div><b>骨架屏</b><span>Skeleton</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><div style="width:14px;height:14px;border:1.5px dashed #c9c3b6;border-radius:4px;"></div><div class="l2-ln" style="width:40px;"></div></div></div><b>空状态</b><span>Empty State</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#3a362f;color:#fff;font-size:9px;padding:4px 9px;border-radius:6px;white-space:nowrap;">✓ 已保存</div></div><b>轻提示</b><span>Toast</span></div>
+    <div class="l2-item"><div class="l2-viz"><div style="display:flex;gap:4px;"><div style="width:40px;height:14px;border-radius:5px;background:#1a1a1a;"></div><div style="width:40px;height:14px;border-radius:5px;border:1.5px solid #c9c3b6;"></div></div></div><b>主/次按钮</b><span>Primary / Secondary Button</span></div>
+  </div>
+
+  <h2>测验：看图识名</h2>
+  <p>每个测验上方是一个渲染出来的组件。凭记忆选名——选错也没关系，解释会立刻出现。</p>
+
+  <div class="l2-stage">
+    <div class="l2-modal-overlay">
+      <div class="l2-modal">
+        <div class="l2-ln l2-ln--title"></div>
+        <div class="l2-ln l2-ln--soft l2-ln--body"></div>
+        <div class="l2-btns"><div class="l2-btn l2-btn--sec"></div><div class="l2-btn"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="quiz" data-quiz='{"n":"Q1","q":"上面这个组件叫什么？","answers":["模态框","气泡卡","轻提示"],"right":0,"whyRight":"对。遮罩 + 居中浮层 + 强制先处理 = 模态框（Modal / Dialog）。它劫持了整个页面，所以一屏最多一个。","whyWrong":"气泡卡（Popover）挂在触发元素旁边、不遮罩全屏；轻提示（Toast）是角落自动消失的小条。而这个组件挡住了整个页面并要求用户做出选择——这是 Modal 的定义性特征。"}'></div>
+
+  <div class="l2-stage">
+    <div class="l2-toast">✓ 已保存到草稿箱</div>
+  </div>
+  <div class="quiz" data-quiz='{"n":"Q2","q":"上面这个组件叫什么？","answers":["模态框","警告条","轻提示"],"right":2,"whyRight":"对。底部弹出、不打断操作、几秒后自动消失 = 轻提示（Toast / Snackbar）。反馈操作结果的首选。","whyWrong":"警告条（Alert / Banner）嵌在页面内容流里、常驻直到用户处理；模态框（Modal）会挡住全屏。这个组件浮在角落、不挡路、会自己消失——是 Toast。"}'></div>
+
+  <div class="l2-stage">
+    <div class="l2-crumb"><span>首页</span><span class="sep">/</span><span>电子产品</span><span class="sep">/</span><span class="here">手机</span></div>
+  </div>
+  <div class="quiz" data-quiz='{"n":"Q3","q":"上面这个组件叫什么？","answers":["面包屑","步骤条","分页器"],"right":0,"whyRight":"对。显示「你在层级树的哪个位置」= 面包屑（Breadcrumb）。层级超过两层的内容网站应该有它。","whyWrong":"步骤条（Stepper）显示的是「流程走到第几步」（横向圆点连线）；分页器（Pagination）切换的是「第几页数据」。而这个组件展示的是路径层级——是面包屑。"}'></div>
+
+  <h2>深潜一组易混词：Modal / Drawer / Toast</h2>
+  <p>AI 最常在这三个"浮层"里选错。判断规则只有一条——<strong>打断程度</strong>：</p>
+  <div class="note note--key">
+    <strong>Modal</strong>：完全打断。用户必须做出决定才能继续（删除确认、关键表单）。<br>
+    <strong>Drawer</strong>：半打断。从边缘滑入的辅助面板，用户可以先放着不管（筛选面板、详情侧栏）。<br>
+    <strong>Toast</strong>：不打断。操作已完成，通知一声就退场（保存成功、已复制）。<br>
+    <br>
+    记住顺序：<em class="term">打断越强，越要少用</em>。AI 默认偏爱 Modal，你要主动把它往下压。
+  </div>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">同一个意图，两种表达方式的差别：</p>
+    <pre><code>❌ "保存成功后给个提示，删除的时候确认一下"
+✅ "After save, show a Toast (bottom center, auto-dismiss 2s):
+    '✓ 已保存'. Delete triggers a confirmation Modal with a danger
+    primary button and a secondary cancel. Everything else: no
+    modals — prefer inline alerts or toasts."</code></pre>
+    <p style="margin:0.8rem 0 0">最后一句 "everything else: no modals" 是压制 AI 弹窗癖好的常用咒语。</p>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    <strong>眼力训练 + 词汇应用，二选一或都做：</strong><br>
+    1. 打开一个你觉得好看的 App（任意），截一屏，从中认出并写下 <strong>5 个组件</strong>的中英文名，发给我检查。<br>
+    2. 用至少 <strong>5 个标准组件名</strong>（英文）描述一个你想要的界面，让 AI 生成——对比之前用大白话描述的产出差异。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong><a href="https://m3.material.io/components">Material Design 3 · Components</a></strong>（免费）—— 每个组件的官方用法、何时用/何时不用， Google 官方出品。遇到不认识的组件先来这里查。<br>
+    <strong><a href="https://ui.shadcn.com/">shadcn/ui</a></strong>（免费）—— 开发者视角的组件库，直接看代码实现。你的 AI 如果在写 React，指定用它产出质量最高。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："Popover 和 Tooltip 到底差在哪？""我这个界面该用 Tabs 还是 Segmented Control？"——拿不准名字的时候，把截图发我，我帮你认。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0001-learn-to-diagnose.html">← 第 1 课 · 学会诊断</a>
+      <a href="../lessons/0003-spacing-system.html">第 3 课 · 间距系统 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

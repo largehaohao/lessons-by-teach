@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="三门 AI 技能课程的学习索引。">
+  <meta name="description" content="5 门 AI 技能课程的学习索引。">
   <title>学习索引</title>
   <style>
     :root {
@@ -113,12 +113,16 @@
     .arrow { margin-left: auto; color: var(--ink-soft); font-size: 15px; transition: transform 0.15s ease; }
     ol.list a:hover .arrow { transform: translateX(3px); }
     .course-agent .num { --accent: #ef6c57; --accent-soft: #fdeeea; }
-    .course-matt .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
+    .course-matt-skills .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
     .course-superpowers .num { --accent: #6366f1; --accent-soft: #eef2ff; }
+    .course-frontend .num { --accent: #10b981; --accent-soft: #e7f7f0; }
+    .course-ui .num { --accent: #ec4899; --accent-soft: #fdeef5; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
-      .course-matt .num { background: #102b3a; color: #5cc4f2; }
+      .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
       .course-superpowers .num { background: #23233a; color: #8b8ff5; }
+      .course-frontend .num { background: #10301f; color: #34d399; }
+      .course-ui .num { background: #33172a; color: #f472b6; }
     }
     section.course.closed ol.list { display: none; }
     .prog {
@@ -189,10 +193,10 @@
   <div class="wrap">
     <header class="site">
       <h1>学习索引</h1>
-      <p>三门课程的课程笔记，按课程分组。</p>
+      <p>5 门课程的课程笔记，按课程分组。</p>
       <div class="stats">
-        <span>3 门课程</span>
-        <span>27 课</span>
+        <span>5 门课程</span>
+        <span>44 课</span>
         <span id="total-prog"></span>
       </div>
     </header>
@@ -240,6 +244,35 @@
         <li><a href="superpowers/lessons/0004-TDD-深潜.html"><span class="num">04</span><span class="text"><span class="title">第 4 课:TDD 深潜</span></span><span class="arrow">→</span></a></li>
         <li><a href="superpowers/lessons/0005-工作区与收尾.html"><span class="num">05</span><span class="text"><span class="title">第 5 课:工作区与收尾</span></span><span class="arrow">→</span></a></li>
         <li><a href="superpowers/lessons/0006-写自己的-skill.html"><span class="num">06</span><span class="text"><span class="title">第 6 课:写自己的 Skill</span></span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+    <section class="course course-frontend">
+      <h2><span class="dot" style="background:#10b981"></span>前端指挥课</h2>
+      <p>从网页三件套到结构化需求描述，看懂并指挥 AI 做前端。</p>
+      <ol class="list">
+        <li><a href="frontend/lessons/0001-html-css-js.html"><span class="num">01</span><span class="text"><span class="title">第一课: 网页三件套 — AI 到底在给你生成什么</span></span><span class="arrow">→</span></a></li>
+        <li><a href="frontend/lessons/0002-why-frameworks.html"><span class="num">02</span><span class="text"><span class="title">第二课: 为什么需要框架</span></span><span class="arrow">→</span></a></li>
+        <li><a href="frontend/lessons/0003-react-mental-model.html"><span class="num">03</span><span class="text"><span class="title">第三课: React 心智模型</span></span><span class="arrow">→</span></a></li>
+        <li><a href="frontend/lessons/0004-vue-mental-model.html"><span class="num">04</span><span class="text"><span class="title">第四课: Vue 心智模型</span></span><span class="arrow">→</span></a></li>
+        <li><a href="frontend/lessons/0005-framework-selection.html"><span class="num">05</span><span class="text"><span class="title">第五课: 2026 怎么选 — React vs Vue 与 meta-framework</span></span><span class="arrow">→</span></a></li>
+        <li><a href="frontend/lessons/0006-modern-stack.html"><span class="num">06</span><span class="text"><span class="title">第六课: 现代前端工程栈 — AI 时代的前端长什么样</span></span><span class="arrow">→</span></a></li>
+        <li><a href="frontend/lessons/0007-commanding-ai.html"><span class="num">07</span><span class="text"><span class="title">第七课: 与 AI 有效沟通前端 — 指挥者的核心技能</span></span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+    <section class="course course-ui">
+      <h2><span class="dot" style="background:#ec4899"></span>UI 设计基础</h2>
+      <p>学会设计的诊断语言，让 AI 产出的界面更好看。</p>
+      <ol class="list">
+        <li><a href="UI/lessons/0001-learn-to-diagnose.html"><span class="num">01</span><span class="text"><span class="title">第 1 课 · 学会&quot;诊断&quot;：丑是可以命名的</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0002-ui-component-vocabulary.html"><span class="num">02</span><span class="text"><span class="title">第 2 课 · 看图识名：UI 组件词汇</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0003-spacing-system.html"><span class="num">03</span><span class="text"><span class="title">第 3 课 · 间距系统：8pt 的数学</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0004-typography.html"><span class="num">04</span><span class="text"><span class="title">第 4 课 · 字体排版：字阶与行长</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0005-color-system.html"><span class="num">05</span><span class="text"><span class="title">第 5 课 · 颜色系统：克制即高级</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0006-hierarchy.html"><span class="num">06</span><span class="text"><span class="title">第 6 课 · 层级：做减法的艺术</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0007-depth-shadows.html"><span class="num">07</span><span class="text"><span class="title">第 7 课 · 深度与阴影：海拔的语言</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0008-alignment.html"><span class="num">08</span><span class="text"><span class="title">第 8 课 · 对齐与布局：隐形对齐线</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0009-design-tokens.html"><span class="num">09</span><span class="text"><span class="title">第 9 课 · 一致性与设计 Token</span></span><span class="arrow">→</span></a></li>
+        <li><a href="UI/lessons/0010-ai-prompt-playbook.html"><span class="num">10</span><span class="text"><span class="title">第 10 课 · 毕业课：AI Prompt 模式库</span></span><span class="arrow">→</span></a></li>
       </ol>
     </section>
 

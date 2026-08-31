@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 9 课 · 一致性与设计 Token</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l9-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  .l9-btn { border:none; border-radius:8px; padding:9px 18px; font-size:13px; font-weight:600; cursor:default; }
+  .l9--bad .l9-btn:nth-child(1) { background:#f95738; color:#fff; }
+  .l9--bad .l9-btn:nth-child(2) { background:#4285f4; color:#fff; border-radius:14px; padding:7px 14px; font-size:12px; }
+  .l9--bad .l9-btn:nth-child(3) { background:#0f9d58; color:#fff; border-radius:4px; padding:11px 26px; font-size:15px; font-weight:800; }
+  .l9--bad .l9-btn:nth-child(4) { background:#ab47bc; color:#fff; border-radius:2px; padding:6px 30px; font-size:14px; }
+  .l9--good .l9-btn { background:#111827; color:#fff; }
+  .l9--good .l9-btn--sec { background:#fff; color:#374151; border:1px solid #e5e7eb; }
+
+  .l9-tokens { width:100%; border-collapse:collapse; font-size:0.92rem; margin:1.5rem 0; }
+  .l9-tokens th { text-align:left; font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); padding:0.5rem 0.8rem; border-bottom:2px solid var(--ink); }
+  .l9-tokens td { padding:0.55rem 0.8rem; border-bottom:1px solid var(--line); }
+  .l9-tokens code { font-size:0.8rem; color:var(--accent); }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 009 · 一致性</p>
+  <h1>一致性与设计 Token</h1>
+  <p class="subtitle">把所有课程的规则打包成变量 —— 一次定义，处处生效</p>
+
+  <h2>先看一组对照</h2>
+  <p>四个按钮，四个"独立设计"。右版则是<strong>一套系统</strong>：</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l9-row l9--bad">
+          <button class="l9-btn">开始使用</button>
+          <button class="l9-btn">了解更多</button>
+          <button class="l9-btn">立即购买</button>
+          <button class="l9-btn">查看文档</button>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l9-row l9--good">
+          <button class="l9-btn">开始使用</button>
+          <button class="l9-btn l9-btn--sec">了解更多</button>
+          <button class="l9-btn l9-btn--sec">立即购买</button>
+          <button class="l9-btn l9-btn--sec">查看文档</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · 四个独立设计</button>
+      <button data-show="good">改后 · 一套系统</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"改后版本的专业感来自？","answers":["同类元素完全同款","每颗按钮都换了配色","按钮全部加上了描边"],"right":0,"whyRight":"对。同一层级的功能（都是次级操作）必须长一样——这向用户传递「它们行为相同」。一致性是用户信任感的来源。","whyWrong":"换配色正是问题本身：颜色不同会让用户以为功能有差异；「都加描边」只是一种样式，如果 Primary 也有描边就破坏了层级。核心是把「同类=同款」贯彻到底。"}'></div>
+
+  <h2>Token：把决策写进变量</h2>
+  <p>一致性靠自觉维持不了——靠<strong>系统</strong>。把前几课的所有数值抽成命名变量（Token），CSS 变量十行搞定：</p>
+
+  <pre><code>:root {
+  /* 颜色 · 第 5 课 */
+  --color-text: #111827;      /* gray-900 标题正文 */
+  --color-text-2: #6b7280;    /* gray-500 次要 */
+  --color-border: #e5e7eb;    /* gray-200 边框 */
+  --color-surface: #f9fafb;   /* gray-50 表面 */
+  --color-accent: hsl(258,65%,52%);
+  --color-danger: #b3402e;
+
+  /* 间距 · 第 3 课（8pt） */
+  --space-1: 4px;  --space-2: 8px;  --space-4: 16px; --space-5: 24px;
+  --space-7: 48px;
+
+  /* 字号 · 第 4 课（1.25 倍率） */
+  --text-caption: 13px; --text-body: 16px; --text-h3: 20px;
+  --text-h2: 25px; --text-h1: 31px;
+
+  /* 其他 */
+  --radius: 8px; --radius-lg: 12px;
+  --shadow-2: 0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.1);
+}</code></pre>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"发现某个间距 16px 改成 17px 更好看，怎么办？","answers":["改用系统里最接近的值","随便改系统会自动适应","加一个新值到系统里面"],"right":0,"whyRight":"对。系统的价值在于约束——16 和 24 里选一个更接近的。感觉 17 更好，往往说明真正的问题是别处（字号、密度），换个角度审。","whyWrong":"CSS 变量不会「自动适应」，每个硬编码的 17px 都是未来的隐患；往系统里加新值则是温水煮青蛙——三个月后系统退化回「调色盘」。例外只有一种：团队评审后正式新增 Token。"}'></div>
+
+  <h2>为什么这对 AI 协作尤其重要</h2>
+  <div class="note note--key">
+    <strong>AI 每次生成都像新来的实习生</strong>——它没有记忆你上次用了什么圆角。解决方案是<strong>把 Token 表直接放进 system prompt / 项目规则</strong>（如 <code>AGENTS.md</code>、Cursor Rules、<code>CLAUDE.md</code>），让每次生成从同一张菜单取值。<br><br>
+    这是"AI 产出风格不统一"的根本解法，也是你作为开发者的天然优势——设计师用 Figma styles 做的事，你用 <code>:root</code> 做。
+  </div>
+
+  <h2>Token 完整清单</h2>
+  <table class="l9-tokens">
+    <tr><th>类别</th><th>Token 数</th><th>来源课程</th></tr>
+    <tr><td>颜色（中性 8 + 强调 4 + 语义 4）</td><td>16 个</td><td>第 5 课 · R05</td></tr>
+    <tr><td>间距（8pt 阶梯）</td><td>8 个</td><td>第 3 课 · R03</td></tr>
+    <tr><td>字号（1.25 倍率）</td><td>6 个</td><td>第 4 课 · R04</td></tr>
+    <tr><td>海拔阴影</td><td>4 个</td><td>第 7 课</td></tr>
+    <tr><td>圆角（sm/md/lg）</td><td>3 个</td><td>本课新增</td></tr>
+  </table>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <pre><code>Follow the design tokens defined in tokens.css strictly. Use ONLY
+token values for color/spacing/type-size/radius/shadow — no ad-hoc
+values. Buttons: one style per level (primary solid, secondary
+outline, ghost text). Every same-level component must be pixel-
+identical across pages.</code></pre>
+    <p style="margin:0.8rem 0 0">把 Token 表放进你的 <code>AGENTS.md</code> / Cursor Rules，一劳永逸。</p>
+  </div>
+
+  <h2>本课作业（15 分钟）</h2>
+  <div class="note">
+    <strong>给一个真实项目建 Token 表：</strong><br>
+    ① 参考上面的代码块 + R03/R04/R05，为你的项目写一份 <code>tokens.css</code>；<br>
+    ② 贴进 AI 的项目规则（AGENTS.md / Cursor Rules）；<br>
+    ③ 让 AI 用它重新生成任意一页，然后数违规值（应该为 0）。<br>
+    完成后把 tokens.css 发我，我帮你评审。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong><a href="https://www.refactoringui.com/">Refactoring UI</a></strong>「Build Your Design System」章节 + <a href="https://ui.shadcn.com/docs/components/accordion">shadcn/ui 的 Token 实现</a>（看它的 CSS 变量命名方式，业界标准）。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："Token 和 Tailwind 的 config 什么关系？""暗色模式的 Token 怎么组织？"——tokens.css 写好后发我评审，这是本课的关键反馈环节。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0008-alignment.html">← 第 8 课 · 对齐与布局</a>
+      <a href="../lessons/0010-ai-prompt-playbook.html">第 10 课 · 毕业课 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

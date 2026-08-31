@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考 · AI UI 诊断清单（五轴）</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · R01</p>
+  <h1>AI UI 诊断清单（五轴）</h1>
+  <p class="subtitle">拿到任何一张 UI 截图，按顺序过一遍这五个轴。大多数"说不出哪里丑"的问题，答案都在其中一轴里。</p>
+
+  <blockquote>丑不是感觉，是可命名的故障。每个轴下方都附有可直接复制给 AI 的指令模板。</blockquote>
+
+  <!-- 1 层级 -->
+  <div class="term-card">
+    <span class="en">01 · Hierarchy</span>
+    <h4>层级 —— 最重要的东西，看起来最重要</h4>
+    <p><strong>症状：</strong>所有元素粗细、大小、颜色几乎一样，用户不知道先看哪；或者反过来，处处都是重点。<br>
+    <strong>规则：</strong>一屏只有一个主操作；用「字号 × 字重 × 颜色深浅」三个维度拉开 2–3 级层级。<br>
+    <strong>口诀：</strong>如果强调了一切，等于什么都没强调。</p>
+  </div>
+
+  <!-- 2 间距 -->
+  <div class="term-card">
+    <span class="en">02 · Spacing</span>
+    <h4>间距 —— 要么太挤，要么随机</h4>
+    <p><strong>症状：</strong>元素紧贴边缘、卡片内 padding 时大时小、相关的东西离得远、无关的东西离得近。<br>
+    <strong>规则：</strong>采用 8pt 系统——所有间距只用 <code>4 / 8 / 12 / 16 / 24 / 32 / 48 / 64</code>；相关元素靠近（小间距），无关元素远离（大间距）。<br>
+    <strong>口诀：</strong>间距是分组手段，不是装饰。</p>
+  </div>
+
+  <!-- 3 对齐 -->
+  <div class="term-card">
+    <span class="en">03 · Alignment</span>
+    <h4>对齐 —— 隐藏的线断了</h4>
+    <p><strong>症状：</strong>标题、正文、按钮的左边缘没对上；图标和文字基线不齐；卡片内边距左右不等。<br>
+    <strong>规则：</strong>整个界面尽量只用一两条看不见的对齐线（通常是左对齐）；图标与文字用 flex 居中对齐。<br>
+    <strong>口诀：</strong>每个元素都应该能指出它对齐的那条线。</p>
+  </div>
+
+  <!-- 4 颜色与对比 -->
+  <div class="term-card">
+    <span class="en">04 · Color &amp; Contrast</span>
+    <h4>颜色与对比 —— 花哨而难读</h4>
+    <p><strong>症状：</strong>高饱和的纯色做背景、超过三种主色、灰色文字浅到看不清、彩色按钮配彩色背景。<br>
+    <strong>规则：</strong>界面 90% 面积用中性色（白/灰/黑），强调色只给主按钮和关键信息；正文对比度 ≥ 4.5:1（WCAG AA）<span class="cite">[WCAG 2.1]</span>；强调色用 HSL 微调（降饱和、调明度）而不是用纯红 <code>#FF0000</code> 这类原色。<br>
+    <strong>口诀：</strong>颜色越少，越显专业。</p>
+  </div>
+
+  <!-- 5 排版 -->
+  <div class="term-card">
+    <span class="en">05 · Typography</span>
+    <h4>字体排版 —— 字号太多、行太长</h4>
+    <p><strong>症状：</strong>一页出现 4 种以上字号、用系统默认字体渲染中文、行长超过 60–75 字符、行高忽大忽小。<br>
+    <strong>规则：</strong>字号先定基准（正文 16px），其余按比例（1.25 倍率：16 / 20 / 25 / 31）<span class="cite">[Butterick]</span>；全站最多 2 个字族；正文行高 1.5–1.7，行长 45–75 字符。<br>
+    <strong>口诀：</strong>先选字族，再定字号阶梯，全程锁死。</p>
+  </div>
+
+  <h2>复制给 AI 的诊断指令</h2>
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">发现哪个轴有问题，就把对应句子加进你的 prompt（中英均可）：</p>
+    <pre><code>层级 · "Establish clear visual hierarchy: one primary action per screen;
+        de-emphasize secondary text with lighter gray (#6B7280 on white)."
+间距 · "Use an 8pt spacing system (4/8/16/24/32/48). Increase padding inside
+        cards to 24px; group related items closely, separate unrelated ones."
+对齐 · "Align all content to a single left edge; keep consistent 24px
+        horizontal padding across sections."
+颜色 · "Neutral palette (white/gray-900) with ONE accent color for primary
+        buttons only. Body text contrast ≥ 4.5:1. No saturated background colors."
+排版 · "Use one font family, sizes from a 1.25 modular scale starting at 16px.
+        Body line-height 1.6, max line length 70ch."</code></pre>
+  </div>
+
+  <div class="lesson-footer">
+    <p><strong>出处：</strong>规则提炼自 <a href="https://www.refactoringui.com/">Refactoring UI</a><span class="cite">[Wathan &amp; Schoger, 2018]</span>、<a href="https://practicaltypography.com/">Practical Typography</a><span class="cite">[Butterick]</span> 与 <a href="https://www.w3.org/TR/WCAG21/">WCAG 2.1</a>。</p>
+    <div class="nav-links">
+      <a href="../lessons/0001-learn-to-diagnose.html">← 第 1 课：学会诊断</a>
+      <span>更多参考文档将随课程增加</span>
+    </div>
+  </div>
+</main>
+</body>
+</html>

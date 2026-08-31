@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第六课: 现代前端工程栈 — AI 时代的前端长什么样</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 06</p>
+      <h1>现代前端工程栈 — AI 时代的前端长什么样</h1>
+      <p class="deck">学完这一课, 你会认识 2026 年 AI 工具默认使用的那套技术栈(TypeScript + Tailwind + shadcn/ui + Vite), 看懂 AI 生成组件里那些「看不懂的类名」。</p>
+      <p class="meta">前置: <a href="0005-framework-selection.html">第五课</a> · 约 20 分钟 · 配套: <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+
+    <h2>默认栈: 这套组合 AI 闭着眼睛都会写</h2>
+
+    <p>2026 年, 主流 AI 工具(v0、Cursor、Claude Code)生成前端时默认输出这套组合:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>技术</th>
+          <th>角色</th>
+          <th>官方文档</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TypeScript</strong></td>
+          <td>给 JS 加类型, props 有了类型定义</td>
+          <td><a href="https://www.typescriptlang.org/" target="_blank" rel="noopener">typescriptlang.org</a></td>
+        </tr>
+        <tr>
+          <td><strong>Tailwind CSS</strong></td>
+          <td>用类名写样式, 不写独立 CSS 文件</td>
+          <td><a href="https://tailwindcss.com/docs" target="_blank" rel="noopener">tailwindcss.com</a></td>
+        </tr>
+        <tr>
+          <td><strong>shadcn/ui</strong></td>
+          <td>组件库, 代码复制进你的项目</td>
+          <td><a href="https://ui.shadcn.com/docs" target="_blank" rel="noopener">ui.shadcn.com</a></td>
+        </tr>
+        <tr>
+          <td><strong>Vite / Next.js</strong></td>
+          <td>构建工具 / 开发服务器 / 脚手架</td>
+          <td><a href="https://vite.dev/" target="_blank" rel="noopener">vite.dev</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Tailwind: 类名即样式</h2>
+
+    <p>这是 AI 代码里最常见、对新手最劝退的东西。其实规则很简单:<strong>每个类名 = 一条样式声明</strong>。</p>
+
+<pre><code>&lt;button class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"&gt;
+  登录
+&lt;/button&gt;</code></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>类名</th>
+          <th>翻译成 CSS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>bg-blue-500</code></td>
+          <td><code>background-color: blue</code>(500 是色阶)</td>
+        </tr>
+        <tr>
+          <td><code>text-white</code></td>
+          <td><code>color: white</code></td>
+        </tr>
+        <tr>
+          <td><code>px-4 py-2</code></td>
+          <td><code>padding: 1rem 0.5rem</code>(x 左右, y 上下)</td>
+        </tr>
+        <tr>
+          <td><code>rounded</code></td>
+          <td><code>border-radius</code>(圆角)</td>
+        </tr>
+        <tr>
+          <td><code>hover:bg-blue-600</code></td>
+          <td>鼠标悬停时的背景色</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>响应式也用类名前缀表达: <code>md:flex</code> = 屏幕 ≥ 中尺寸时 <code>flex</code>。<a href="https://tailwindcss.com/docs/utility-first" target="_blank" rel="noopener">Tailwind 官方文档</a>按「语义+色阶+方向+尺寸」的命名规律, 看几次就会读。</p>
+
+    <div class="callout">
+      <span class="label">深色模式的坑(AI 最常犯)</span>
+      <p>正经项目用<b>语义颜色 token</b>: <code>bg-background</code>、<code>text-foreground</code> —— 它们随主题自动切换。而 AI 经常偷懒写死 <code>bg-blue-500</code> / <code>bg-white</code>, 会<strong>破坏深色模式</strong>。这会是第七课审查清单的第一条。</p>
+    </div>
+
+    <h2>shadcn/ui: 组件库的「代码复制」模式</h2>
+
+    <p>传统组件库是 npm 依赖(黑盒)。shadcn/ui 反过来: 用命令把组件<strong>源码复制进你的项目</strong>:</p>
+
+<pre><code>npx shadcn@latest add button dialog card</code></pre>
+
+    <p>执行后 <code>components/ui/button.tsx</code> 就出现在你的仓库里, 可以随便改。这带来三个 AI 时代的关键好处:</p>
+    <ul>
+      <li><strong>AI 能读懂</strong>: 组件源码在你项目里, AI 看得见、能改, 不碰黑盒</li>
+      <li><strong>v0 的「胶水」</strong>: v0 生成的代码直接 import 你项目里的 shadcn 组件, 无缝衔接</li>
+      <li><strong>完全可控</strong>: 样式、行为都归你管</li>
+    </ul>
+
+    <p>这也是为什么 shadcn/ui 被称为 AI 生成前端事实上的标准底座 —— 它是连接「AI 生成」和「你的项目」的兼容层。</p>
+
+    <h2>TypeScript: 给 props 上类型</h2>
+
+    <p>带类型的组件, 读起来像有「签名」:</p>
+
+<pre><code>type Props = {
+  title: string;        // 必须传一个字符串
+  price: number;
+  onBuy?: () =&gt; void;   // 可选的回调
+};
+
+function ProductCard({ title, price, onBuy }: Props) {
+  return &lt;button onClick={onBuy}&gt;购买 {title} ¥{price}&lt;/button&gt;;
+}</code></pre>
+
+    <p>这就是 props 的「文档」: 不用看调用处, 就知道这个组件接收什么。<strong>AI 常偷懒写 <code>any</code></strong>, 审查时把 <code>any</code> 换成具体类型, 是提升质量最高性价比的一步。</p>
+
+    <h2>一个 AI 生成的典型页面(读一遍)</h2>
+
+<pre><code>&lt;div className="flex min-h-screen flex-col items-center justify-center"&gt;
+  &lt;Card className="w-96"&gt;
+    &lt;CardHeader&gt;&lt;CardTitle&gt;登录&lt;/CardTitle&gt;&lt;/CardHeader&gt;
+    &lt;CardContent&gt;
+      &lt;Input placeholder="邮箱" type="email" /&gt;
+      &lt;Button className="mt-4 w-full bg-primary text-primary-foreground"&gt;
+        登录
+      &lt;/Button&gt;
+    &lt;/CardContent&gt;
+  &lt;/Card&gt;
+&lt;/div&gt;</code></pre>
+
+    <p>拆解你的读法:</p>
+    <ul>
+      <li><code>Card</code> / <code>CardHeader</code> / <code>Button</code> 等 → shadcn/ui 组件(import 自 <code>components/ui/</code>)</li>
+      <li><code>flex min-h-screen items-center justify-center</code> → Tailwind: 弹性布局 + 垂直水平居中</li>
+      <li><code>bg-primary text-primary-foreground</code> → 语义 token, 支持深色模式 ✓(遇到写死颜色的才要警惕)</li>
+    </ul>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验",
+      "questions": [
+        {
+          "q": "Tailwind 用「类名」写样式, 与传统 CSS 相比的区别是?",
+          "options": ["代码量增加十倍", "不写独立CSS文件", "不支持任何颜色", "必须用预处理器"],
+          "answer": 1,
+          "explain": "样式直接写在 className 里, 不需要单独的 .css 文件。每个类名是一条声明。"
+        },
+        {
+          "q": "shadcn/ui 的组件代码存放在哪里?",
+          "options": ["npm 黑盒里", "远程服务器上", "你的项目里", "浏览器插件里"],
+          "answer": 2,
+          "explain": "shadcn 用 npx shadcn add 把源码复制进 components/ui/, 完全可控, 也是 AI 能改的原因。"
+        },
+        {
+          "q": "shadcn/ui 主要是哪个框架生态的?",
+          "options": ["Vue 生态", "原生JS", "Python", "React 生态"],
+          "answer": 3,
+          "explain": "shadcn/ui 是 React 组件库(基于 Radix)。Vue 有社区移植版 shadcn-vue, 但功能滞后。"
+        },
+        {
+          "q": "v0 生成 UI 后, 用什么工具把它接进项目并改逻辑?",
+          "options": ["手写全部", "换个框架", "无法集成", "Cursor/IDE"],
+          "answer": 3,
+          "explain": "v0 负责视觉生成, Cursor/Claude Code 这类 IDE 负责集成进代码库、接数据、改逻辑。"
+        },
+        {
+          "q": "想支持深色模式, 组件应使用什么颜色写法?",
+          "options": ["硬编码颜色值", "语义颜色token", "全部用图片", "无需任何处理"],
+          "answer": 1,
+          "explain": "语义 token(如 bg-background)随主题切换。硬编码 bg-white 会破坏深色模式。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(真实世界, 15 分钟)</h2>
+
+    <ol>
+      <li>让 AI 帮你执行 <code>npx create-next-app@latest</code> 搭一个 Next.js 项目(不用自己记参数, AI 会处理)</li>
+      <li>让 AI 安装 shadcn/ui 并加一个 <code>button</code>: <code>npx shadcn@latest init</code> 后 <code>npx shadcn@latest add button</code></li>
+      <li>打开 <code>components/ui/button.tsx</code> —— 亲自确认「源码就在项目里」这件事</li>
+      <li>让 AI 用这个按钮做一个卡片, 对照本课拆解它的 Tailwind 类名</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我。比如「Tailwind 到底比写 CSS 好在哪?」「shadcn 和 Ant Design 什么关系?」—— 前者是关于工作流, 后者是常见混淆点。</p>
+      <p>推荐阅读(主参考): <a href="https://tailwindcss.com/docs/utility-first" target="_blank" rel="noopener">Tailwind: Utility-First Fundamentals</a> · <a href="https://ui.shadcn.com/docs" target="_blank" rel="noopener">shadcn/ui 文档</a></p>
+      <div class="nav-links">
+        <a href="0005-framework-selection.html">← 第五课: 选型与 meta-framework</a>
+        <a href="0007-commanding-ai.html">第七课: 与 AI 沟通前端 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 课 · 学会"诊断"：丑是可以命名的</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* ---- 本课专用：示例卡片 ---- */
+  .l1-card { background:#fff; border-radius:10px; width:100%; max-width:420px; margin:0 auto; }
+  .l1-card--bad { border:2px solid #7c4dff; padding:9px 7px; box-shadow:0 0 14px rgba(124,77,255,.45); }
+  .l1-card--bad .l1-title { font-size:17px; font-weight:400; color:#3f2a7d; letter-spacing:1px; }
+  .l1-card--bad .l1-row { display:flex; justify-content:space-between; align-items:center; margin:3px 0; padding:5px 4px; }
+  .l1-card--bad .l1-row:nth-child(odd) { background:#e8f5e9; }
+  .l1-card--bad .l1-row:nth-child(even) { background:#fff3e0; }
+  .l1-card--bad .l1-name { font-size:14px; font-weight:700; color:#e65100; }
+  .l1-card--bad .l1-val { font-size:13px; color:#37474f; }
+  .l1-card--bad .l1-btn { margin-top:5px; width:100%; border:none; border-radius:10px; padding:8px 0; background:linear-gradient(90deg,#ff4081,#7c4dff); color:#fff; font-size:13px; font-weight:700; letter-spacing:2px; cursor:pointer; }
+  .l1-card--bad .l1-ava { width:26px; height:26px; border-radius:50%; background:#ff4081; }
+
+  .l1-card--good { border:1px solid #e5e7eb; padding:24px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .l1-card--good .l1-title { font-size:15px; font-weight:700; color:#111827; margin:0 0 16px; }
+  .l1-card--good .l1-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6; }
+  .l1-card--good .l1-row:last-of-type { border-bottom:none; }
+  .l1-card--good .l1-name { font-size:14px; color:#111827; }
+  .l1-card--good .l1-val { font-size:13px; color:#6b7280; }
+  .l1-card--good .l1-btn { margin-top:16px; width:100%; border:none; border-radius:8px; padding:10px 0; background:#111827; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+  .l1-card--good .l1-ava { width:36px; height:36px; border-radius:50%; background:#e5e7eb; }
+
+  /* ---- 层级演示 ---- */
+  .l1-hier { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:24px; max-width:420px; margin:0 auto; }
+  .l1-hier .l1-h-meta { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#6b7280; margin:0 0 4px; }
+  .l1-hier .l1-h-title { font-size:22px; font-weight:700; color:#111827; margin:0 0 8px; line-height:1.3; }
+  .l1-hier .l1-h-body { font-size:14px; color:#6b7280; margin:0 0 16px; line-height:1.6; }
+  .l1-hier .l1-h-actions { display:flex; gap:8px; }
+  .l1-hier .l1-h-primary { flex:1; border:none; border-radius:8px; padding:10px 0; background:#111827; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+  .l1-hier .l1-h-secondary { flex:1; border:1px solid #e5e7eb; border-radius:8px; padding:10px 0; background:#fff; color:#374151; font-size:14px; font-weight:500; cursor:pointer; }
+
+  .l1-axis-list { list-style:none; padding:0; margin:1.5rem 0; counter-reset:axis; }
+  .l1-axis-list li { counter-increment:axis; display:flex; gap:0.9rem; padding:0.65rem 0; border-bottom:1px dashed var(--line); }
+  .l1-axis-list li:last-child { border-bottom:none; }
+  .l1-axis-list li::before { content:"0" counter(axis); font-family:"SF Mono",Menlo,monospace; font-size:0.8rem; font-weight:700; color:var(--accent); padding-top:0.25rem; }
+  .l1-axis-list b { display:block; }
+  .l1-axis-list span { font-size:0.92rem; color:var(--ink-soft); }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 001 · 诊断力</p>
+  <h1>学会"诊断"：丑是可以命名的</h1>
+  <p class="subtitle">为什么 AI 的 UI 显得业余 —— 以及如何在 30 秒内说出问题所在</p>
+
+  <h2>先做一次五秒测试</h2>
+  <p>下面是同一个「账户设置」卡片的两版。切换看看——你<strong>直觉</strong>上觉得右版更好，但说得出为什么吗？</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l1-card l1-card--bad">
+          <div class="l1-title">账 户 设 置</div>
+          <div class="l1-row"><div class="l1-ava"></div><span class="l1-name">张三</span></div>
+          <div class="l1-row"><span class="l1-name">邮箱</span><span class="l1-val">zhang@example.com</span></div>
+          <div class="l1-row"><span class="l1-name">手机</span><span class="l1-val">138****0000</span></div>
+          <div class="l1-row"><span class="l1-name">通知</span><span class="l1-val">已开启</span></div>
+          <button class="l1-btn">保 存 修 改</button>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l1-card l1-card--good">
+          <p class="l1-title">账户设置</p>
+          <div class="l1-row"><span class="l1-name">邮箱</span><span class="l1-val">zhang@example.com</span></div>
+          <div class="l1-row"><span class="l1-name">手机</span><span class="l1-val">138****0000</span></div>
+          <div class="l1-row"><span class="l1-name">通知</span><span class="l1-val">已开启</span></div>
+          <button class="l1-btn">保存修改</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · AI 生成的</button>
+      <button data-show="good">改后 · 诊断修复的</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"「改前」版本最核心的问题属于哪个轴？","answers":["每个元素都在抢注意力","间距忽大忽小毫无规律","颜色过于饱和显得刺眼"],"right":0,"whyRight":"对。它其实同时犯了三四个错，但最根本的是层级：标题不突出、正文用粗体、按钮渐变抢戏——没有视觉重心，所以整张卡「闹」。「间距」「颜色」的问题多是由层级失衡连带放大的。","whyWrong":"间距和颜色确实也有问题，但它们是表象。即使把间距调匀、颜色调淡，只要所有元素分量相同，界面依然显得业余——因为用户不知道先看哪。这属于「层级」轴。"}'></div>
+
+  <h2>丑是故障，不是感觉</h2>
+  <p>你觉得"说不出哪里丑"，是因为你试图用<strong>审美</strong>去描述一个本该用<strong>工程</strong>描述的东西。好消息是：业余感和专业感的差距，几乎全部来自五个可命名的"故障轴"<span class="cite">[Wathan &amp; Schoger, <a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>：</p>
+
+  <ul class="l1-axis-list">
+    <li><div><b>层级 Hierarchy</b><span>最重要的东西，看起来最重要吗？</span></div></li>
+    <li><div><b>间距 Spacing</b><span>相关的东西靠近，无关的远离了吗？</span></div></li>
+    <li><div><b>对齐 Alignment</b><span>有没有一条贯穿的隐形对齐线？</span></div></li>
+    <li><div><b>颜色对比 Color &amp; Contrast</b><span>是否克制、文字是否看得清？</span></div></li>
+    <li><div><b>排版 Typography</b><span>字号有没有阶梯、行长是否合理？</span></div></li>
+  </ul>
+
+  <p>完整的检查细则和每条对应的 AI 指令模板，放在<a href="../reference/ui-diagnostic-checklist.html">参考文档 R01：AI UI 诊断清单</a>里——那是本课程的常备工具，建议打印或加书签。</p>
+
+  <h2>深看一个轴：层级（90% 的 AI 产出栽在这里）</h2>
+  <p>AI 生成的界面最典型的毛病：<strong>把每个元素都渲染成同样的分量</strong>——每个标题都想强调、每个按钮都带渐变、每段正文都是深黑粗体。当一切都重要，就没有东西重要<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>, ch.3]</span>。</p>
+  <p>专业的做法是只调三个旋钮——<em class="term">字号</em>、<em class="term">字重</em>、<em class="term">颜色深浅</em>——拉开明显的梯度：</p>
+
+  <div class="demo" data-demo="good">
+    <div class="demo__canvas">
+      <div class="demo__panel demo__canvas--good" data-panel="good">
+        <div class="l1-hier">
+          <p class="l1-h-meta">INV-2041 · 待支付</p>
+          <p class="l1-h-title">请支付 ¥2,480</p>
+          <p class="l1-h-body">发票将于 9 月 7 日到期。逾期可能产生 1.5% 的月度滞纳金。</p>
+          <div class="l1-h-actions">
+            <button class="l1-h-primary">立即支付</button>
+            <button class="l1-h-secondary">查看明细</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo__panel" data-panel="bad" hidden>
+        <div class="l1-hier">
+          <p class="l1-h-meta" style="color:#111827;font-weight:800;">INV-2041 · 待支付</p>
+          <p class="l1-h-title" style="color:#111827;font-size:16px;">请支付 ¥2,480</p>
+          <p class="l1-h-body" style="color:#111827;font-weight:700;">发票将于 9 月 7 日到期。逾期可能产生 1.5% 的月度滞纳金。</p>
+          <div class="l1-h-actions">
+            <button class="l1-h-primary" style="background:linear-gradient(90deg,#ff4081,#7c4dff);font-weight:800;">立即支付</button>
+            <button class="l1-h-secondary" style="font-weight:800;color:#111827;">查看明细</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad">改前 · 全都在喊</button>
+      <button data-show="good" class="is-active">改后 · 只有重点在说</button>
+    </div>
+  </div>
+
+  <p>注意改后版本：金额最大最黑、说明文字最浅最小、主按钮实色而次按钮描边——<strong>三个旋钮全用上了，但每个旋钮只用了一次</strong>。这就是层级。</p>
+
+  <h2>30 秒诊断仪式</h2>
+  <p>以后每次收到 AI 的 UI 产出，别急着说"感觉不太对"，按顺序问自己五个问题：</p>
+  <div class="note note--key">
+    <strong>① 眯眼测试</strong> —— 眯起眼让画面模糊，还能看出"先看哪"吗？看不出 = 层级故障。<br>
+    <strong>② 间距扫描</strong> —— 相邻的东西挨得近吗？间距是不是成套的（8 的倍数）？<br>
+    <strong>③ 拉一条线</strong> —— 从上到下滑一条竖线，多少元素没对上这条线？<br>
+    <strong>④ 数颜色</strong> —— 除了黑白灰，主色超过 1 种了吗？灰字能看清吗？<br>
+    <strong>⑤ 数字号</strong> —— 字号超过 4 种吗？行长超过 75 字符吗？
+  </div>
+
+  <h2>把诊断翻译成 AI 指令</h2>
+  <p>"感觉不好看" 对 AI 是噪音；"把 X 改成 Y" 是信号。对比两种反馈方式：</p>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"要修复「层级扁平」，哪句话最适合发给 AI？","answers":["主要按钮用实色其余文字用灰色","把界面设计得更加高级大气美观","整体布局重新调整让它更加好看"],"right":0,"whyRight":"对。它点名了具体旋钮（主按钮实色、次级信息灰化）和方向，AI 可以直接执行，产出立刻分层。","whyWrong":"这两句是「审美语言」——好听但不可执行。AI 只能随机换一种风格碰运气。「设计语言」必须落到具体旋钮：什么元素、什么属性、改成什么值。"}'></div>
+
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">本课示范——一句可执行的层级指令：</p>
+    <pre><code>Fix the visual hierarchy: make the payment amount the single dominant
+element (24px, bold, #111827); de-emphasize supporting text (14px,
+regular, #6b7280); use one solid dark primary button and outline-style
+secondary buttons. Do not change the layout.</code></pre>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    1. 找一张你最近让 AI 生成、但不满意的 UI 截图。<br>
+    2. 用上面的<strong>五问仪式</strong>，写出 2–3 条诊断（格式："层级故障：xxx 元素分量相同"）。<br>
+    3. 参照 <a href="../reference/ui-diagnostic-checklist.html">R01 清单</a>底部的指令模板，把每条诊断翻译成英文指令发给 AI。<br>
+    4. 对比改前改后——把最惊艳的一组对比图发给你的老师（我），我们下节课讨论。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong>《Refactoring UI》</strong>（Wathan &amp; Schoger）—— 专为准设计师的开发者写的书，本课程知识主线。建议购入：<a href="https://www.refactoringui.com/">refactoringui.com</a>。<br>
+    <strong>免费替代路径</strong>：本周先浏览 <a href="https://lawsofux.com/">Laws of UX</a> 的 Jakob's Law 与 Fitts's Law 两篇（各 3 分钟），训练"设计有据可依"的感觉。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："眯眼测试具体怎么做？""为什么间距必须是 8 的倍数？"——每个概念我都可以换三种讲法直到你懂。做作业时遇到瓶颈也随时把截图和你的诊断发给我。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../reference/ui-diagnostic-checklist.html">参考 R01 · AI UI 诊断清单 →</a>
+      <a href="../lessons/0002-ui-component-vocabulary.html">第 2 课 · 看图识名 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

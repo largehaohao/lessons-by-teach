@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 9 课 · AI 工作流与项目启动</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0009</span>
+  <h1>AI 工作流与项目启动</h1>
+  <p class="lede">九节课的最后一课：把工具链、所有权、类型、错误处理、trait、迭代器、生命周期、测试全部串起来，建立「AI 写、你 review」的完整工作流——然后挑项目开工。</p>
+</div>
+
+<h2>完整工作流</h2>
+<p>你和 AI 结对做 Rust 项目的循环：</p>
+<div class="card">
+  <h3>AI 写 → 你 review 循环</h3>
+  <ol>
+    <li><strong>需求</strong>：你（或 AI 帮你细化）写清楚「做什么、输入输出、边界」</li>
+    <li><strong>AI 写代码</strong>：给出任务描述 + 项目上下文，让 AI 一次交付一个模块</li>
+    <li><strong>机器验收</strong>：<code>cargo build</code> → <code>cargo clippy -- -D warnings</code> → <code>cargo test</code> → <code>cargo fmt</code></li>
+    <li><strong>人工 review</strong>：对着 <a href="../reference/ai-review-checklist.html">AI review 清单</a> 读代码、追问（unwrap？借用对吗？测试覆盖边界吗？）</li>
+    <li><strong>反馈迭代</strong>：把 review 发现的问题回给 AI，让它改；改完重新走 3-4</li>
+  </ol>
+</div>
+<p>关键：<strong>机器验收先于人工 review</strong>。编译和测试是客观的，先把客观问题清掉，你的注意力只留给「逻辑对不对、设计好不好」。</p>
+
+<h2>AGENTS.md：给 AI 的项目上下文</h2>
+<p>AI agent（Claude Code / Cursor / opencode 等）会在项目根目录读 <code>AGENTS.md</code> 之类的上下文文件。给它写好 Rust 项目的「纪律」，AI 输出的质量会明显提升：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">AGENTS.md · 模板</span></div>
+<pre><span class="c"># Rust 项目规则</span>
+- Rust 1.90，edition = "2024"
+- 禁止 .unwrap() / .expect()：用 ? 传播错误
+- 错误处理用 anyhow（应用层）
+- 新增依赖前，先说明理由，避免巨型 crate
+- 函数必须写 doc 注释（///）
+- 交付代码必须包含单元测试
+- 完成标准：cargo build 通过 + clippy -D warnings + cargo test 全绿
+- 优先 iter()，不要无谓的 clone() 和 into_iter()</pre>
+</div>
+
+<blockquote>
+  <span class="tag">为什么有效</span>
+  <p>AI 没有「项目意识」，它按提示词里的规则行动。把你在 review 时最常纠正的几条写进 <code>AGENTS.md</code>，等于把 review 意见<strong>前置</strong>到了 AI 写代码之前——少一轮返工。</p>
+</blockquote>
+
+<h2>任务描述的写法</h2>
+<p>给 AI 的任务描述，套这个模板（喂给 agent 的提示词）：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">prompt 模板</span></div>
+<pre><span class="c"># 任务：实现 xxx 模块</span>
+- 功能：<span class="s">一句话说清做什么</span>
+- 输入：<span class="s">类型 + 含义</span>
+- 输出：<span class="s">类型 + 错误时怎么办</span>
+- 边界：<span class="s">空输入 / 非法值 / 超大输入怎么处理</span>
+- 要求：<span class="s">遵守 AGENTS.md；写单元测试</span>
+- 先给出实现方案（函数签名 + 依赖），我确认后再写代码</pre>
+</div>
+<p>最后一行很重要：<strong>先方案后代码</strong>。AI 先给你签名和依赖，你确认方向对了再让它写——避免 AI 顺着错误的设计写一大堆。</p>
+
+<h2>AI 十大常见错误（review 时盯这些）</h2>
+<div class="card">
+  <h3>Rust 项目里 AI 最常犯的错</h3>
+  <ul>
+    <li><strong>1. 滥用 .unwrap()</strong>——潜在崩溃点（0004）</li>
+    <li><strong>2. 多余 .clone()</strong>——为了绕过借用检查，浪费性能</li>
+    <li><strong>3. into_iter() 用错</strong>——集合被消费，后续还要用（0006）</li>
+    <li><strong>4. 忘了 #[derive(Debug)]</strong>——assert_eq! 编译失败（0005）</li>
+    <li><strong>5. 用 Rc&lt;RefCell&gt; 绕生命周期</strong>——失去编译期检查（0007）</li>
+    <li><strong>6. 错误处理只写 happy path</strong>——边界情况没处理（0004）</li>
+    <li><strong>7. 测试只有 happy path</strong>——等于没测（0008）</li>
+    <li><strong>8. 用 &amp;String 而不是 &amp;str</strong>——小问题，但累赘</li>
+    <li><strong>9. 一个文件塞所有代码</strong>——不按模块拆分</li>
+    <li><strong>10. 为省事加巨型依赖</strong>——一个函数引入整个框架</li>
+  </ul>
+</div>
+<p>完整版见<a href="../reference/ai-review-checklist.html">AI review 清单</a>（可打印参考文档）。</p>
+
+<h2>项目启动：选一个，开工</h2>
+<p>现在你有能力启动项目了。三个候选（按推荐排序）：</p>
+<table>
+  <tr><th>项目</th><th>难度</th><th>为什么</th></tr>
+  <tr><td><strong>CLI 工具</strong>（文件批量重命名 / 日志分析 / markdown 统计）</td><td>★☆☆</td><td>输入输出清晰，天然练所有权 + 错误处理，AI 生成质量高</td></tr>
+  <tr><td>小 HTTP 服务</td><td>★★☆</td><td>练 trait + 并发，但异步是另一套体系（async/await）</td></tr>
+  <tr><td>记账 / todo 工具（带文件持久化）</td><td>★★☆</td><td>练 struct + 序列化（serde），跟 AI 交互最多</td></tr>
+</table>
+
+<blockquote>
+  <span class="tag">推荐</span>
+  <p>第一项目选 <strong>CLI 工具</strong>。理由：范围可控，一两个周末能出成果；不涉及 async 和网络；AI 生成 CLI 代码的成功率最高，你 review 的压力最小。成就感最重要——先跑通一个完整的，再上难度。</p>
+</blockquote>
+
+<h2>第一个任务的 prompt（直接用）</h2>
+<p>假设你选了「批量重命名文件」CLI：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">prompt 模板</span></div>
+<pre><span class="c"># 任务：批量重命名 CLI 工具（第一步）</span>
+- 功能：<span class="s">把指定目录下的 .txt 文件重命名为 "backup-N.txt"</span>
+- 输入：<span class="s">目录路径（命令行参数）</span>
+- 输出：<span class="s">每个文件重命名结果；目录不存在时报错</span>
+- 边界：<span class="s">空目录、无 .txt 文件、重名冲突</span>
+- 要求：<span class="s">遵守 AGENTS.md；写单元测试；先给方案再写代码</span></pre>
+</div>
+<p>把这段发给你用的 AI agent。它应该先回你方案（用什么 crate 读目录、函数签名），确认后写代码。然后你走验收循环 + review。</p>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="验收顺序应该是？"
+     data-options='["先读代码再编译", "先编译后读代码", "直接让 AI 改", "只跑测试即可"]'
+     data-answer="1"
+     data-feedback="机器验收（编译/clippy/测试）先做，把客观问题清掉，人工 review 只留逻辑和设计。"></div>
+
+<div class="quiz"
+     data-question="发现 AI 用了 .unwrap() 处理用户输入，该？"
+     data-options='["直接接受", "改为 ? 传播", "改成 panic!", "删掉那行"]'
+     data-answer="1"
+     data-feedback="用户输入可能失败，unwrap 会崩溃。用 ? 传播错误，让上层友好提示。这就是 0004 的红线。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第九课完成标准（课程完结）</h3>
+  <ul>
+    <li>能建立项目级 <code>AGENTS.md</code>（Rust 纪律）</li>
+    <li>会用「先方案后代码」的任务描述喂给 AI</li>
+    <li>熟悉验收顺序和十大常见错误</li>
+    <li><strong>选定项目，发出第一个任务 prompt</strong> —— 这是你唯一还没做的事</li>
+  </ul>
+</div>
+
+<h2>课程地图</h2>
+<table>
+  <tr><th>课程</th><th>核心收获</th></tr>
+  <tr><td><a href="0001-your-first-rust-program.html">0001 第一个程序</a></td><td>工具链、cargo、项目结构</td></tr>
+  <tr><td><a href="0002-ownership-and-borrowing.html">0002 所有权与借用</a></td><td>move、&amp; / &amp;mut、借检查器</td></tr>
+  <tr><td><a href="0003-types-and-pattern-matching.html">0003 类型系统</a></td><td>struct、enum、Option、match</td></tr>
+  <tr><td><a href="0004-error-handling.html">0004 错误处理</a></td><td>Result、?、unwrap 红线</td></tr>
+  <tr><td><a href="0005-traits-and-generics.html">0005 trait 与泛型</a></td><td>trait、derive、泛型约束</td></tr>
+  <tr><td><a href="0006-iterators-and-closures.html">0006 迭代器与闭包</a></td><td>map/filter/collect</td></tr>
+  <tr><td><a href="0007-lifetimes.html">0007 生命周期</a></td><td>&lt;'a&gt;、'static</td></tr>
+  <tr><td><a href="0008-testing-and-debugging.html">0008 测试与调试</a></td><td>cargo test、dbg!、clippy</td></tr>
+  <tr><td><strong>0009 AI 工作流</strong></td><td>AGENTS.md、验收顺序、项目启动</td></tr>
+</table>
+
+<div class="next-lesson">
+  <strong>没有下一课了——去写代码吧。</strong> 选好项目，把第一个 prompt 发给 AI agent，然后带着 <a href="../reference/ai-review-checklist.html">review 清单</a> 开始你的第一次 review。遇到任何看不懂的代码，回来问我。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我 —— 项目开工后我们还可以就真实代码继续上课。</span>
+</div>
+
+</body>
+</html>

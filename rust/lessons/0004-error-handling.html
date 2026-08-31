@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 4 课 · 错误处理</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0004</span>
+  <h1>错误处理：Result、? 与 unwrap 红线</h1>
+  <p class="lede">Rust 没有异常。错误是普通返回值，必须显式处理。这一课教你读懂 AI 代码里的错误处理，并掌握 review 时的第一条红线。</p>
+</div>
+
+<h2>为什么不用异常</h2>
+<p>C++ 用 <code>throw</code>，Rust 用返回值。理由很实际：</p>
+<ul>
+  <li>异常的<strong>调用栈看不见</strong>——一个函数可能抛什么错，不读源码不知道</li>
+  <li><code>Result</code> 把「会失败」写在<strong>类型签名</strong>里，编译器强制你面对</li>
+  <li>C++ 对照：<code>Result&lt;T, E&gt;</code> ≈ 「返回 <code>T</code>，出错时给出 <code>E</code> 错误码」——但类型系统保证你必须处理</li>
+</ul>
+
+<h2>Result&lt;T, E&gt; 与 ? 运算符</h2>
+<p>写一个读文件的函数：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">use</span> <span class="t">std</span>::<span class="t">fs</span>;
+<span class="k">use</span> <span class="t">std</span>::<span class="t">io</span>;
+
+<span class="k">fn</span> <span class="f">read_config</span>(path: <span class="k">&amp;</span><span class="t">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">String</span>, <span class="t">io</span>::<span class="t">Error</span>&gt; {
+    <span class="k">let</span> content = <span class="t">fs</span>::<span class="f">read_to_string</span>(path)?;  <span class="c">// 出错就提前返回 Err</span>
+    <span class="t">Ok</span>(content)
+}</pre>
+</div>
+<p><code>?</code> 就是错误处理的语法糖：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">等价写法</span></div>
+<pre><span class="k">match</span> <span class="t">fs</span>::<span class="f">read_to_string</span>(path) {
+    <span class="t">Ok</span>(content) =&gt; content,
+    <span class="t">Err</span>(e) =&gt; <span class="k">return</span> <span class="t">Err</span>(e),   <span class="c">// 提前返回错误</span>
+}</pre>
+</div>
+<p>两行变一行。但前提是函数返回类型是 <code>Result</code>——所以<strong>每个用 <code>?</code> 的函数，签名里都能看出它会失败</strong>。</p>
+
+<h2>main 也可以返回 Result</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">use</span> <span class="t">std</span>::<span class="t">fs</span>;
+
+<span class="k">fn</span> <span class="f">main</span>() -&gt; <span class="t">Result</span>&lt;(), <span class="t">Box</span>&lt;<span class="k">dyn</span> <span class="t">std</span>::<span class="t">error</span>::<span class="t">Error</span>&gt;&gt; {
+    <span class="k">let</span> config = <span class="t">fs</span>::<span class="f">read_to_string</span>(<span class="s">"app.toml"</span>)?;  <span class="c">// 出错：打印错误并以非零码退出</span>
+    <span class="f">println!</span>(<span class="s">"{config}"</span>);
+    <span class="t">Ok</span>(())
+}</pre>
+</div>
+<p><code>Box&lt;dyn Error&gt;</code> 是「任意错误类型」的盒装指针（<code>dyn</code> 是动态分发，类似虚函数）。它让 <code>?</code> 能把各种错误统一向上抛。小程序的标配写法。</p>
+
+<h2>unwrap 与 expect：review 的第一条红线</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs · 危险写法</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> config = <span class="t">fs</span>::<span class="f">read_to_string</span>(<span class="s">"app.toml"</span>).<span class="f">unwrap</span>();  <span class="c">// 出错了直接 panic 崩溃</span>
+    <span class="f">println!</span>(<span class="s">"{config}"</span>);
+}</pre>
+</div>
+<p><code>.unwrap()</code> = 「我赌它不会失败，赌输了就崩溃（panic）」。C++ 对照：像 <code>assert</code> 或者直接忽略返回值——程序直接死掉。</p>
+
+<blockquote>
+  <span class="tag">AI review 红线</span>
+  <p>AI 代码里出现 <code>.unwrap()</code> / <code>.expect()</code>，是 review 时<strong>第一个要追问的地方</strong>。三个问题：</p>
+  <ul>
+    <li>这里真的<strong>不可能失败</strong>吗？（例：从硬编码字符串 parse）</li>
+    <li>失败会导致<strong>崩溃</strong>，可接受吗？（CLI 工具读用户输入 → 不可接受）</li>
+    <li>如果不可接受，改成 <code>?</code> 或 <code>match</code> + 友好报错</li>
+  </ul>
+</blockquote>
+
+<p>CLI 里读用户输入的正确写法：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() -&gt; <span class="t">Result</span>&lt;(), <span class="t">Box</span>&lt;<span class="k">dyn</span> <span class="t">std</span>::<span class="t">error</span>::<span class="t">Error</span>&gt;&gt; {
+    <span class="k">let</span> mut input = <span class="t">String</span>::<span class="f">new</span>();
+    <span class="t">std</span>::<span class="t">io</span>::<span class="t">stdin</span>().<span class="f">read_line</span>(<span class="k">&amp;mut</span> input)?;
+    <span class="k">let</span> age: <span class="t">u8</span> = input.<span class="f">trim</span>().<span class="f">parse</span>()?;   <span class="c">// parse 失败 → 错误向上传</span>
+    <span class="f">println!</span>(<span class="s">"年龄：{age}"</span>);
+    <span class="t">Ok</span>(())
+}</pre>
+</div>
+
+<h2>自定义错误：两个主流方案</h2>
+<p>大型项目要给错误加语义（「哪个字段错了」）。两个事实标准：</p>
+<table>
+  <tr><th>crate</th><th>适用场景</th><th>哲学</th></tr>
+  <tr><td><code>anyhow</code></td><td>应用程序 / CLI 顶层</td><td>错误类型 <code>Result&lt;T&gt;</code>（自动装箱），上下文随意加</td></tr>
+  <tr><td><code>thiserror</code></td><td>库 / 业务模块</td><td>定义自己的错误 <code>enum</code>，调用方能 match</td></tr>
+</table>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">Cargo.toml 加依赖</span></div>
+<pre><span class="k">cargo</span> add anyhow thiserror</pre>
+</div>
+<p>用法预览（看长相，下一课讲 trait 后再深究）：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">use</span> <span class="t">anyhow</span>::{<span class="t">Result</span>, <span class="t">Context</span>};
+
+<span class="k">fn</span> <span class="f">load</span>(path: <span class="k">&amp;</span><span class="t">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">String</span>&gt; {
+    <span class="t">std</span>::<span class="t">fs</span>::<span class="f">read_to_string</span>(path)
+        .<span class="f">with_context</span>(|| <span class="t">format!</span>(<span class="s">"读取 {path} 失败"</span>))  <span class="c">// 加上下文</span>
+}</pre>
+</div>
+<p>Review 时看到 AI 用 <code>anyhow::Result</code> 或 <code>thiserror</code> 是<strong>好信号</strong>——说明它认真做了错误处理。看到一堆 <code>.unwrap()</code> 是坏信号。</p>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="? 运算符的作用是？"
+     data-options='["解引用指针", "传播错误返回", "强制类型转换", "断言非空"]'
+     data-answer="1"
+     data-feedback="? 遇到 Err 就提前 return Err，成功则取出 Ok 里的值。让错误处理从「嵌套 match」变成「一行」。"></div>
+
+<div class="quiz"
+     data-question="review AI 代码时，出现大量 .unwrap() 意味着？"
+     data-options='["代码很稳健", "程序必崩溃", "错误被吞掉了", "潜在崩溃点"]'
+     data-answer="3"
+     data-feedback="unwrap 是「赌不会失败」，赌输就 panic 崩溃。它是潜在的崩溃点，不是稳健。正确做法是 ? 或显式处理。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第四课完成标准</h3>
+  <ul>
+    <li>会写返回 <code>Result</code> 的函数，并用 <code>?</code> 传播错误</li>
+    <li>会写 <code>fn main() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt;</code></li>
+    <li>知道 <code>unwrap</code> 的风险，review 时能找到并追问</li>
+    <li>知道 anyhow（应用）和 thiserror（库）的取舍</li>
+  </ul>
+</div>
+
+<p>下一课讲 trait 与泛型——Rust 的「接口」和「模板」，也是理解 anyhow/thiserror、derive 魔法的前提。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">The Rust Book 第 9 章</a>（错误处理）。</li>
+  <li>扩展：<a href="https://doc.rust-lang.org/rust-by-example/error.html">Rust By Example: 错误处理</a>。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（Result、unwrap、panic 条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：trait 与泛型</strong> —— Rust 的接口与模板，以及每个 struct 都有的 derive 魔法。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我。</span>
+</div>
+
+</body>
+</html>

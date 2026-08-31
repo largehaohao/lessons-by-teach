@@ -12,6 +12,7 @@ COURSES = [
     ("superpowers", "Superpowers", "认识并高效使用 Superpowers 技能系统。", "#6366f1"),
     ("frontend", "前端指挥课", "从网页三件套到结构化需求描述，看懂并指挥 AI 做前端。", "#10b981"),
     ("UI", "UI 设计基础", "学会设计的诊断语言，让 AI 产出的界面更好看。", "#ec4899"),
+    ("rust", "Rust 实战课", "从所有权到 AI 结对，看懂并 review AI 写的 Rust 代码。", "#f97316"),
 ]
 
 
@@ -160,12 +161,14 @@ CSS = """    :root {
     .course-superpowers .num { --accent: #6366f1; --accent-soft: #eef2ff; }
     .course-frontend .num { --accent: #10b981; --accent-soft: #e7f7f0; }
     .course-ui .num { --accent: #ec4899; --accent-soft: #fdeef5; }
+    .course-rust .num { --accent: #f97316; --accent-soft: #fef0e5; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
       .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
       .course-superpowers .num { background: #23233a; color: #8b8ff5; }
       .course-frontend .num { background: #10301f; color: #34d399; }
       .course-ui .num { background: #33172a; color: #f472b6; }
+      .course-rust .num { background: #33200f; color: #fb923c; }
     }
     section.course.closed ol.list { display: none; }
     .prog {

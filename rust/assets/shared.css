@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享样式 - Rust 学习</title>
+<style>
+/* ============================================================
+   Rust 学习工作区 · 共享样式表 v2
+   所有 lesson / reference 文档链接本文件：
+   <link rel="stylesheet" href="../assets/shared.css">
+   设计：温暖纸色 + Rust 橙强调、圆角卡片、深色代码面板、打印友好。
+   ============================================================ */
+
+:root {
+  --bg: #faf9f6;
+  --paper: #ffffff;
+  --ink: #20242c;
+  --ink-soft: #4a4f58;
+  --muted: #8a8f98;
+  --accent: #b7410e;
+  --accent-strong: #8f330a;
+  --accent-soft: #fdf1ec;
+  --accent-soft-2: #f8e4da;
+  --rule: #e8e4de;
+  --shadow: 0 1px 2px rgba(32,36,44,.05), 0 10px 28px -14px rgba(32,36,44,.16);
+  --shadow-sm: 0 1px 2px rgba(32,36,44,.06);
+  --code-bg: #1f242c;
+  --code-ink: #e8edf3;
+  --code-rule: #2c3340;
+  --ok: #1a7f37;
+  --ok-bg: #e9f6ee;
+  --bad: #c0392b;
+  --bad-bg: #fdeeee;
+  --radius: 12px;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+}
+
+/* ===== 打印 ===== */
+@media print {
+  body { font-size: 10.5pt; background: #fff; }
+  .no-print { display: none !important; }
+  a { text-decoration: none; color: inherit; }
+  .card, pre, .quiz-box, details { box-shadow: none !important; border: 1px solid #ddd; }
+  pre { background: #f6f5f2 !important; color: #20242c !important; }
+  pre .k { color: #7c3aed; } pre .f { color: #9333ea; } pre .t { color: #0e7490; }
+  pre .s { color: #166534; } pre .n { color: #b45309; } pre .c { color: #6b7280; }
+  .hero { background: #fff !important; border-bottom: 3px solid var(--accent); }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 3rem 1.6rem 5rem;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.7;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.28;
+  margin: 0 0 0.5em;
+  letter-spacing: -0.015em;
+}
+h1 { font-size: 2.15rem; font-weight: 800; }
+h2 { font-size: 1.35rem; font-weight: 700; margin-top: 2.6em; }
+h3 { font-size: 1.08rem; font-weight: 700; }
+h4 { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+
+p, ul, ol, pre, table, blockquote, details { margin: 0.85em 0; }
+
+ul, ol { padding-left: 1.4em; }
+li { margin: 0.3em 0; }
+
+a { color: var(--accent); text-decoration: none; font-weight: 500; }
+a:hover { text-decoration: underline; }
+
+strong { font-weight: 700; }
+
+hr { border: none; border-top: 1px solid var(--rule); margin: 2.5em 0; }
+
+/* ===== 页头 Hero ===== */
+.hero {
+  background: linear-gradient(180deg, var(--accent-soft-2), var(--accent-soft) 45%, var(--bg) 100%);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.6rem 1.8rem 1.4rem;
+  margin-bottom: 2.2rem;
+  box-shadow: var(--shadow-sm);
+}
+.hero .badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 0.22rem 0.75rem;
+  margin-bottom: 0.7rem;
+}
+.hero h1 { margin: 0 0 0.35rem; }
+.hero .lede { color: var(--ink-soft); font-size: 1.02rem; margin: 0; }
+
+/* ===== 小节编号 ===== */
+.lesson { counter-reset: sec; }
+.lesson h2 { counter-increment: sec; display: flex; align-items: baseline; gap: 0.6em; }
+.lesson h2::before {
+  content: counter(sec, decimal-leading-zero);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-2);
+  border-radius: 6px;
+  padding: 0.12em 0.5em;
+  letter-spacing: 0.05em;
+  flex: none;
+}
+
+/* ===== 代码 ===== */
+.codeblock {
+  background: var(--code-bg);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin: 1.1em 0;
+}
+.codeblock .cb-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--code-rule);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #9aa4b2;
+}
+.codeblock .cb-head .dots { display: flex; gap: 5px; margin-right: 0.4rem; }
+.codeblock .cb-head .dots i {
+  width: 9px; height: 9px; border-radius: 50%; display: inline-block;
+}
+.codeblock .cb-head .dots i:nth-child(1) { background: #ff5f56; }
+.codeblock .cb-head .dots i:nth-child(2) { background: #ffbd2e; }
+.codeblock .cb-head .dots i:nth-child(3) { background: #27c93f; }
+.codeblock .cb-head .cb-file { opacity: 0.85; }
+.codeblock .cb-copy {
+  margin-left: auto;
+  background: none; border: 1px solid var(--code-rule);
+  color: #9aa4b2; border-radius: 6px;
+  font-family: var(--font-body); font-size: 0.72rem;
+  padding: 0.15rem 0.6rem; cursor: pointer;
+}
+.codeblock .cb-copy:hover { color: #fff; border-color: #556071; }
+.codeblock pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--code-ink);
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+code {
+  font-family: var(--font-mono);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  font-size: 0.86em;
+  font-weight: 500;
+}
+pre code, .codeblock code { background: none; color: inherit; padding: 0; font-size: 1em; font-weight: 400; }
+
+/* 代码语法高亮（深色面板） */
+.codeblock .k { color: #ff8f76; }
+.codeblock .f { color: #d8b4fe; }
+.codeblock .t { color: #7dd3fc; }
+.codeblock .s { color: #86efac; }
+.codeblock .n { color: #fcd34d; }
+.codeblock .c { color: #7d8590; font-style: italic; }
+
+/* 终端输出 */
+.codeblock.cmd .cb-head .cb-file { color: #7dd3fc; }
+.codeblock .out { color: #9aa4b2; }
+
+/* 行内小代码：默认已覆盖 */
+
+/* ===== 表格 ===== */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.92rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  margin: 1.1em 0;
+}
+th, td { padding: 0.55rem 0.85rem; text-align: left; border-bottom: 1px solid var(--rule); }
+th {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #fcfbf9; }
+
+/* ===== 卡片 ===== */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--shadow-sm);
+  margin: 1.2em 0;
+}
+.card h3 { margin-top: 0; }
+
+/* ===== 引用 / 提示框 ===== */
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.85rem 1.15rem;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+blockquote p { margin: 0.3em 0; }
+blockquote .tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 0.2em;
+}
+
+/* 结果对勾/错误 */
+.ok { color: var(--ok); font-weight: 700; }
+.bad { color: var(--bad); font-weight: 700; }
+
+/* ===== 测验 ===== */
+.quiz-box {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.3rem 1.4rem;
+  margin: 1.4em 0;
+  box-shadow: var(--shadow-sm);
+}
+.quiz-q {
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin-bottom: 0.3em;
+}
+.quiz-q .q-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-2);
+  border-radius: 999px;
+  padding: 0.15em 0.7em;
+  margin-right: 0.5em;
+  vertical-align: 0.12em;
+}
+.quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+  text-align: left;
+  margin: 0.5em 0;
+  padding: 0.55em 0.85em;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .12s, background .12s, transform .05s;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.quiz-opt:active:not(:disabled) { transform: scale(0.995); }
+.quiz-opt .mark { width: 1.15em; text-align: center; flex: none; opacity: 0; }
+.quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.quiz-opt.correct .mark { opacity: 1; }
+.quiz-opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.quiz-opt.wrong .mark { opacity: 1; }
+.quiz-opt:disabled { cursor: default; }
+.quiz-feedback {
+  margin-top: 0.8em;
+  padding: 0.6em 0.9em;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  display: none;
+}
+.quiz-box.answered .quiz-feedback { display: block; }
+
+/* ===== 折叠块 ===== */
+details {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.7rem 1.1rem;
+  margin: 1.1em 0;
+  box-shadow: var(--shadow-sm);
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸ "; color: var(--accent); }
+details[open] summary::before { content: "▾ "; }
+
+/* ===== 下一步导航 ===== */
+.next-lesson {
+  margin-top: 3em;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-2);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.4rem;
+  font-size: 0.98rem;
+}
+.next-lesson strong { color: var(--accent-strong); }
+
+/* ===== 页脚 ===== */
+.lesson-foot {
+  margin-top: 2.5em;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+</style>
+</head>
+<body>
+<p><em>这是一个共享样式表文件。请在 HTML 文档的 <code>&lt;head&gt;</code> 中链接本文件，而不是把它当作独立页面打开。</em></p>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Review 清单 · Rust</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<style>
+  .check { list-style: none; padding-left: 0; }
+  .check li { padding-left: 1.8em; position: relative; margin: 0.45em 0; }
+  .check li::before { content: "☐"; position: absolute; left: 0; color: var(--accent); font-size: 1.1em; }
+  .warn { color: var(--bad); font-weight: 700; }
+  .good { color: var(--ok); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="badge">Reference · 可打印</span>
+  <h1>AI Review 清单（Rust 项目）</h1>
+  <p class="lede">给「AI 写、你 review」工作流用的检查清单。每次 review 前过一遍，配合课程使用。打印出来贴在桌前。</p>
+</div>
+
+<h2>第一步 · 机器验收（先跑这四个）</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">terminal</span></div>
+<pre><span class="k">cargo</span> build
+<span class="k">cargo</span> clippy -- -D warnings
+<span class="k">cargo</span> test
+<span class="k">cargo</span> fmt --check</pre>
+</div>
+<p>有任何一项红，先让 AI 改，再谈 review。</p>
+
+<h2>第二步 · 代码 review 清单</h2>
+
+<h3>错误处理（0004）</h3>
+<ul class="check">
+  <li>有 <span class="warn">.unwrap() / .expect()</span> 吗？每个都要能回答「这里真的不可能失败吗」</li>
+  <li>用户输入 / 文件 / 网络错误都走 <code>?</code> 或显式处理了吗</li>
+  <li><code>fn main()</code> 是 <code>-&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt;</code> 吗（CLI）</li>
+  <li>错误信息对用户友好吗（有上下文，不是干巴巴的 io error）</li>
+</ul>
+
+<h3>所有权与借用（0002 / 0006 / 0007）</h3>
+<ul class="check">
+  <li>有 <span class="warn">多余 .clone()</span> 吗（为了绕借检查而 clone = 性能浪费）</li>
+  <li>只读遍历用 <code>iter()</code> 了吗（<code>into_iter()</code> 会消费集合）</li>
+  <li>函数参数用 <code>&amp;str</code> 而不是 <code>&amp;String</code> 吗</li>
+  <li>出现 <span class="warn">Rc&lt;RefCell&gt;</span> 了吗——是真的需要共享可变，还是在绕编译器</li>
+  <li>生命周期 <code>&lt;'a&gt;</code> 复杂吗——改成 <code>String</code> 会不会更简单</li>
+</ul>
+
+<h3>类型与设计（0003 / 0005）</h3>
+<ul class="check">
+  <li>用 enum 表达「多个可能状态」了吗（而不是字符串常量 / bool 标志）</li>
+  <li>struct 该有的 <code>#[derive(Debug, Clone, PartialEq)]</code> 齐吗</li>
+  <li>match 有裸 <code>_ =&gt;</code> 吗——确认不是意外吞掉情况</li>
+  <li>命名清晰吗（函数名是动词、变量名有意义）</li>
+  <li>模块拆了吗（一个文件别塞几百行）</li>
+</ul>
+
+<h3>测试（0008）</h3>
+<ul class="check">
+  <li>测试覆盖<strong>边界情况</strong>吗：空输入 / 非法值 / 极值 / 错误路径</li>
+  <li>不只 happy path 吗</li>
+  <li>关键逻辑有测试吗（不是只测了一两个函数）</li>
+</ul>
+
+<h3>依赖（0009）</h3>
+<ul class="check">
+  <li>新增依赖<strong>值得吗</strong>（一个函数引入整个框架 = 坏味道）</li>
+  <li>用 <code>anyhow</code>（应用层）/ <code>thiserror</code>（库）了吗</li>
+  <li>有没有不必要的大 crate（tokio / reqwest 等）被引入</li>
+</ul>
+
+<h2>AI 十大常见错误速查</h2>
+<table>
+  <tr><th>#</th><th>错误</th><th>对策</th></tr>
+  <tr><td>1</td><td><code>.unwrap()</code> 滥用</td><td>改 <code>?</code> / 显式处理</td></tr>
+  <tr><td>2</td><td>多余 <code>.clone()</code></td><td>改用借用</td></tr>
+  <tr><td>3</td><td><code>into_iter()</code> 用错</td><td>改 <code>iter()</code></td></tr>
+  <tr><td>4</td><td>忘 <code>#[derive(Debug)]</code></td><td>补 derive</td></tr>
+  <tr><td>5</td><td><code>Rc&lt;RefCell&gt;</code> 绕编译器</td><td>重新设计所有权</td></tr>
+  <tr><td>6</td><td>错误处理只有 happy path</td><td>补边界</td></tr>
+  <tr><td>7</td><td>测试只有 happy path</td><td>补边界测试</td></tr>
+  <tr><td>8</td><td><code>&amp;String</code> 当参数</td><td>改 <code>&amp;str</code></td></tr>
+  <tr><td>9</td><td>一个文件塞全部代码</td><td>拆模块</td></tr>
+  <tr><td>10</td><td>巨型依赖</td><td>评估替代方案</td></tr>
+</table>
+
+<h2>相关课程</h2>
+<ul>
+  <li><a href="../lessons/0004-error-handling.html">0004 错误处理</a> — unwrap 红线</li>
+  <li><a href="../lessons/0006-iterators-and-closures.html">0006 迭代器与闭包</a> — iter vs into_iter</li>
+  <li><a href="../lessons/0007-lifetimes.html">0007 生命周期</a> — Rc&lt;RefCell&gt; 警告</li>
+  <li><a href="../lessons/0008-testing-and-debugging.html">0008 测试与调试</a> — 验收顺序</li>
+  <li><a href="../lessons/0009-ai-workflow-and-project-kickoff.html">0009 AI 工作流</a> — AGENTS.md 模板</li>
+  <li><a href="rust-glossary.html">Rust 术语表</a></li>
+</ul>
+
+<div class="lesson-foot">
+  <span>本清单是活文档——你在 review 中发现新的常见错误，告诉我，我把它加进去。</span>
+</div>
+
+</body>
+</html>

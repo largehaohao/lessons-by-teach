@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 4 课 · 字体排版：字阶与行长</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l4-article { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:24px; max-width:100%; }
+  .l4-article h3 { font-size:15px; font-weight:700; margin:0 0 8px; color:#111827; }
+  .l4-article p { font-size:14px; color:#374151; margin:0 0 8px; }
+  .l4--bad .l4-article { line-height:2.1; }
+  .l4--bad .l4-article h3 { font-size:14px; letter-spacing:1px; }
+  .l4--bad .l4-article p { text-align:justify; }
+  .l4--good .l4-article { max-width:420px; }
+  .l4--good .l4-article { line-height:1.6; }
+  .l4--good .l4-article h3 { font-size:17px; letter-spacing:0; }
+  .l4--good .l4-article p { text-align:left; }
+  .l4--good .l4-article p + h3 { margin-top:16px; }
+
+  .l4-ramp { display:flex; flex-direction:column; gap:2px; margin:1.5rem 0; }
+  .l4-ramp div { font-weight:700; color:#111827; line-height:1.3; }
+  .l4-ramp span { font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; font-weight:400; color:var(--ink-faint); margin-left:8px; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 004 · 排版</p>
+  <h1>字体排版：字阶与行长</h1>
+  <p class="subtitle">排版是 UI 的骨架 —— 它决定界面是"整齐"还是"凑合"</p>
+
+  <h2>先看一组对照</h2>
+  <p>同样的文章，左版"像 Word 默认设置"，右版"像精心设计的博客"。差异全部来自三个数值：</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l4--bad">
+          <div class="l4-article" style="max-width:none;">
+            <h3>深色模式适配指南</h3>
+            <p>深色模式不是简单地把背景换成黑色、文字换成白色。纯白文字在纯黑背景上会产生光晕效应，长时间阅读反而更加疲劳。正确的做法是使用深灰色（例如 #1E1E1E）作为背景，同时把正文文字降低到略微柔和的灰白色，让整体对比度保持在舒适区间。此外，品牌色在深色背景上需要提高明度、降低饱和度，才能保持原有的视觉分量，避免显得刺眼或浑浊。</p>
+            <p>阴影在深色模式里也需要重新思考：浅色模式用阴影表达层次，而深色背景本身已经"很深"，阴影几乎不可见，应该改用提亮背景色的方式来表达层级。</p>
+          </div>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l4--good">
+          <div class="l4-article">
+            <h3>深色模式适配指南</h3>
+            <p>深色模式不是简单地把背景换成黑色、文字换成白色。纯白文字在纯黑背景上会产生光晕效应，长时间阅读反而更疲劳。</p>
+            <p>正确的做法是使用深灰色（如 #1E1E1E）作背景，正文降到柔和的灰白，让对比度保持在舒适区间。品牌色则需要提亮、降饱和，才不刺眼。</p>
+            <p>阴影在深色模式里几乎不可见——层级应改用「提亮背景色」来表达。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · 全宽 · 两端对齐</button>
+      <button data-show="good">改后 · 65ch · 左对齐</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"左版最伤阅读体验的问题是？","answers":["行长太长眼睛串行","字号太大太过拥挤","颜色太深太过刺眼"],"right":0,"whyRight":"对。一行 40+ 个汉字（约 80–100 字符），扫到下一行开头时容易跳行或重读。行长锁在 65ch 内即可根治。","whyWrong":"正文 14px 并不算大，深灰文字对比度也在及格线以上。真正的问题是每行太长——超过 75 字符后，眼睛在换行时找不到下一行开头，阅读速度和舒适度都急剧下降。"}'></div>
+
+  <h2>字号阶梯：1.25 倍率</h2>
+  <p>不要逐个像素拍字号。定一个基准（正文 <em class="term">16px</em>），然后按 <em class="term">1.25 倍率</em>乘出整条楼梯：16 → 20 → 25 → 31 → 39。这就是「模块化缩放」<span class="cite">[<a href="https://www.modularscale.com/">Modular Scale</a>]</span>：</p>
+
+  <div class="l4-ramp">
+    <div style="font-size:39px;">39px · display<span>营销主标题</span></div>
+    <div style="font-size:31px;">31px · h1<span>页面大标题</span></div>
+    <div style="font-size:25px;">25px · h2<span>区块标题</span></div>
+    <div style="font-size:20px;">20px · h3<span>卡片标题</span></div>
+    <div style="font-size:16px;">16px · body<span>默认正文</span></div>
+    <div style="font-size:13px;font-weight:400;color:#6b7280;">13px · caption<span>辅助说明 · 时间戳</span></div>
+  </div>
+
+  <p>整页字号 <strong>≤ 5 档</strong>。相邻两档差距不足 20% 时，用户看到的不是"层级"，而是"好像没对齐"——要么拉开到 ×1.25，要么干脆合并。</p>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"以 16px 为基准、1.25 倍率，下一档标题是？","answers":["20px","18px","24px"],"right":0,"whyRight":"对。16 × 1.25 = 20。整条楼梯由乘法生成：20 → 25 → 31 → 39，相邻档永远相差 25%，层级清晰可感知。","whyWrong":"18px 只大了 12.5%，和 16px 几乎分辨不出；24px 跳了 50%，太快。用固定倍率乘出来的楼梯既整齐又有明确层级——这就是「模块化缩放」。"}'></div>
+
+  <h2>正文两条铁律</h2>
+  <div class="note note--key">
+    <strong>① 行长 45–75 字符</strong>（中文约 22–38 个汉字），用 <code>max-width: 65ch</code> 锁定<span class="cite">[<a href="https://practicaltypography.com/">Butterick</a>]</span>。<br>
+    <strong>② 行高 1.5–1.7</strong>：正文 1.6 起步；标题收紧到 1.2–1.35——字越大行高比例越小。
+  </div>
+
+  <h2>中文界面字体怎么选</h2>
+  <div class="note">
+    <strong>别折腾字体，系统栈就很好：</strong><code>system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif</code>。苹方/雅黑的专业度超出你的想象。<br>
+    <strong>两条禁忌：</strong>① 正文别用 700 粗体（小字号中文粗体会糊）；② 字重之间相差 ≥ 200 才能被看见（400 和 500 在中文里几乎一样）。<br>
+    完整规则见 <a href="../reference/typography-cheatsheet.html">R04 排版速查表</a>。
+  </div>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <pre><code>Typography: one family (system-ui + "PingFang SC"), sizes from a 1.25
+modular scale at 16px (16/20/25/31/39). Body: line-height 1.6,
+max-width 65ch, weight 400. Headings: weight 700, line-height 1.25.
+Left-align all body text, never justify. Max 5 sizes per page.</code></pre>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    用 DevTools 检查你最近的 AI 产出页面，回答三个问题并发我答案：<br>
+    ① 全页出现了几种字号？② 正文行高是几？③ 正文区有没有限制行长（max-width / ch）？<br>
+    然后把 R04 的 AI 指令贴给它，看它改得对不对。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong><a href="https://practicaltypography.com/typography-in-ten-minutes.html">Typography in Ten Minutes</a></strong>（Butterick，免费，10 分钟）—— 排版规则最权威的浓缩，读完你对"排版的品味"会有永久性升级。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："65ch 是什么单位？""为什么标题行高反而更小？""中文 webfont 到底该不该上？"
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0003-spacing-system.html">← 第 3 课 · 间距系统</a>
+      <a href="../reference/typography-cheatsheet.html">R04 · 排版速查表 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

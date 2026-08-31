@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 7 课 · 深度与阴影：海拔的语言</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l7-stage { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; padding:8px 0; }
+  .l7-card { width:180px; border-radius:10px; background:#fff; padding:14px; }
+  .l7-card .l7-ln { height:6px; border-radius:3px; background:#e5e7eb; margin-bottom:6px; }
+  .l7-card .l7-ln--w { width:55%; background:#d1d5db; }
+
+  /* bad: 厚边框 + 重阴影 */
+  .l7--bad .l7-card { border:2px solid #111827; box-shadow:6px 6px 0 #111827; }
+  .l7--bad .l7-card--2 { border:2px solid #1d4ed8; box-shadow:6px 6px 0 #93c5fd; }
+  .l7--bad .l7-card--3 { border:2px solid #059669; box-shadow:6px 6px 0 #a7f3d0; }
+
+  /* good: 细腻海拔 */
+  .l7--good .l7-card { box-shadow:0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.1); }
+  .l7--good .l7-card--2 { box-shadow:0 4px 6px rgba(0,0,0,.05), 0 10px 15px rgba(0,0,0,.1); transform:translateY(-2px); }
+  .l7--good .l7-card--3 { box-shadow:0 10px 15px rgba(0,0,0,.06), 0 20px 30px rgba(0,0,0,.12); transform:translateY(-4px); }
+
+  .l7-elev { width:100%; border-collapse:collapse; font-size:0.92rem; margin:1.5rem 0; }
+  .l7-elev th { text-align:left; font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); padding:0.5rem 0.8rem; border-bottom:2px solid var(--ink); }
+  .l7-elev td { padding:0.55rem 0.8rem; border-bottom:1px solid var(--line); }
+  .l7-elev code { font-size:0.78rem; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 007 · 深度</p>
+  <h1>深度与阴影：海拔的语言</h1>
+  <p class="subtitle">阴影不是装饰，是 z 轴的口头禅 —— 它告诉用户"谁浮在上面"</p>
+
+  <h2>先看一组对照</h2>
+  <p>三张递进的卡片。左版用"粗描边+硬阴影"模拟立体，像贴纸拼贴；右版用真实的<em class="term">海拔（Elevation）</em>：</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l7--bad">
+          <div class="l7-stage">
+            <div class="l7-card"><div class="l7-ln l7-ln--w"></div><div class="l7-ln"></div><div class="l7-ln" style="width:75%"></div></div>
+            <div class="l7-card l7-card--2"><div class="l7-ln l7-ln--w"></div><div class="l7-ln"></div><div class="l7-ln" style="width:75%"></div></div>
+            <div class="l7-card l7-card--3"><div class="l7-ln l7-ln--w"></div><div class="l7-ln"></div><div class="l7-ln" style="width:75%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l7--good">
+          <div class="l7-stage">
+            <div class="l7-card"><div class="l7-ln l7-ln--w"></div><div class="l7-ln"></div><div class="l7-ln" style="width:75%"></div></div>
+            <div class="l7-card l7-card--2"><div class="l7-ln l7-ln--w"></div><div class="l7-ln"></div><div class="l7-ln" style="width:75%"></div></div>
+            <div class="l7-card l7-card--3"><div class="l7-ln l7-ln--w"></div><div class="l7-ln"></div><div class="l7-ln" style="width:75%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · 硬阴影贴纸风</button>
+      <button data-show="good">改后 · 细腻海拔</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"改后版本表达「谁在上层」用的是？","answers":["越浮高阴影越柔和","越浮高边框越粗越黑","越浮高颜色越鲜艳","越浮高字号越做越大"],"right":0,"whyRight":"对。真实世界里越靠近你的物体影子越大越柔（半影扩散）。双层阴影（小阴影+大阴影叠加）+ 轻微上移，就是「离你更近」的视觉语法。","whyWrong":"边框粗细和颜色鲜艳度不传递高度信息，只传递「分类」信息；字号跟层级更无关。海拔的语言是：y 轴偏移更大、模糊更大、透明度更低——模拟真实光源下的影子。"}'></div>
+
+  <h2>海拔系统：四层就够</h2>
+  <p>把界面想象成玻璃板叠放。整个界面只需要 <strong>4 层海拔</strong><span class="cite">[<a href="https://m3.material.io/foundations/design-tokens/overview">Material 3 Elevation</a>]</span>：</p>
+
+  <table class="l7-elev">
+    <tr><th>层</th><th>Shadow Token</th><th>用在哪</th></tr>
+    <tr><td><strong>E1 · 平面</strong></td><td><code>none</code>（用边框或底色区分）</td><td>卡片、列表项、表格</td></tr>
+    <tr><td><strong>E2 · 微浮</strong></td><td><code>0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.1)</code></td><td>悬浮卡片、下拉菜单</td></tr>
+    <tr><td><strong>E3 · 中浮</strong></td><td><code>0 4px 6px rgba(0,0,0,.05), 0 10px 15px rgba(0,0,0,.1)</code></td><td>Popover、Drawer、hover 升起</td></tr>
+    <tr><td><strong>E4 · 高浮</strong></td><td><code>0 10px 15px rgba(0,0,0,.06), 0 20px 30px rgba(0,0,0,.12)</code></td><td>Modal、Toast</td></tr>
+  </table>
+
+  <h2>四条阴影纪律</h2>
+  <div class="note note--key">
+    <strong>① 低透明度：</strong>阴影透明度 6%–12%。超过 20% 就成了"脏"。<br>
+    <strong>② 双层叠加：</strong>一层紧（贴住物体）+ 一层散（环境光），比单层大阴影真实得多<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>。<br>
+    <strong>③ y 轴向下：</strong>光源在头顶，<code>0 10px 20px</code> 而不是 <code>-10px 10px 20px</code>。<br>
+    <strong>④ 边框与阴影二选一：</strong>用阴影就不用粗边框；<code>1px + 浅色 #e5e7eb</code> 的边框和 E2 阴影不要同时上。
+  </div>
+
+  <h2>深色模式怎么办</h2>
+  <p>深色背景上阴影几乎不可见——层级改用<em class="term">提亮表面色</em>表达：底层 gray-900，上一层 gray-800，再上一层 gray-750……颜色越浅 = 离用户越近<span class="cite">[<a href="https://m3.material.io/foundations/design-tokens/overview">Material 3</a>]</span>。把这条写给 AI，深色模式的层级立刻正确。</p>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"深色模式里表达「这一层更靠近用户」用？","answers":["把表面颜色调亮一档","把阴影透明度调大些","把边框颜色调成纯白"],"right":0,"whyRight":"对。深色模式下表面色随海拔升高而变亮（gray-900 → 800 → 750），这是 Material 官方方案，比阴影可靠得多。","whyWrong":"阴影在深色背景上几乎看不见，调大透明度只会让边缘发灰发脏；纯白边框会刺眼并破坏整体氛围。「提亮表面色」才是深色模式的海拔语言。"}'></div>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <pre><code>Elevation system (4 levels): E1 flat cards (border 1px #e5e7eb,
+no shadow); E2 hover/menus (0 1px 2px rgba(0,0,0,.06), 0 1px 3px
+rgba(0,0,0,.1)); E3 popovers (0 4px 6px + 0 10px 15px); E4 modals
+(0 10px 15px + 0 20px 30px). Max shadow opacity 12%. Dark mode:
+raise surface lightness instead of shadows.</code></pre>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    检查你最近 AI 生成的页面里所有阴影：<br>
+    ① 有没有透明度 > 20% 的"重阴影"？<br>
+    ② 有没有"边框 + 阴影"同时存在的地方？<br>
+    ③ 有没有非 0 的 x 偏移（影子歪了）？<br>
+    把违规清单发给 AI 修复，用 R06 里的海拔指令。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong><a href="https://m3.material.io/styles/elevation/overview">Material 3 · Elevation</a></strong>（免费）—— 海拔体系的官方定义，配图直观，10 分钟读完。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："双层阴影的原理是什么？""Card 什么时候该用边框什么时候用阴影？"——顺手把你项目里最丑的阴影截图发来，我给你换算成正确的值。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0006-hierarchy.html">← 第 6 课 · 层级</a>
+      <a href="../lessons/0008-alignment.html">第 8 课 · 对齐与布局 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

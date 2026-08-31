@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考 · 颜色系统速查表（R05）</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .co-swatch { display:flex; border-radius:8px; overflow:hidden; border:1px solid var(--line); margin:1rem 0; }
+  .co-swatch div { flex:1; height:56px; display:flex; align-items:flex-end; padding:4px 6px; font-family:"SF Mono",Menlo,monospace; font-size:0.66rem; color:rgba(255,255,255,.85); }
+  .co-swatch--gray div { color:rgba(255,255,255,.9); }
+  .co-swatch--gray div:nth-child(-n+3) { color:#374151; }
+  .co-recipes { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; margin:1.5rem 0; }
+  .co-recipe { border:1px solid var(--line); border-radius:10px; padding:0.9rem 1rem; background:#fff; }
+  .co-recipe h4 { margin:0 0 0.5rem; font-size:0.95rem; }
+  .co-recipe p { margin:0; font-size:0.83rem; color:var(--ink-soft); line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · R05</p>
+  <h1>颜色系统速查表</h1>
+  <p class="subtitle">90% 中性色 + 一个强调色 + 语义色 —— 配色不是调色盘游戏，是纪律。</p>
+
+  <blockquote>颜色越少，越显专业。界面不是海报，克制就是高级。</blockquote>
+
+  <h2>灰色阶梯（界面的骨架 · 8 档）</h2>
+  <div class="co-swatch co-swatch--gray">
+    <div style="background:#f9fafb;">50<br>#F9FAFB</div>
+    <div style="background:#f3f4f6;">100<br>#F3F4F6</div>
+    <div style="background:#e5e7eb;">200<br>#E5E7EB</div>
+    <div style="background:#9ca3af;">400<br>#9CA3AF</div>
+    <div style="background:#6b7280;">500<br>#6B7280</div>
+    <div style="background:#374151;">700<br>#374151</div>
+    <div style="background:#1f2937;">800<br>#1F2937</div>
+    <div style="background:#111827;">900<br>#111827</div>
+  </div>
+  <div class="note">
+    <strong>用法固定：</strong>900 = 标题正文 · 500/600 = 次要文字 · 200 = 边框分隔线 · 50/100 = 页面背景分区。直接抄 Tailwind Gray 即可，别自己发明灰<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>。
+  </div>
+
+  <h2>强调色配方（HSL 调整法）</h2>
+  <p>拿到品牌色（哪怕很艳），用 HSL 三个旋钮驯化它，并生成 4 个功能变体：</p>
+  <table class="sp-scale" style="width:100%;border-collapse:collapse;font-size:0.92rem;">
+    <tr><th>变体</th><th>HSL 操作</th><th>示例（品牌红 hsl(0,85%,55%)）</th><th>用途</th></tr>
+    <tr><td><strong>accent</strong></td><td>饱和度 −15，明度 −5</td><td><span style="display:inline-block;width:14px;height:14px;background:hsl(0,70%,50%);border-radius:3px;vertical-align:middle;margin-right:6px;"></span><code>hsl(0,70%,50%)</code></td><td>主按钮、链接</td></tr>
+    <tr><td><strong>accent-hover</strong></td><td>明度 −8</td><td><span style="display:inline-block;width:14px;height:14px;background:hsl(0,70%,42%);border-radius:3px;vertical-align:middle;margin-right:6px;"></span><code>hsl(0,70%,42%)</code></td><td>按钮悬停态</td></tr>
+    <tr><td><strong>accent-soft</strong></td><td>饱和度 −25，明度 +38</td><td><span style="display:inline-block;width:14px;height:14px;background:hsl(0,45%,88%);border-radius:3px;vertical-align:middle;margin-right:6px;"></span><code>hsl(0,45%,88%)</code></td><td>选中背景、标签底色</td></tr>
+    <tr><td><strong>accent-text</strong></td><td>饱和度 −10，明度 −18</td><td><span style="display:inline-block;width:14px;height:14px;background:hsl(0,60%,37%);border-radius:3px;vertical-align:middle;margin-right:6px;"></span><code>hsl(0,60%,37%)</code></td><td>白底上的强调文字</td></tr>
+  </table>
+  <p style="font-size:0.88rem;color:var(--ink-soft)">原理：纯饱和色（S=100%）在界面上会"喊叫"。降饱和 10–25%、微调明度，立刻从"廉价"变"品牌感"<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>。</p>
+
+  <h2>语义色（状态四件套）</h2>
+  <div class="co-swatch">
+    <div style="background:#2e7d4f;">success<br>#2E7D4F</div>
+    <div style="background:#b45309;">warning<br>#B45309</div>
+    <div style="background:#b3402e;">danger<br>#B3402E</div>
+    <div style="background:#1d4ed8;">info<br>#1D4ED8</div>
+  </div>
+  <p style="font-size:0.88rem;color:var(--ink-soft)">注意它们都<strong>不是</strong>纯绿 #00FF00 / 纯红 #FF0000 —— 全部经过降饱和处理。危险操作也别用大面积红色，红只给按钮和关键文字。</p>
+
+  <h2>60-30-10 与对比度红线</h2>
+  <div class="note note--key">
+    <strong>60-30-10 法则：</strong>60% 中性背景（白/gray-50）+ 30% 次级面（gray-100、白卡）+ ≤10% 强调色。强调色超过 10%，界面立刻"促销感"。<br><br>
+    <strong>对比度红线（WCAG AA）</strong><span class="cite">[<a href="https://www.w3.org/TR/WCAG21/">WCAG 2.1</a>]</span>：正文 ≥ <strong>4.5:1</strong>；大字（≥24px）≥ 3:1；灰字别低于 gray-500 上白底。<br><br>
+    <strong>检验工具：</strong>DevTools 拾色器自带对比度读数（Chrome 开 Elements → 点颜色方块）。
+  </div>
+
+  <h2>现成配方（懒得调就抄这些）</h2>
+  <div class="co-recipes">
+    <div class="co-recipe"><h4>稳重的产品蓝</h4><p>accent <code>hsl(217,91%,45%)</code> → hover 37% · soft 95%<br>适合：后台、工具、金融</p></div>
+    <div class="co-recipe"><h4>温和的品牌绿</h4><p>accent <code>hsl(152,55%,32%)</code> → hover 26% · soft 93%<br>适合：健康、效率、内容</p></div>
+    <div class="co-recipe"><h4>现代的紫罗兰</h4><p>accent <code>hsl(258,65%,52%)</code> → hover 45% · soft 94%<br>适合：AI、创意、开发者工具</p></div>
+    <div class="co-recipe"><h4>高级的暖橙</h4><p>accent <code>hsl(24,75%,48%)</code> → hover 41% · soft 92%<br>适合：餐饮、运动、电商促销</p></div>
+  </div>
+
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">复制给 AI：</p>
+    <pre><code>Color system: neutrals from Tailwind Gray (900 for text, 500 for
+secondary, 200 for borders, 50/100 for surfaces). ONE accent:
+hsl(258,65%,52%) with hover (-8% lightness) and soft (+38% lightness)
+variants, used ONLY for primary actions and key info. Semantic colors:
+success #2E7D4F, warning #B45309, danger #B3402E. Body text contrast
+≥ 4.5:1. No saturated background fills.</code></pre>
+  </div>
+
+  <div class="lesson-footer">
+    <p><strong>出处：</strong><a href="https://www.refactoringui.com/">Refactoring UI</a>「Color」章节；<a href="https://www.w3.org/TR/WCAG21/">WCAG 2.1</a> 1.4.3；灰色与语义色参考 <a href="https://tailwindcss.com/docs/customizing-colors">Tailwind CSS</a>。</p>
+    <div class="nav-links">
+      <a href="../lessons/0005-color-system.html">← 第 5 课：颜色系统</a>
+      <a href="ui-diagnostic-checklist.html">R01 · 五轴诊断清单 →</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

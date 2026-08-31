@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考 · AI UI Prompt 模式库（R06）</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .pb-block { border:1px solid var(--line); border-radius:10px; margin:1.5rem 0; overflow:hidden; }
+  .pb-block__head { background:var(--ink); color:var(--paper); padding:0.7rem 1.2rem; font-weight:700; font-size:0.95rem; }
+  .pb-block__head .pb-when { display:block; font-size:0.78rem; font-weight:400; color:#b8b3a8; margin-top:0.15rem; }
+  .pb-block__body { padding:1rem 1.2rem; background:#fff; }
+  .pb-block__body pre { margin:0.6rem 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · R06</p>
+  <h1>AI UI Prompt 模式库</h1>
+  <p class="subtitle">全课程 10 课的终点形态：五个可复用的 Prompt 模式，覆盖与 AI 协作做 UI 的完整生命周期。</p>
+
+  <blockquote>你在前九课学到的一切——词汇、数值、纪律——最终都以「Prompt 里的字」作用于 AI。这个模式库就是它们的全量打包。</blockquote>
+
+  <!-- 模式 1 -->
+  <div class="pb-block">
+    <div class="pb-block__head">模式 1 · 设计系统声明（放 System Prompt / AGENTS.md）
+      <span class="pb-when">何时用：项目开始时写一次，之后每次生成自动生效。这是投入产出比最高的一段文字。</span>
+    </div>
+    <div class="pb-block__body">
+      <pre><code># UI Design Rules
+Follow these strictly for ALL UI work in this project.
+
+## Design tokens (see tokens.css)
+- Colors: Tailwind Gray neutrals — text #111827, secondary #6b7280,
+  borders #e5e7eb, surfaces #f9fafb. ONE accent hsl(258,65%,52%),
+  primary buttons only. Semantic: success #2E7D4F, warning #B45309,
+  danger #B3402E. Body contrast ≥ 4.5:1.
+- Spacing: 8pt system — only 4/8/12/16/24/32/48/64. Card padding 24px.
+- Type: one family (system-ui + "PingFang SC"), 1.25 modular scale at
+  16px (16/20/25/31/39). Body line-height 1.6, max-width 65ch.
+- Elevation: 4 levels, max shadow opacity 12%. Dark mode: raise
+  surface lightness instead of shadows.
+- Radius: 8px (buttons/inputs), 12px (cards).
+
+## Behavior
+- Use standard component vocabulary (Modal, Drawer, Toast, Select...)
+- One Primary button per view. Modals ONLY for destructive
+  confirmation — prefer Toast/inline feedback.
+- Always implement: loading (Skeleton), empty, error states.
+- No ad-hoc values: every color/spacing/size must come from tokens.
+- Component library: shadcn/ui + Tailwind. Icon set: lucide.</code></pre>
+    </div>
+  </div>
+
+  <!-- 模式 2 -->
+  <div class="pb-block">
+    <div class="pb-block__head">模式 2 · 生成新界面（描述需求）
+      <span class="pb-when">何时用：从零生成一个页面/功能时，接在设计系统声明之后。</span>
+    </div>
+    <div class="pb-block__body">
+      <pre><code>Build a user settings page with these sections:
+1. Profile card (Avatar + name + email, "编辑资料" secondary button)
+2. Preferences form (Select for language, Switch for notifications,
+   Radio group for theme) — field gaps 16px
+3. Danger zone card ("删除账户" danger button, triggers confirmation
+   Modal)
+
+Layout: single column, max-width 640px, 24px card padding,
+48px between sections. Include Skeleton loading state for profile.
+Target: web, responsive (stacks at 640px).</code></pre>
+      <p style="margin:0.8rem 0 0;font-size:0.9rem;color:var(--ink-soft)">要点：<strong>组件名 + 数值 + 布局约束 + 状态</strong>，四要素齐全。模糊词（"好看""高级"）一个都不要出现。</p>
+    </div>
+  </div>
+
+  <!-- 模式 3 -->
+  <div class="pb-block">
+    <div class="pb-block__head">模式 3 · 评审迭代（修复产出）
+      <span class="pb-when">何时用：AI 产出不满意时。先用五轴诊断（R01）定位，再按本模式下指令。</span>
+    </div>
+    <div class="pb-block__body">
+      <pre><code>Review the page you just generated against this checklist, then fix:
+
+[Hierarchy] Exactly one primary action per view; de-emphasize
+   secondary text to gray-500. Nothing else bold.
+[Spacing] All gaps from the 8pt scale; card padding 24px; section
+   spacing 48px.
+[Alignment] One left alignment line; no centered body text.
+[Color] Only neutral grays + the single accent. No saturated fills.
+[Type] Max 5 font sizes; body max-width 65ch.
+
+Do not change functionality or layout structure. Output a summary
+of what you changed.</code></pre>
+      <p style="margin:0.8rem 0 0;font-size:0.9rem;color:var(--ink-soft)">要点：让 AI <strong>自检清单 + 限定改动范围 + 汇报变更</strong>，比"不好看，再改改"的产出质量高一个量级。</p>
+    </div>
+  </div>
+
+  <!-- 模式 4 -->
+  <div class="pb-block">
+    <div class="pb-block__head">模式 4 · 风格方向（换风格时用）
+      <span class="pb-when">何时用：想要特定的视觉风格时，用风格词库 + 参照物描述。</span>
+    </div>
+    <div class="pb-block__body">
+      <pre><code>Style direction (pick one, then describe it precisely):
+- "Minimal / Linear-style": white surface, hairline borders #e5e7eb,
+  no shadows except menus, single dark accent, generous whitespace
+- "Warm / editorial": cream background #FAF7F2, serif display font
+  for headings only, muted accent, soft radius 12px
+- "Developer tool / terminal-inspired": dark gray-900 surface,
+  monospace for data, subtle green accent, flat E1 cards
+- "Playful / consumer": soft pastel surfaces, rounded 16px,
+  bolder weights, colorful illustrations in empty states
+
+Restyle the existing page to this direction WITHOUT changing
+layout, content, or component choices.</code></pre>
+      <p style="margin:0.8rem 0 0;font-size:0.9rem;color:var(--ink-soft)">要点：风格词 + <strong>具体特征描述</strong>（底色、边框、圆角、字体）双保险；最后一句锁定改动范围，防止 AI 顺手重构。</p>
+    </div>
+  </div>
+
+  <!-- 模式 5 -->
+  <div class="pb-block">
+    <div class="pb-block__head">模式 5 · 常用咒语（碎片化微调）
+      <span class="pb-when">何时用：日常迭代中的一句话修正，按需拼接。</span>
+    </div>
+    <div class="pb-block__body">
+      <pre><code>压制弹窗癖     "No modals for this — use inline feedback or a Toast."
+状态补全       "Add loading (Skeleton), empty, and error states."
+呼吸感         "Increase section spacing to 48px, card padding to 24px."
+收窄行宽       "Constrain body text to max-width 65ch, left-aligned."
+灰度修复       "Secondary text: gray-500 on white. Never lighter than
+               gray-400. Body contrast ≥ 4.5:1."
+只改样式       "Only adjust styling. Do not change markup structure,
+               logic, or copy."
+出三个方案     "Show me 3 variations of the hero section as separate
+               components I can toggle."
+自检           "Before finishing, audit your output against the UI
+               Design Rules and list any violations you fixed."</code></pre>
+    </div>
+  </div>
+
+  <h2>工作流：五步循环</h2>
+  <div class="note note--key">
+    <strong>① 声明</strong>：模式 1 进 system prompt（一次）→ <strong>② 描述</strong>：模式 2 生成 → <strong>③ 诊断</strong>：五轴扫描（R01）+ 眯眼测试 → <strong>④ 修复</strong>：模式 3/5 下指令 → <strong>⑤ 固化</strong>：好的决策写回 Token / 规则文件 → 回到 ②。
+  </div>
+
+  <div class="lesson-footer">
+    <p><strong>出处：</strong>本模式库综合全课程规则整理；组件词汇以 <a href="https://m3.material.io/components">Material 3</a> 与 <a href="https://ui.shadcn.com/">shadcn/ui</a> 为准；清单方法受 <a href="https://www.refactoringui.com/">Refactoring UI</a> 启发。</p>
+    <div class="nav-links">
+      <a href="../lessons/0010-ai-prompt-playbook.html">← 第 10 课 · 毕业课</a>
+      <a href="ui-diagnostic-checklist.html">R01 · 五轴诊断清单 →</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

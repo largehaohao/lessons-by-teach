@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第二课: 为什么需要框架</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 02</p>
+      <h1>为什么需要框架 — 从「命令式」到「声明式」</h1>
+      <p class="deck">学完这一课, 你会理解前端框架存在的理由, 以及 AI 生成的组件代码默认遵循的心智模型。这是看懂一切框架代码的钥匙。</p>
+      <p class="meta">前置: <a href="0001-html-css-js.html">第一课</a> · 约 15 分钟 · 配套: <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+
+    <h2>问题: 手写 DOM 为什么是灾难</h2>
+
+    <p>第一课讲过: JS 的本质是操作 DOM 树。那直接操作不行吗? 看一个「计数器」的命令式写法:</p>
+
+<pre><code>let count = 0;
+const btn   = document.getElementById("btn");
+const label = document.getElementById("count");
+
+btn.addEventListener("click", function () {
+  count = count + 1;
+  label.textContent = count;   // 手动改 DOM, 让界面和数据一致
+});</code></pre>
+
+    <p>这里你同时维护<strong>两套东西</strong>: 数据(<code>count</code>)和界面(<code>label</code>), 并手动保证它们一致。</p>
+
+    <p>界面一复杂, 这种「哪里要更新」的簿记工作就爆炸:</p>
+    <ul>
+      <li>忘了更新某处 → 数据和界面不一致(经典 bug 来源)</li>
+      <li>更新太多 → 性能差、代码到处是 DOM 操作</li>
+      <li>多个地方都要改同一个数据 → 代码重复、难维护</li>
+    </ul>
+
+    <div class="key-takeaway">
+      <span class="label">关键认知</span>
+      <p>框架要解决的根本问题, 就是<b>帮你管理「数据 ↔ 界面」的一致性</b>。它通过三个思想做到, 下面逐一拆解。</p>
+    </div>
+
+    <h2>解药一: 声明式 —— 描述「要什么」而非「怎么改」</h2>
+
+    <p><strong>命令式</strong>写的是步骤: 「把 label 的文字改成 count」。<strong>声明式</strong>写的是状态: 「count 是多少, 界面就该长这样」。</p>
+
+<pre><code>// 声明式: 给定 count, 界面长什么样
+function CounterView({ count }) {
+  return &lt;p&gt;你点了 {count} 次&lt;/p&gt;;
+}</code></pre>
+
+    <p>你只管描述「界面应该是什么样」, 框架负责算出<em>怎么</em>改 DOM 达到那个样子。读 AI 生成的框架代码时, 你看到的几乎全是这种「描述」, 而不再是「操作」。</p>
+
+    <h2>解药二: 组件化 —— 界面拆成可拼装的积木</h2>
+
+    <p>组件 = 输入 + 输出, 像编程里的<strong>纯函数</strong>: 给它入参(React 叫 props), 它返回一段界面。</p>
+
+    <ul>
+      <li><strong>可复用</strong>: 同一个「商品卡片」组件渲染 100 次</li>
+      <li><strong>可组合</strong>: 页面 = 若干组件拼装(组件里套组件)</li>
+      <li><strong>可隔离</strong>: 每个组件管自己的数据和样式</li>
+    </ul>
+
+    <p>这是 React 和 Vue 共同的第一思想: <strong>UI = 组件的树</strong>。</p>
+
+    <h2>解药三: 状态驱动渲染</h2>
+
+    <p>组件内部会随时间变化的数据叫 <strong>state(状态)</strong>。核心约定是:</p>
+
+    <div class="callout">
+      <span class="label">状态驱动渲染</span>
+      <p>状态变了 → 界面自动重新渲染。开发者只改状态, 绝不碰 DOM。</p>
+    </div>
+
+    <p>回到计数器: 你只需「点一下就把 count 加一」, 界面更新交给框架。代码里再也没有 <code>label.textContent = ...</code> 这种手动簿记。</p>
+
+    <h2>React 与 Vue 的共同地基</h2>
+
+    <p>这是本课最重要的结论:<strong>React 和 Vue 是同一个想法的两种实现</strong>。它们共享三个地基:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>地基</th>
+          <th>一句话</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>组件化</td>
+          <td>界面 = 组件的树, 组件像纯函数(入参 → UI)</td>
+        </tr>
+        <tr>
+          <td>声明式</td>
+          <td>描述「界面该长什么样」, 不写怎么改 DOM</td>
+        </tr>
+        <tr>
+          <td>状态驱动</td>
+          <td>状态变了界面自动更新, 开发者不碰 DOM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>后面的 React 课和 Vue 课, 讲的都是这三个思想各自的<strong>具体语法</strong>。地基通了, 学哪个都快。</p>
+
+    <h2>实战: 在 AI 输出里认出这三个地基</h2>
+
+    <p>让 AI 生成任何一个框架组件, 你都该能找到三样东西:</p>
+
+<pre><code>function ProductCard({ title, price }) {   // ← 组件(函数) + 入参(props)
+  const [liked, setLiked] = useState(false); // ← 状态(state), 会变的数据
+  return (
+    &lt;div&gt;                                     // ← 返回一段界面(声明式)
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      &lt;p&gt;¥{price}&lt;/p&gt;
+      &lt;button onClick={() =&gt; setLiked(!liked)}&gt;
+        {liked ? "已赞" : "点赞"}
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+    <p>这一小段里, 组件、props、state、事件、条件渲染, 五个概念全齐了。下一课会用 React 把它们逐个讲透。</p>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验",
+      "questions": [
+        {
+          "q": "命令式代码里, 开发者要手动维护一致的是哪两样?",
+          "options": ["数据与界面", "样式与动画", "路由与请求", "缓存与存储"],
+          "answer": 0,
+          "explain": "数据(如 count)和界面(DOM)。手动保证它们一致是命令式最痛苦的地方。"
+        },
+        {
+          "q": "声明式代码描述的是什么?",
+          "options": ["操作先后序", "界面长啥样", "网络请求流", "数据结构体"],
+          "answer": 1,
+          "explain": "声明式描述「界面在给定状态下应该是什么样」, 由框架负责怎么改 DOM。"
+        },
+        {
+          "q": "组件最像编程里的什么?",
+          "options": ["全局变量", "数据库表", "纯函数", "编译器"],
+          "answer": 2,
+          "explain": "组件 = 输入(props) + 输出(UI), 和纯函数一样: 同样入参 → 同样输出, 可复用可组合。"
+        },
+        {
+          "q": "「状态变了, 界面自动更新」这个机制叫什么?",
+          "options": ["命令式操作", "浏览器缓存", "服务端渲染", "状态驱动渲染"],
+          "answer": 3,
+          "explain": "状态驱动渲染: 开发者只改状态, 界面由框架自动重渲染, 绝不手动碰 DOM。"
+        },
+        {
+          "q": "React 和 Vue 的共同地基不包括哪一项?",
+          "options": ["组件化", "手写 DOM", "声明式", "状态驱动"],
+          "answer": 1,
+          "explain": "三个地基是组件化、声明式、状态驱动。手写 DOM 恰恰是它们要消灭的东西。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(真实世界, 5 分钟)</h2>
+
+    <ol>
+      <li>打开 <a href="https://react.dev/learn/adding-interactivity" target="_blank" rel="noopener">react.dev 的「Adding Interactivity」页</a>, 找到计数器示例</li>
+      <li>在代码里分别找出: 组件函数 / state / 事件 / 声明式的返回界面</li>
+      <li>在心里回答: 这段代码里, 还有没有一处是「手动改 DOM」? 答案应该是一个都没有</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我。比如「为什么不用更简单的写法?」「声明式和模板引擎有什么区别?」—— 都是好问题。</p>
+      <p>推荐阅读(主参考): <a href="https://react.dev/learn/state-a-components-memory" target="_blank" rel="noopener">react.dev: State: A Component&rsquo;s Memory</a> · 权威框架理解: <a href="https://developer.mozilla.org/zh-CN/docs/Learn/Tools_and_testing/Client-side_JavaScript_frameworks/Main_concepts" target="_blank" rel="noopener">MDN: 前端框架主要概念</a></p>
+      <div class="nav-links">
+        <a href="0001-html-css-js.html">← 第一课: 网页三件套</a>
+        <a href="0003-react-mental-model.html">第三课: React 心智模型 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

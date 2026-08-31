@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 10 课 · 毕业课：AI Prompt 模式库</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l10-map { display:flex; flex-direction:column; gap:8px; margin:1.5rem 0; }
+  .l10-step { display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:10px; padding:0.8rem 1.1rem; background:#fff; }
+  .l10-step .n { font-family:"SF Mono",Menlo,monospace; font-weight:700; color:var(--accent); font-size:0.85rem; flex-shrink:0; }
+  .l10-step b { display:block; font-size:0.95rem; }
+  .l10-step span { font-size:0.85rem; color:var(--ink-soft); }
+  .l10-step .ref { margin-left:auto; font-family:"SF Mono",Menlo,monospace; font-size:0.7rem; color:var(--ink-faint); flex-shrink:0; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 010 · 毕业</p>
+  <h1>毕业课：AI Prompt 模式库</h1>
+  <p class="subtitle">把十课装进一个工作流 —— 从此你和 AI 的设计协作有了完整操作系统</p>
+
+  <h2>你已经走完的路</h2>
+  <div class="l10-map">
+    <div class="l10-step"><span class="n">L1</span><div><b>诊断力</b><span>五轴扫描，说得出哪里丑</span></div><span class="ref">R01</span></div>
+    <div class="l10-step"><span class="n">L2</span><div><b>组件词汇</b><span>看图识名，跟 AI 说行话</span></div><span class="ref">R02</span></div>
+    <div class="l10-step"><span class="n">L3</span><div><b>间距系统</b><span>8pt 阶梯，距离即分组</span></div><span class="ref">R03</span></div>
+    <div class="l10-step"><span class="n">L4</span><div><b>字体排版</b><span>1.25 字阶，65ch 行长</span></div><span class="ref">R04</span></div>
+    <div class="l10-step"><span class="n">L5</span><div><b>颜色系统</b><span>90% 中性 + 一个强调，4.5:1 红线</span></div><span class="ref">R05</span></div>
+    <div class="l10-step"><span class="n">L6</span><div><b>层级</b><span>强调的唯一方法是不强调</span></div><span class="ref">R01</span></div>
+    <div class="l10-step"><span class="n">L7</span><div><b>深度与阴影</b><span>四层海拔，低透明度双层影</span></div><span class="ref">—</span></div>
+    <div class="l10-step"><span class="n">L8</span><div><b>对齐</b><span>1–2 条隐形对齐线，正文永远左对齐</span></div><span class="ref">—</span></div>
+    <div class="l10-step"><span class="n">L9</span><div><b>一致性</b><span>Token 化，决策写进变量</span></div><span class="ref">—</span></div>
+    <div class="l10-step"><span class="n">L10</span><div><b>毕业</b><span>五个 Prompt 模式 + 五步工作流</span></div><span class="ref">R06</span></div>
+  </div>
+
+  <h2>五步工作流（本次学习的终极形态）</h2>
+  <div class="note note--key">
+    <strong>① 声明</strong> —— R06 模式 1 写进 AGENTS.md / Cursor Rules（一次）<br>
+    <strong>② 描述</strong> —— R06 模式 2 生成新界面（组件名 + 数值 + 布局 + 状态）<br>
+    <strong>③ 诊断</strong> —— 眯眼测试 + 五轴扫描（R01 清单，30 秒）<br>
+    <strong>④ 修复</strong> —— R06 模式 3 评审指令 / 模式 5 咒语，限定改动范围<br>
+    <strong>⑤ 固化</strong> —— 好的决策写回 tokens.css 和规则文件，复利累积
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"一份合格的 UI 生成 Prompt 应该以什么开头？","answers":["声明设计系统与约束","声明要生成的功能项","声明输出代码的格式"],"right":0,"whyRight":"对。先立规矩再谈需求——设计系统声明（Token、组件库、行为规则）让 AI 的所有后续决策在同一张菜单里取值，这是产出稳定的前提。","whyWrong":"功能清单和代码格式当然也要说，但它们不约束「视觉决策」。「先声明约束」对应工作流第①步：没有规矩，AI 每次生成都是一次开盲盒。"}'></div>
+
+  <h2>毕业项目：完整走一遍工作流</h2>
+  <div class="note">
+    选你真实项目里的一个页面（或虚构一个「个人书签管理器」），完成全流程：<br>
+    ① 把 <a href="../reference/ai-prompt-playbook.html">R06 模式 1</a>（按你的品牌色改色相）写进你的 AI 规则文件<br>
+    ② 用模式 2 生成页面<br>
+    ③ 五轴诊断，写下 3 条问题<br>
+    ④ 用模式 3 修复，限定改动范围<br>
+    ⑤ 把最终 tokens.css + 最满意的截图发我 —— 我会像真正的设计评审一样给你打分和反馈
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"AI 产出不理想时，正确的迭代姿势是？","answers":["按五轴诊断逐条下指令","推倒全部重新生成一遍","换一个模型重新生成过"],"right":0,"whyRight":"对。诊断→指令→对比的闭环让每一轮迭代都是累积的；推倒重来和换模型都是在「重新开盲盒」，问题会以新形式再次出现。","whyWrong":"重生成会丢掉已经对的部分，而且新结果大概率引入新问题；AI 之间风格差异远小于「清晰指令 vs 模糊指令」的差异——瓶颈在你不在模型。"}'></div>
+
+  <h2>接下来：智慧阶段</h2>
+  <div class="note">
+    知识和技能你已经齐了，最后一环是<strong>与真实世界碰撞</strong>：<br>
+    <br>
+    <strong>① r/UI_Design 发帖</strong>（<a href="https://www.reddit.com/r/UI_Design/">reddit.com/r/UI_Design</a>）：把毕业项目截图发上去求 critique。发帖模板："I'm a developer using AI tools to build UI. Here's my latest — what would you improve?" 每条评论都是免费的评审课。<br>
+    <strong>② 建立眼界库</strong>：每天 5 分钟逛 <a href="https://dribbble.com/">Dribbble</a> 或 <a href="https://mobbin.com/">Mobbin</a>，只做一件事——用五轴词汇默评一张图。<br>
+    <strong>③ 复习节律</strong>：一周后重做 L1 和 L6 的眯眼测试；一个月后回看 R01 清单，检验哪些已经内化成了直觉。
+  </div>
+
+  <h2>课程主资源（毕业书单）</h2>
+  <div class="note">
+    <strong>《Refactoring UI》</strong>—— 全课程主教材，现在你可以 2 小时通读了，每一章都会遇到老朋友<br>
+    <strong><a href="https://lawsofux.com/">Laws of UX</a></strong> —— 21 条法则，给直觉找科学依据<br>
+    <strong><a href="https://practicaltypography.com/">Practical Typography</a></strong> —— 排版进阶<br>
+    <strong><a href="https://www.reddit.com/r/UI_Design/">r/UI_Design</a></strong> —— 真实评审反馈场
+  </div>
+
+  <div class="ask-me">
+    <strong>毕业不是结束。</strong>以后每次做 UI 遇到拿不准的——配色算不出变体、组件选型纠结、AI 又开始乱弹窗——直接来问。你的老师永远在，而且从这门课起，我们的对话已经有共同语言了。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0009-design-tokens.html">← 第 9 课 · 设计 Token</a>
+      <a href="../reference/ai-prompt-playbook.html">R06 · Prompt 模式库 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

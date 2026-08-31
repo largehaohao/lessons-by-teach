@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考 · 排版速查表（R04）</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .ty-scale { width:100%; border-collapse:collapse; margin:1.5rem 0; }
+  .ty-scale th { text-align:left; font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); padding:0.5rem 0.8rem; border-bottom:2px solid var(--ink); }
+  .ty-scale td { padding:0.55rem 0.8rem; border-bottom:1px solid var(--line); vertical-align:baseline; }
+  .ty-scale .t-en { font-family:"SF Mono",Menlo,monospace; font-size:0.78rem; color:var(--accent); font-weight:700; white-space:nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · R04</p>
+  <h1>排版速查表</h1>
+  <p class="subtitle">一个字族、一套字号阶梯、两条正文规则 —— 排版的 90%。</p>
+
+  <blockquote>排版的全部秘密：让「一样的更一样，不一样的更不一样」。</blockquote>
+
+  <h2>字号阶梯（1.25 倍率 · 基准 16px）</h2>
+  <table class="ty-scale">
+    <tr><th>Token</th><th>字号 / 行高</th><th>字重</th><th>示例</th></tr>
+    <tr><td class="t-en">display</td><td>39px / 1.2</td><td>700</td><td><span style="font-size:39px;font-weight:700;line-height:1.1;">营销主标题</span></td></tr>
+    <tr><td class="t-en">h1</td><td>31px / 1.3</td><td>700</td><td><span style="font-size:31px;font-weight:700;line-height:1.2;">页面大标题</span></td></tr>
+    <tr><td class="t-en">h2</td><td>25px / 1.35</td><td>700</td><td><span style="font-size:25px;font-weight:700;line-height:1.3;">区块标题</span></td></tr>
+    <tr><td class="t-en">h3</td><td>20px / 1.4</td><td>600</td><td><span style="font-size:20px;font-weight:600;line-height:1.35;">卡片标题</span></td></tr>
+    <tr><td class="t-en">body-lg</td><td>18px / 1.6</td><td>400</td><td><span style="font-size:18px;line-height:1.5;">导语、大号正文</span></td></tr>
+    <tr><td class="t-en">body</td><td>16px / 1.6</td><td>400</td><td><span style="font-size:16px;">默认正文</span></td></tr>
+    <tr><td class="t-en">caption</td><td>13px / 1.5</td><td>400</td><td><span style="font-size:13px;color:#6b7280;">辅助说明 · 时间戳 · 表格表头</span></td></tr>
+  </table>
+  <p style="font-size:0.88rem;color:var(--ink-soft)">字号 <strong>≤ 5 档</strong>。两档相邻字号相差不足 20% 时，观感是"像没对齐"而不是"有层级"——要么拉开（×1.25），要么合并成同档。</p>
+
+  <h2>正文两条铁律</h2>
+  <div class="note note--key">
+    <strong>① 行长 45–75 字符</strong>（中文约 22–38 个汉字）：用 <code>max-width: 65ch</code> 锁住。行长超 75 字符时眼睛换行容易串行<span class="cite">[Butterick]</span>。<br><br>
+    <strong>② 行高 1.5–1.7</strong>：正文用 1.6 起步；标题收紧到 1.2–1.35（字越大，行高比例越小）。
+  </div>
+
+  <h2>字族选择（含中文）</h2>
+  <div class="note">
+    <strong>Web 中文正文：</strong>系统栈即可——<code>system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif</code>。苹方/雅黑已足够专业，不必引入 webfont。<br>
+    <strong>想要更现代：</strong><a href="https://fonts.google.com/noto/specimen/Noto+Sans+SC">Noto Sans SC（思源黑体）</a>，与 Inter 搭配中英文和谐。<br>
+    <strong>数字/代码：</strong><code>ui-monospace, "SF Mono", Menlo</code>。<br>
+    <strong>规则：</strong>全站 <strong>≤ 2 个字族</strong>；不要用衬线体做 UI 正文；永远不要用 Times New Roman / 宋体渲染界面<span class="cite">[<a href="https://practicaltypography.com/typography-in-ten-minutes.html">Butterick</a>]</span>。
+  </div>
+
+  <h2>字重使用规则</h2>
+  <div class="note">
+    400（Regular）= 正文默认 · 500/600（Medium）= 卡片标题、按钮 · 700（Bold）= 页面标题、关键数字。<br>
+    正文里<strong>不要用 700</strong>——中文粗体在小字号下糊成一团，强调交给颜色深浅。<br>
+    两档字重相差 ≥ 200 才能被看见（400 vs 500 在中文里几乎无差别）。
+  </div>
+
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">复制给 AI：</p>
+    <pre><code>Typography: one family (system-ui + "PingFang SC" fallback), sizes from
+a 1.25 modular scale starting at 16px (16/20/25/31/39). Body line-height
+1.6, max line length 65ch. Headings line-height 1.25, weight 700;
+body weight 400. Max 5 sizes on any page.</code></pre>
+  </div>
+
+  <div class="lesson-footer">
+    <p><strong>出处：</strong><a href="https://practicaltypography.com/">Practical Typography</a>（Butterick）；<a href="https://www.refactoringui.com/">Refactoring UI</a>「Typography」章节；倍率理论 <a href="https://www.modularscale.com/">Modular Scale</a>。</p>
+    <div class="nav-links">
+      <a href="../lessons/0004-typography.html">← 第 4 课：字体排版</a>
+      <a href="ui-diagnostic-checklist.html">R01 · 五轴诊断清单 →</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

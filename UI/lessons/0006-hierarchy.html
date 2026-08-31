@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 6 课 · 层级：做减法的艺术</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l6-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; width:100%; max-width:400px; margin:0 auto; padding:20px 24px; }
+  .l6-top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .l6-title { font-size:16px; font-weight:700; color:#111827; margin:0; }
+  .l6-salary { font-size:15px; font-weight:700; color:#0d9488; margin:0; }
+  .l6-meta { font-size:13px; color:#6b7280; margin:4px 0 0; }
+  .l6-tags { display:flex; gap:6px; margin:12px 0; }
+  .l6-tag { font-size:12px; color:#374151; background:#f3f4f6; border-radius:6px; padding:3px 10px; }
+  .l6-desc { font-size:13px; color:#6b7280; margin:0 0 14px; line-height:1.6; }
+  .l6-actions { display:flex; gap:8px; }
+  .l6-btn { flex:1; border:none; border-radius:8px; padding:9px 0; font-size:13px; font-weight:600; cursor:pointer; }
+  .l6-btn--pri { background:#111827; color:#fff; }
+  .l6-btn--sec { background:#fff; color:#374151; border:1px solid #e5e7eb; }
+
+  /* bad: 全都在强调 */
+  .l6--bad .l6-title { font-size:15px; color:#1d4ed8; }
+  .l6--bad .l6-salary { font-size:15px; color:#dc2626; }
+  .l6--bad .l6-meta { font-size:13px; color:#059669; font-weight:700; }
+  .l6--bad .l6-tag { background:#dbeafe; color:#1d4ed8; font-weight:700; }
+  .l6--bad .l6-desc { color:#111827; font-weight:600; }
+  .l6--bad .l6-btn--pri { background:linear-gradient(90deg,#f59e0b,#ef4444); font-weight:800; }
+  .l6--bad .l6-btn--sec { border:2px solid #1d4ed8; color:#1d4ed8; font-weight:800; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 006 · 层级</p>
+  <h1>层级：做减法的艺术</h1>
+  <p class="subtitle">第 1 课你认识了层级，这一课学会它的反直觉心法 —— 强调的唯一方法是不强调</p>
+
+  <h2>AI 的通病：人人都是标题</h2>
+  <p>下面这张职位卡，信息完全相同。左版每个元素都在 emphasized——结果<em class="term">什么都不是重点</em>：</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l6--bad">
+          <div class="l6-card">
+            <div class="l6-top"><p class="l6-title">资深前端工程师</p><p class="l6-salary">35–50K</p></div>
+            <p class="l6-meta">杭州 · 全职 · 3–5 年经验</p>
+            <div class="l6-tags"><span class="l6-tag">React</span><span class="l6-tag">TypeScript</span><span class="l6-tag">Node.js</span></div>
+            <p class="l6-desc">负责核心产品的前端架构设计与性能优化，推动团队工程化建设，与设计师深度协作打磨体验细节。</p>
+            <div class="l6-actions"><button class="l6-btn l6-btn--pri">立即投递</button><button class="l6-btn l6-btn--sec">先收藏</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l6-card">
+          <div class="l6-top"><p class="l6-title">资深前端工程师</p><p class="l6-salary">35–50K</p></div>
+          <p class="l6-meta">杭州 · 全职 · 3–5 年经验</p>
+          <div class="l6-tags"><span class="l6-tag">React</span><span class="l6-tag">TypeScript</span><span class="l6-tag">Node.js</span></div>
+          <p class="l6-desc">负责核心产品的前端架构设计与性能优化，推动团队工程化建设，与设计师深度协作打磨体验细节。</p>
+          <div class="l6-actions"><button class="l6-btn l6-btn--pri">立即投递</button><button class="l6-btn l6-btn--sec">先收藏</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · 全都在喊</button>
+      <button data-show="good">改后 · 只强调一处</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"改后版本里，视觉焦点只落在哪里？","answers":["职位名与薪资数字","三个灰色的技能标签","蓝色的公司所在城市"],"right":0,"whyRight":"对。深黑职位名 + 青绿薪资是仅有的两处强调，其余全部退到灰色——视线自动先落在最重要的信息上。","whyWrong":"灰色标签和灰色 meta 文本恰恰是「被弱化」的层级，不是焦点。改后版本的技巧就是把它们全部调灰调细，让职位名和薪资成为仅存的强调。"}'></div>
+
+  <h2>核心心法：强调的唯一方法是不强调</h2>
+  <p>新手想让 A 醒目，就去把 A 加粗、放大、上色——结果满屏都是重点。<strong>正确的做法是把 B、C、D 全部调灰调小</strong>，让 A 不动声色地凸显出来<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>。</p>
+
+  <div class="note note--key">
+    <strong>三旋钮回顾</strong>（第 1 课学的）：字号 × 字重 × 颜色深浅。<br>
+    改后版本的实际操作只有三步：<br>
+    ① 标题保持 16px/700/gray-900（本来的样子就是重点）<br>
+    ② meta、标签、正文 → gray-400~500、400 字重、13px（<em class="term">全部退后</em>）<br>
+    ③ 主按钮纯黑实色（全卡唯一的"重"元素）
+  </div>
+
+  <h2>一屏一个主操作</h2>
+  <p>第二条硬规则：一屏（或一个卡片）内，<em class="term">Primary 按钮只有一个</em>。次级操作用描边或纯文字样式。检查方法：</p>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"一屏内 Primary 按钮的数量上限是？","answers":["一个","两个","五个"],"right":0,"whyRight":"对。Primary 是页面上的「视觉锚点」，多于一个时用户的决策路径就分叉了。多个同级操作时，只留一个 Primary，其余降级为 Secondary/Ghost。","whyWrong":"两个 Primary 等于让用户「先选哪个按钮」而不是「做哪件事」——界面替用户多了一个小决策。同理，五个更是把按钮栏变成了调色盘。"}'></div>
+
+  <h2>眯眼测试（复习 + 进阶）</h2>
+  <div class="note">
+    <strong>操作：</strong>眯起眼睛（或截图后加高斯模糊），让文字读不清、只剩明暗色块。<br>
+    <strong>合格标准：</strong>还能一眼看出"先看哪、后看哪、点哪里"。<br>
+    <strong>进阶用法：</strong>眯眼后如果所有块亮度一致（像左版），层级扁平；好界面眯眼后明暗分明，像一幅有主体的小画。
+  </div>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <pre><code>Establish hierarchy by de-emphasizing, not by emphasizing: keep the
+job title (16px/700/gray-900) as the only bold text; set meta, tags
+and description to gray-400/500, weight 400, 13px; one solid primary
+button, secondary actions as outline or text buttons. Nothing else
+bold, no colored text except the salary.</code></pre>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    拿一张你项目的页面截图：<br>
+    ① 眯眼测试它——你现在应该能立刻判断层级是否扁平；<br>
+    ② 数一数页面上有几个 Primary 按钮、几处加粗；<br>
+    ③ 写一条「做减法」指令（参考上方模板）让 AI 修复，改完再做一次眯眼测试，把前后两张模糊图发我。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong>《Refactoring UI》</strong>「Hierarchy is Everything」开篇章节 —— 全书第一课，也是最重要的一课。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："眯眼测试是不是玄学？""表格数据也要做减法吗？"——把你眯眼后的模糊截图发我，我告诉你视线落点对不对。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0005-color-system.html">← 第 5 课 · 颜色系统</a>
+      <a href="../lessons/0007-depth-shadows.html">第 7 课 · 深度与阴影 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

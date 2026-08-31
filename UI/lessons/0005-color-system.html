@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 5 课 · 颜色系统：克制即高级</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l5-card { background:#fff; border-radius:10px; width:100%; max-width:400px; margin:0 auto; }
+  .l5-card--bad { border:2px solid #ff9800; padding:16px; background:linear-gradient(135deg,#fff3e0 0%,#f3e5f5 50%,#e8f5e9 100%); }
+  .l5-card--bad h4 { margin:0 0 6px; color:#e91e63; font-size:16px; font-weight:800; }
+  .l5-card--bad .l5-row { display:flex; justify-content:space-between; padding:6px 8px; margin:3px 0; border-radius:6px; font-size:13px; color:#7b1fa2; }
+  .l5-card--bad .l5-row:nth-child(odd) { background:#b3e5fc; }
+  .l5-card--bad .l5-row:nth-child(even) { background:#ffe0b2; }
+  .l5-card--bad .l5-btn { margin-top:6px; width:100%; border:none; border-radius:12px; padding:9px 0; background:linear-gradient(90deg,#f44336,#ff9800); color:#fff; font-size:13px; font-weight:800; }
+  .l5-card--bad .l5-note { margin-top:6px; font-size:11px; color:#cddc39; }
+  .l5-card--good { border:1px solid #e5e7eb; padding:24px; }
+  .l5-card--good h4 { margin:0 0 12px; color:#111827; font-size:16px; font-weight:700; }
+  .l5-card--good .l5-row { display:flex; justify-content:space-between; padding:8px 0; font-size:14px; color:#111827; }
+  .l5-card--good .l5-row + .l5-row { border-top:1px solid #f3f4f6; }
+  .l5-card--good .l5-row span:last-child { color:#6b7280; }
+  .l5-card--good .l5-btn { margin-top:16px; width:100%; border:none; border-radius:8px; padding:10px 0; background:#6d28d9; color:#fff; font-size:14px; font-weight:600; }
+  .l5-card--good .l5-note { margin-top:12px; font-size:12px; color:#6b7280; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 005 · 颜色</p>
+  <h1>颜色系统：克制即高级</h1>
+  <p class="subtitle">90% 中性色 + 一个强调色 —— 配色是纪律，不是调色盘游戏</p>
+
+  <h2>先看一组对照</h2>
+  <p>左版把调色盘摔在了页面上；右版只多了一样东西——<strong>纪律</strong>：</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l5-card l5-card--bad">
+          <h4>2026 夏季促销计划</h4>
+          <div class="l5-row"><span>目标营收</span><span>¥1,200,000</span></div>
+          <div class="l5-row"><span>活动预算</span><span>¥180,000</span></div>
+          <div class="l5-row"><span>负责团队</span><span>增长组</span></div>
+          <button class="l5-btn">立即启动活动</button>
+          <p class="l5-note">注：数据每日更新</p>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l5-card l5-card--good">
+          <h4>2026 夏季促销计划</h4>
+          <div class="l5-row"><span>目标营收</span><span>¥1,200,000</span></div>
+          <div class="l5-row"><span>活动预算</span><span>¥180,000</span></div>
+          <div class="l5-row"><span>负责团队</span><span>增长组</span></div>
+          <button class="l5-btn">立即启动活动</button>
+          <p class="l5-note">注：数据每日更新</p>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · 调色盘打架</button>
+      <button data-show="good">改后 · 一个强调色</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"改后版本在颜色上做的关键决策是？","answers":["只留一个紫色强调","把背景全部调成了灰","把文字全部加粗加深"],"right":0,"whyRight":"对。白灰承担 90% 面积，紫色只出现在主按钮上——强调色一旦稀缺，用户的眼睛立刻知道该点哪里。","whyWrong":"背景本来就是接近白的浅色，问题是五颜六色互相打架；加粗不解决颜色混乱。关键决策是「删色」：彩色行背景全删、渐变按钮变纯色、整个界面只剩一个强调色。"}'></div>
+
+  <h2>60-30-10 法则</h2>
+  <p>专业界面的面积分配几乎恒定<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>：</p>
+  <div class="note note--key">
+    <strong>60%</strong> 中性背景：白、gray-50/100 —— 页面、卡片<br>
+    <strong>30%</strong> 文字与结构：gray-900 正文、gray-500 次要、gray-200 边框<br>
+    <strong>≤10%</strong> 强调色：<strong>只有主按钮、链接、关键数据</strong>
+  </div>
+  <p>强调色一旦超过 10% 的面积，界面立刻从"产品"变成"促销传单"。这也是 AI 最常犯的错——它太想"用颜色表达情绪"了。</p>
+
+  <h2>驯化品牌色：HSL 三旋钮</h2>
+  <p>拿到一个艳丽的品牌色，不要直接上页面。用 HSL（色相 Hue / 饱和度 Saturation / 明度 Lightness）做三步驯化<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span>：</p>
+  <div class="note">
+    <strong>① 降饱和 −15~25</strong>：纯饱和色会"喊叫"。<code>hsl(258,65%,52%)</code> 比 <code>hsl(258,100%,50%)</code> 高级得多。<br>
+    <strong>② 派生 hover</strong>：明度 −8%，按钮悬停就有反馈。<br>
+    <strong>③ 派生 soft 底色</strong>：饱和度 −25、明度 +38 → 选中态、标签背景的专用浅色。<br>
+    <br>
+    完整换算表和四个现成配色配方在 <a href="../reference/color-cheatsheet.html">R05 颜色速查表</a>。
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"白底正文的最低对比度要求是？","answers":["4.5:1 以上","2.0:1 以上","8.0:1 以上"],"right":0,"whyRight":"对。WCAG AA 标准要求正文对比度 ≥ 4.5:1——gray-500 (#6B7280) 在白底上是 7:1，安全；再浅就危险了。","whyWrong":"2:1 连"看得见"都难保证，是无障碍灾难；8:1 是 AAA 级的超严标准，不是底线。AI 生成浅灰文字时经常踩线——4.5:1 是你要记住的红线。"}'></div>
+
+  <h2>灰字的红线</h2>
+  <p>"高级感灰字"是 AI 产出最常见的可用性事故。记住两条<span class="cite">[<a href="https://www.w3.org/TR/WCAG21/">WCAG 2.1 · 1.4.3</a>]</span>：</p>
+  <div class="note">
+    正文最低 <strong>4.5:1</strong> → 白底上最浅用到 gray-500 (#6B7280)<br>
+    大字（≥24px）最低 <strong>3:1</strong> → 最浅 gray-400 (#9CA3AF)<br>
+    <strong>检验方法：</strong>Chrome DevTools 拾色器自带对比度读数，低于红线会直接警告。
+  </div>
+
+  <h2>语义色：降饱和的四件套</h2>
+  <p>成功/警告/危险/信息四种状态色，都<strong>不要用纯色</strong>：success <code>#2E7D4F</code>（不是 #00FF00）、danger <code>#B3402E</code>（不是 #FF0000）。配方见 <a href="../reference/color-cheatsheet.html">R05</a>。</p>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <pre><code>Color system: Tailwind Gray neutrals (900 text, 500 secondary,
+200 borders, 50/100 surfaces). ONE accent hsl(258,65%,52%), used
+ONLY for primary buttons, links and key metrics. Contrast ≥ 4.5:1
+for body text. No gradients, no saturated background fills, no
+pure #FF0000/#00FF00 for semantic states.</code></pre>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    ① 数颜色：截一张你不满意的 AI 产出，数一数<strong>除黑白灰外</strong>有几种彩色？<br>
+    ② 挑一个你项目里的品牌色，用 R05 的 HSL 配方算出它的 hover 和 soft 变体，发我检查。<br>
+    ③ 把上面的 AI 指令（色相换成你的品牌色）发给 AI 重新生 one 页面，对比效果。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong>《Refactoring UI》</strong>「Color」两章 —— 讲透"为什么你的界面看起来不专业"的颜色部分。<br>
+    <strong><a href="https://tailwindcss.com/docs/customizing-colors">Tailwind 色板</a></strong>（免费）—— 直接抄它的 Gray 和语义色，别自己发明。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："HSL 是什么，在 DevTools 里怎么看？""我的品牌色就是荧光绿怎么办？"——把你的品牌色发我，我陪你算一遍变体。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0004-typography.html">← 第 4 课 · 字体排版</a>
+      <a href="../reference/color-cheatsheet.html">R05 · 颜色速查表 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

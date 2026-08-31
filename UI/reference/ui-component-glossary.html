@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>参考 · UI 组件词汇表（R02）</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  /* ---- 词汇表专用 ---- */
+  .g-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1rem; margin:1.5rem 0; }
+  .g-card { border:1px solid var(--line); border-radius:10px; padding:0.9rem 1rem 1rem; background:#fff; display:flex; flex-direction:column; gap:0.4rem; }
+  .g-card h4 { margin:0; font-size:0.98rem; }
+  .g-card .g-en { font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; letter-spacing:0.08em; color:var(--accent); font-weight:700; }
+  .g-card .g-use { font-size:0.82rem; color:var(--ink-soft); line-height:1.5; margin:0; }
+  .g-card .g-warn { font-size:0.78rem; color:var(--bad); line-height:1.45; margin:0; }
+
+  .g-viz { height:52px; border:1px dashed #ddd8ce; border-radius:8px; background:#fbfaf5; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative; }
+  .g-viz .b { background:#d7d2c7; border-radius:3px; }
+  .g-viz .d { background:#a0522d; border-radius:3px; }
+  .g-viz .t { height:6px; }
+  .g-viz .ln { height:3px; background:#e6e1d6; border-radius:2px; }
+  .g-viz .cir { border-radius:50%; }
+
+  @media print {
+    .g-grid { grid-template-columns:repeat(3,1fr); }
+    .g-viz { height:44px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · R02</p>
+  <h1>UI 组件词汇表</h1>
+  <p class="subtitle">跟 AI 对话的标准名词。说出正确的名字 = 命中 AI 训练数据里出现过的模式 = 精确产出。</p>
+
+  <blockquote>AI 生成的质量取决于你描述的精度。"加个提示" 有歧义，"加一个 Toast，2 秒后自动消失" 是精确制导。</blockquote>
+
+  <div class="note note--key"><strong>命名原则：</strong>这些名字来自各大设计系统（Material、Ant Design、shadcn/ui、Apple HIG）的共同词汇。给你的 AI 提供组件库时（如 "用 shadcn/ui 组件"），直接使用下表的英文名效果最好。</div>
+
+  <!-- ================= 布局 ================= -->
+  <h2>一、布局结构 Layout</h2>
+  <div class="g-grid">
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:6px;width:80%;"><div class="b t" style="flex:1;"></div><div class="b t" style="flex:1;"></div><div class="b t" style="flex:1;"></div></div></div>
+      <h4>网格</h4><span class="g-en">Grid</span>
+      <p class="g-use">把页面切成等宽列来排列内容。12 列是 Web 事实标准。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;flex-direction:column;gap:5px;width:70%;"><div class="b t"></div><div class="b t"></div><div class="b t"></div></div></div>
+      <h4>堆叠</h4><span class="g-en">Stack (VStack / HStack)</span>
+      <p class="g-use">元素按行或列排队并保持固定间距。Flexbox 的设计语言叫法。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:78%;border:2px solid #c9c3b6;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;"><div class="ln" style="width:60%;"></div><div class="ln" style="width:85%;"></div><div class="ln" style="width:40%;"></div></div></div>
+      <h4>卡片</h4><span class="g-en">Card</span>
+      <p class="g-use">圆角矩形容器，把"一组相关信息"打包。现代 UI 最常用的容器。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:80%;display:flex;align-items:center;gap:8px;"><div style="flex:1;height:2px;background:#ddd8ce;"></div><div style="width:8px;height:8px;background:#d7d2c7;border-radius:50%;"></div><div style="flex:1;height:2px;background:#ddd8ce;"></div></div></div>
+      <h4>分隔线</h4><span class="g-en">Divider</span>
+      <p class="g-use">细分隔线，切割内容分组。有水平（HR）和垂直两种。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:70%;border:2px solid #c9c3b6;border-radius:6px;padding:6px;display:flex;gap:4px;align-items:center;"><div class="d cir" style="width:14px;height:14px;"></div><div class="ln" style="flex:1;"></div></div></div>
+      <h4>列表项</h4><span class="g-en">List Item / Row</span>
+      <p class="g-use">"头像+文字+操作" 的横条，App 列表页的原子单位。</p>
+    </div>
+  </div>
+
+  <!-- ================= 导航 ================= -->
+  <h2>二、导航 Navigation</h2>
+  <div class="g-grid">
+    <div class="g-card">
+      <div class="g-viz"><div style="width:84%;height:16px;background:#3a362f;border-radius:4px;display:flex;align-items:center;padding:0 8px;gap:5px;"><div class="d" style="width:8px;height:8px;"></div><div class="ln" style="width:22%;background:#8a857a;"></div><div class="ln" style="width:14%;background:#8a857a;"></div></div></div>
+      <h4>导航栏</h4><span class="g-en">Navbar / Header</span>
+      <p class="g-use">页面顶部的水平条：Logo、主导航、用户菜单。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:6px;width:84%;height:26px;"><div style="width:30%;background:#3a362f;border-radius:4px;"></div><div style="flex:1;background:#e6e1d6;border-radius:4px;"></div></div></div>
+      <h4>侧边栏</h4><span class="g-en">Sidebar</span>
+      <p class="g-use">垂直导航区，常驻左侧。后台系统（Dashboard）标配。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:4px;width:70%;"><div style="flex:1;height:14px;background:#a0522d;border-radius:4px 4px 0 0;"></div><div style="flex:1;height:14px;background:#ddd8ce;border-radius:4px 4px 0 0;"></div><div style="flex:1;height:14px;background:#ddd8ce;border-radius:4px 4px 0 0;"></div></div></div>
+      <h4>标签页</h4><span class="g-en">Tabs</span>
+      <p class="g-use">同一视图内切换不同内容页。选中项有激活态（下划线或填充）。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:6px;align-items:center;"><div class="ln" style="width:26px;"></div><span style="color:#c9c3b6;font-size:10px;">›</span><div class="ln" style="width:26px;"></div><span style="color:#c9c3b6;font-size:10px;">›</span><div class="d t" style="width:30px;"></div></div></div>
+      <h4>面包屑</h4><span class="g-en">Breadcrumb</span>
+      <p class="g-use">显示当前页面在层级中的路径：首页 / 分类 / 详情。多层级网站必备。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:4px;"><div class="d" style="width:14px;height:14px;border-radius:4px;"></div><div class="b" style="width:14px;height:14px;border-radius:4px;"></div><div class="b" style="width:14px;height:14px;border-radius:4px;"></div><div class="b" style="width:14px;height:14px;border-radius:4px;"></div></div></div>
+      <h4>分页</h4><span class="g-en">Pagination</span>
+      <p class="g-use">长列表切页。页码过多时首尾保留、中间用省略号。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;align-items:center;gap:5px;width:70%;"><div class="d cir" style="width:12px;height:12px;flex-shrink:0;"></div><div style="flex:1;height:2px;background:#ddd8ce;"></div><div class="b cir" style="width:12px;height:12px;flex-shrink:0;"></div><div style="flex:1;height:2px;background:#ddd8ce;"></div><div class="b cir" style="width:12px;height:12px;flex-shrink:0;"></div></div></div>
+      <h4>步骤条</h4><span class="g-en">Stepper / Steps</span>
+      <p class="g-use">多步流程（结账、注册）的进度指示，告诉用户"还剩几步"。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:50%;border:2px solid #c9c3b6;border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:3px;"><div class="ln" style="width:80%;"></div><div class="ln" style="width:65%;"></div><div class="ln" style="width:72%;"></div></div></div>
+      <h4>菜单</h4><span class="g-en">Dropdown Menu</span>
+      <p class="g-use">点击后展开的动作列表。"⋯ 更多" 按钮点出来的就是它。</p>
+      <p class="g-warn">⚠ 别和 Select（选值）混淆：菜单是"执行动作"，Select 是"选择数据"。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:5px;width:60%;justify-content:center;"><div class="d t" style="flex:1;height:12px;"></div><div class="b t" style="flex:1;height:12px;"></div><div class="b t" style="flex:1;height:12px;"></div></div></div>
+      <h4>分段控件</h4><span class="g-en">Segmented Control</span>
+      <p class="g-use">2–5 个互斥选项排成一条，iOS 惯用。选项少时替代 Tabs。</p>
+    </div>
+  </div>
+
+  <!-- ================= 输入 ================= -->
+  <h2>三、输入 Input</h2>
+  <div class="g-grid">
+    <div class="g-card">
+      <div class="g-viz"><div style="width:74%;height:18px;border:2px solid #c9c3b6;border-radius:5px;background:#fff;display:flex;align-items:center;padding:0 6px;"><div class="ln" style="width:45%;"></div></div></div>
+      <h4>文本输入框</h4><span class="g-en">Text Field / Input</span>
+      <p class="g-use">单行文字输入。上方应有 Label（标签），内部可有 Placeholder（占位提示）。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:74%;height:30px;border:2px solid #c9c3b6;border-radius:5px;background:#fff;padding:4px 6px;display:flex;flex-direction:column;gap:3px;"><div class="ln" style="width:80%;"></div><div class="ln" style="width:50%;"></div></div></div>
+      <h4>多行文本框</h4><span class="g-en">Textarea</span>
+      <p class="g-use">多行输入：留言、描述、评论。右下角通常可拖拽调高。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:74%;height:18px;border:2px solid #c9c3b6;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 6px;"><div class="ln" style="width:40%;"></div><span style="color:#a09a8d;font-size:9px;">▾</span></div></div>
+      <h4>下拉选择</h4><span class="g-en">Select</span>
+      <p class="g-use">从预设选项里选一个值。右侧有下拉箭头。</p>
+      <p class="g-warn">⚠ Select 选"值"，Dropdown Menu 执行"动作"——AI 对这两个词很敏感。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;flex-direction:column;gap:5px;"><div style="display:flex;align-items:center;gap:4px;"><div style="width:11px;height:11px;border:2px solid #a0522d;border-radius:3px;background:#a0522d;"></div><div class="ln" style="width:36px;"></div></div><div style="display:flex;align-items:center;gap:4px;"><div style="width:11px;height:11px;border:2px solid #c9c3b6;border-radius:3px;"></div><div class="ln" style="width:30px;"></div></div></div></div>
+      <h4>复选框</h4><span class="g-en">Checkbox</span>
+      <p class="g-use">多选。方形，选中打勾。列表批量操作用 "全选 Checkbox"。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;flex-direction:column;gap:5px;"><div style="display:flex;align-items:center;gap:4px;"><div style="width:11px;height:11px;border:2px solid #a0522d;border-radius:50%;background:#a0522d;box-shadow:inset 0 0 0 2px #fff;"></div><div class="ln" style="width:36px;"></div></div><div style="display:flex;align-items:center;gap:4px;"><div style="width:11px;height:11px;border:2px solid #c9c3b6;border-radius:50%;"></div><div class="ln" style="width:30px;"></div></div></div></div>
+      <h4>单选按钮</h4><span class="g-en">Radio Button</span>
+      <p class="g-use">一组里只能选一个。圆形。选项 ≤ 5 个时优先用它而非 Select（一眼可见全部选项）。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:38px;height:20px;border-radius:10px;background:#a0522d;position:relative;"><div style="position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;"></div></div></div>
+      <h4>开关</h4><span class="g-en">Switch / Toggle</span>
+      <p class="g-use">立即生效的开/关设置（通知、深色模式）。不需要"保存"按钮确认。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:70%;display:flex;align-items:center;gap:6px;"><div class="ln" style="flex:1;height:5px;border-radius:3px;background:#e6e1d6;"></div><div style="width:14px;height:14px;border-radius:50%;background:#a0522d;"></div></div></div>
+      <h4>滑块</h4><span class="g-en">Slider</span>
+      <p class="g-use">在连续区间里选值：音量、价格范围。精确输入不要用滑块。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:74%;height:18px;border:2px solid #c9c3b6;border-radius:5px;background:#fff;display:flex;align-items:center;padding:0 6px;gap:4px;"><div style="width:8px;height:8px;border:1.5px solid #a09a8d;border-radius:2px;"></div><div class="ln" style="flex:1;"></div></div></div>
+      <h4>日期选择器</h4><span class="g-en">Date Picker</span>
+      <p class="g-use">点开出现日历面板。范围选择（酒店入住/退房）是它的变体 Range Picker。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:74%;height:24px;border:2px dashed #c9c3b6;border-radius:6px;display:flex;align-items:center;justify-content:center;"><span style="font-size:9px;color:#a09a8d;">拖拽文件至此</span></div></div>
+      <h4>文件上传</h4><span class="g-en">File Upload / Dropzone</span>
+      <p class="g-use">上传单/多文件。拖拽区域 + 点击浏览两种方式并存。</p>
+    </div>
+  </div>
+
+  <!-- ================= 展示 ================= -->
+  <h2>四、展示 Display</h2>
+  <div class="g-grid">
+    <div class="g-card">
+      <div class="g-viz"><div style="width:84%;border:1.5px solid #c9c3b6;border-radius:4px;overflow:hidden;"><div style="display:flex;background:#3a362f;height:8px;"><div style="flex:1;border-right:1px solid #55524d;"></div><div style="flex:1;border-right:1px solid #55524d;"></div><div style="flex:1;"></div></div><div style="display:flex;height:7px;"><div style="flex:1;border-right:1px solid #e6e1d6;border-top:1px solid #e6e1d6;"></div><div style="flex:1;border-right:1px solid #e6e1d6;border-top:1px solid #e6e1d6;"></div><div style="flex:1;border-top:1px solid #e6e1d6;"></div></div></div></div>
+      <h4>表格</h4><span class="g-en">Table / Data Grid</span>
+      <p class="g-use">结构化数据按行和列展示，支持排序、筛选。后台系统的核心组件。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#a0522d,#d97b4f);"></div></div>
+      <h4>头像</h4><span class="g-en">Avatar</span>
+      <p class="g-use">圆形人像/Logo。多个头像叠放 = Avatar Group，表示"多个参与者"。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="position:relative;"><div class="d cir" style="width:18px;height:18px;"></div><div style="position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;background:#b3402e;border-radius:7px;color:#fff;font-size:8px;display:flex;align-items:center;justify-content:center;padding:0 3px;">3</div></div></div>
+      <h4>徽章</h4><span class="g-en">Badge</span>
+      <p class="g-use">附在图标/头像角上的小圆点或数字：未读数、在线状态。</p>
+      <p class="g-warn">⚠ Badge 显示"计数/状态"，Tag/Chip 是"分类标签"。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:4px;"><div style="padding:2px 8px;border-radius:9px;background:#f5e9e0;color:#a0522d;font-size:9px;font-weight:700;">前端</div><div style="padding:2px 8px;border-radius:9px;background:#e6f2ea;color:#2e7d4f;font-size:9px;font-weight:700;">设计</div></div></div>
+      <h4>标签</h4><span class="g-en">Tag / Chip</span>
+      <p class="g-use">胶囊形小标签，标注分类、属性、筛选条件。可删除的叫 Chip（含 ×）。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="position:relative;"><div class="d t" style="width:34px;"></div><div style="position:absolute;bottom:calc(100% + 3px);left:6px;background:#3a362f;color:#fff;font-size:8px;padding:3px 6px;border-radius:4px;white-space:nowrap;">提示文字</div></div></div>
+      <h4>文字提示</h4><span class="g-en">Tooltip</span>
+      <p class="g-use">悬停（hover）时出现的小黑框，解释图标含义。移动端没有 hover，慎用。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:64%;display:flex;flex-direction:column;gap:5px;"><div style="display:flex;align-items:center;gap:4px;"><span style="font-size:8px;color:#a09a8d;">65%</span><div style="flex:1;height:7px;border-radius:4px;background:#e6e1d6;overflow:hidden;"><div style="width:65%;height:100%;background:#a0522d;"></div></div></div></div></div>
+      <h4>进度条</h4><span class="g-en">Progress Bar</span>
+      <p class="g-use">任务完成度。进度未知时用转圈的 Spinner（不定进度）。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:70%;display:flex;flex-direction:column;gap:5px;padding:6px;border:1px solid #e6e1d6;border-radius:6px;background:linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%);background-size:200% 100%;"><div class="b t" style="width:55%;"></div><div class="b t" style="width:85%;"></div></div></div>
+      <h4>骨架屏</h4><span class="g-en">Skeleton</span>
+      <p class="g-use">加载中时的灰色占位形状，比转圈体验好——让用户预知内容结构。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:70%;border:1.5px solid #c9c3b6;border-radius:6px;overflow:hidden;height:26px;"><div style="height:14px;background:#ddd8ce;"></div><div style="padding:3px 4px;"><div class="ln" style="width:70%;"></div></div></div></div>
+      <h4>媒体卡片</h4><span class="g-en">Media Card</span>
+      <p class="g-use">图上文下的卡片，电商/博客标配。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:4px;align-items:center;"><div style="width:12px;height:20px;background:#ddd8ce;border-radius:3px;"></div><div class="d" style="width:22px;height:26px;background:#a0522d;border-radius:3px;"></div><div style="width:12px;height:20px;background:#ddd8ce;border-radius:3px;"></div></div></div>
+      <h4>轮播</h4><span class="g-en">Carousel</span>
+      <p class="g-use">横向滑动切换的多张卡片/图片。左右有箭头，底部有指示点。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:70%;border:1.5px solid #c9c3b6;border-radius:6px;overflow:hidden;"><div style="display:flex;align-items:center;gap:4px;padding:4px 5px;"><span style="font-size:8px;color:#a0522d;">▸</span><div class="ln" style="flex:1;"></div></div><div style="display:flex;align-items:center;gap:4px;padding:4px 5px;border-top:1px solid #e6e1d6;"><span style="font-size:8px;color:#a09a8d;">▾</span><div class="ln" style="flex:1;"></div></div></div></div>
+      <h4>折叠面板</h4><span class="g-en">Accordion</span>
+      <p class="g-use">点击标题展开/收起内容块。FAQ 页标配，节省纵向空间。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:5px;width:78%;"><div style="flex:1;border:1.5px solid #c9c3b6;border-radius:5px;padding:5px;"><div class="ln" style="width:60%;"></div><div class="d t" style="width:40%;margin-top:3px;"></div></div><div style="flex:1;border:1.5px solid #c9c3b6;border-radius:5px;padding:5px;"><div class="ln" style="width:60%;"></div><div class="b t" style="width:40%;margin-top:3px;"></div></div></div></div>
+      <h4>统计卡</h4><span class="g-en">Stat Card / KPI</span>
+      <p class="g-use">大数字 + 标签 + 趋势的卡片组，仪表盘第一屏常客。</p>
+    </div>
+  </div>
+
+  <!-- ================= 反馈 ================= -->
+  <h2>五、按钮与反馈 Feedback</h2>
+  <div class="g-grid">
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;gap:5px;align-items:center;"><div class="d" style="width:44px;height:18px;border-radius:5px;"></div><div style="width:44px;height:18px;border-radius:5px;border:1.5px solid #c9c3b6;"></div><div style="width:44px;height:18px;border-radius:5px;background:transparent;"></div></div></div>
+      <h4>按钮（三档）</h4><span class="g-en">Button: Primary / Secondary / Ghost</span>
+      <p class="g-use">实色 = 主操作（一屏一个）；描边 = 次操作；纯文字 = 第三档。危险操作用 Danger（红）变体。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:#3a362f;color:#fff;font-size:8px;padding:4px 10px;border-radius:6px;white-space:nowrap;">✓ 已保存</div></div>
+      <h4>轻提示</h4><span class="g-en">Toast / Snackbar</span>
+      <p class="g-use">角落弹出、自动消失的小条，反馈"操作成功"。不打断用户。</p>
+      <p class="g-warn">⚠ 自动消失的是 Toast；需要用户点掉的是 Alert；挡住全屏的是 Modal。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:80%;background:#f8e9e6;border:1px solid #e8b8ae;border-radius:6px;padding:5px 7px;display:flex;gap:4px;align-items:flex-start;"><span style="color:#b3402e;font-size:9px;">⚠</span><div><div class="ln" style="width:52px;background:#d99a8e;"></div><div class="ln" style="width:38px;background:#e8c2b9;margin-top:3px;"></div></div></div></div>
+      <h4>警告条</h4><span class="g-en">Alert / Banner</span>
+      <p class="g-use">嵌在页面流里的横幅提示：错误、警告、重要通知。有 info/success/warning/error 四种情绪色。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="position:absolute;inset:6px;background:rgba(58,54,47,.35);display:flex;align-items:center;justify-content:center;"><div style="width:58%;background:#fff;border-radius:6px;padding:6px;box-shadow:0 4px 10px rgba(0,0,0,.2);"><div class="ln" style="width:55%;"></div><div class="ln" style="width:85%;margin-top:3px;"></div><div style="display:flex;gap:3px;margin-top:5px;justify-content:flex-end;"><div class="d" style="width:20px;height:8px;border-radius:3px;"></div><div style="width:20px;height:8px;border:1px solid #c9c3b6;border-radius:3px;"></div></div></div></div></div>
+      <h4>模态框</h4><span class="g-en">Modal / Dialog</span>
+      <p class="g-use">遮罩 + 居中浮层，强制用户先处理再继续。确认删除、表单提交。</p>
+      <p class="g-warn">⚠ 别滥用：AI 很爱弹 Modal，每屏最多容忍一个。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="position:absolute;inset:6px;background:rgba(58,54,47,.35);display:flex;justify-content:flex-end;"><div style="width:44%;background:#fff;height:100%;border-radius:6px 0 0 6px;padding:6px;"><div class="ln" style="width:55%;"></div><div class="ln" style="width:80%;margin-top:4px;"></div></div></div></div>
+      <h4>抽屉</h4><span class="g-en">Drawer / Sheet</span>
+      <p class="g-use">从屏幕边缘滑入的面板（右/下为主），比 Modal 温和。移动端底部滑出的叫 Bottom Sheet。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="position:relative;"><div style="width:56px;background:#fff;border:1px solid #ddd8ce;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.12);padding:4px;display:flex;flex-direction:column;gap:3px;"><div class="ln" style="width:80%;"></div><div class="ln" style="width:65%;"></div><div class="ln" style="width:72%;"></div></div></div></div>
+      <h4>气泡卡</h4><span class="g-en">Popover</span>
+      <p class="g-use">点击触发的小浮层，可包含富内容（表单、卡片）。Tooltip 只放文字，Popover 放任何东西。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="width:16px;height:16px;border:2.5px solid #ddd8ce;border-top-color:#a0522d;border-radius:50%;"></div></div>
+      <h4>加载指示</h4><span class="g-en">Spinner / Loading</span>
+      <p class="g-use">转圈 = 不定时长加载。超过 1 秒的加载应换 Skeleton；超过 10 秒应显示进度条。</p>
+    </div>
+    <div class="g-card">
+      <div class="g-viz"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:16px;height:16px;border:1.5px dashed #c9c3b6;border-radius:4px;"></div><div class="ln" style="width:44px;"></div><div class="d" style="width:30px;height:9px;border-radius:3px;"></div></div></div>
+      <h4>空状态</h4><span class="g-en">Empty State</span>
+      <p class="g-use">列表无数据时的插画 + 说明 + 行动按钮。AI 极易遗漏此状态，记得主动要求。</p>
+    </div>
+  </div>
+
+  <h2>高频混淆对（AI 最容易选错的）</h2>
+  <div class="note">
+    <strong>Modal vs Drawer vs Popover</strong> —— 全屏必须处理 → Modal；从边缘滑入的辅助面板 → Drawer；挂在触发元素旁的小浮层 → Popover。<br><br>
+    <strong>Toast vs Alert</strong> —— 操作结果、自动消失、不打断 → Toast；页面内常驻、需要用户看到并处理 → Alert。<br><br>
+    <strong>Select vs Dropdown Menu vs Combobox</strong> —— 选一个值 → Select；执行一个动作 → Dropdown Menu；可选可输入（搜索选择）→ Combobox。<br><br>
+    <strong>Tag vs Badge</strong> —— 分类/属性标注 → Tag；计数/状态小点 → Badge。<br><br>
+    <strong>Skeleton vs Spinner vs Progress Bar</strong> —— 已知布局的内容加载 → Skeleton；不定时长 → Spinner；可计算进度 → Progress Bar。
+  </div>
+
+  <h2>给 AI 的组件指令示例</h2>
+  <div class="note note--ai">
+    <p style="margin:0 0 0.6rem">用标准名词替换模糊描述：</p>
+    <pre><code>❌ "保存成功后给个提示"
+✅ "Show a Toast at the bottom center: '✓ 已保存', auto-dismiss after 2s"
+
+❌ "点删除弹个框确认一下"
+✅ "Clicking delete opens a confirmation Modal with title '确认删除?',
+    a danger primary button '删除' and secondary '取消'"
+
+❌ "加载的时候别白屏"
+✅ "While loading, show a Skeleton layout matching the final card grid
+    (3 columns), not a centered Spinner"</code></pre>
+  </div>
+
+  <div class="lesson-footer">
+    <p><strong>词源：</strong>命名以 Material Design 3 与 shadcn/ui 的组件名为准<span class="cite">[<a href="https://m3.material.io/components">M3 Components</a> · <a href="https://ui.shadcn.com/docs/components/accordion">shadcn/ui</a>]</span>，两者是当前 AI 编码工具（v0、Cursor 等）最熟悉的词汇体系。</p>
+    <div class="nav-links">
+      <a href="../lessons/0002-ui-component-vocabulary.html">← 第 2 课：看图识名</a>
+      <a href="../reference/ui-diagnostic-checklist.html">R01 · 五轴诊断清单 →</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

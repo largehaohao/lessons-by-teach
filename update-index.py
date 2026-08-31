@@ -10,6 +10,8 @@ COURSES = [
     ("agent", "Agent 原理课", "从受控循环到权限边界，理解工程化 Agent 的核心。", "#ef6c57"),
     ("matt-skills", "Matt Pocock Skills", "从生态地图到独立写作，学会自己写 skill。", "#0ea5e9"),
     ("superpowers", "Superpowers", "认识并高效使用 Superpowers 技能系统。", "#6366f1"),
+    ("frontend", "前端指挥课", "从网页三件套到结构化需求描述，看懂并指挥 AI 做前端。", "#10b981"),
+    ("UI", "UI 设计基础", "学会设计的诊断语言，让 AI 产出的界面更好看。", "#ec4899"),
 ]
 
 
@@ -35,8 +37,9 @@ def course_html(name: str, label: str, blurb: str, color: str) -> str:
             f'<span class="arrow">→</span></a></li>'
         )
     dots = f'<span class="dot" style="background:{color}"></span>'
+    slug = name.lower()
     return (
-        f'    <section class="course course-{name}">\n'
+        f'    <section class="course course-{slug}">\n'
         f"      <h2>{dots}{label}</h2>\n"
         f"      <p>{blurb}</p>\n"
         f'      <ol class="list">\n'
@@ -153,12 +156,16 @@ CSS = """    :root {
     .arrow { margin-left: auto; color: var(--ink-soft); font-size: 15px; transition: transform 0.15s ease; }
     ol.list a:hover .arrow { transform: translateX(3px); }
     .course-agent .num { --accent: #ef6c57; --accent-soft: #fdeeea; }
-    .course-matt .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
+    .course-matt-skills .num { --accent: #0ea5e9; --accent-soft: #e6f5fd; }
     .course-superpowers .num { --accent: #6366f1; --accent-soft: #eef2ff; }
+    .course-frontend .num { --accent: #10b981; --accent-soft: #e7f7f0; }
+    .course-ui .num { --accent: #ec4899; --accent-soft: #fdeef5; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
-      .course-matt .num { background: #102b3a; color: #5cc4f2; }
+      .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
       .course-superpowers .num { background: #23233a; color: #8b8ff5; }
+      .course-frontend .num { background: #10301f; color: #34d399; }
+      .course-ui .num { background: #33172a; color: #f472b6; }
     }
     section.course.closed ol.list { display: none; }
     .prog {
@@ -233,7 +240,7 @@ def build() -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="三门 AI 技能课程的学习索引。">
+  <meta name="description" content="{len(COURSES)} 门 AI 技能课程的学习索引。">
   <title>学习索引</title>
   <style>
 {CSS}
@@ -243,7 +250,7 @@ def build() -> str:
   <div class="wrap">
     <header class="site">
       <h1>学习索引</h1>
-      <p>三门课程的课程笔记，按课程分组。</p>
+      <p>{len(COURSES)} 门课程的课程笔记，按课程分组。</p>
       <div class="stats">
         <span>{len(COURSES)} 门课程</span>
         <span>{total} 课</span>
@@ -264,7 +271,8 @@ def build() -> str:
 def main() -> None:
     out = ROOT / "index.html"
     out.write_text(build(), encoding="utf-8")
-    print(f"regenerated {out} ({sum(1 for _ in (ROOT / 'agent' / 'lessons').glob('*.html')) + sum(1 for _ in (ROOT / 'matt-skills' / 'lessons').glob('*.html')) + sum(1 for _ in (ROOT / 'superpowers' / 'lessons').glob('*.html'))} lessons)")
+    total = sum(len(list((ROOT / name / "lessons").glob("*.html"))) for name, *_ in COURSES)
+    print(f"regenerated {out} ({total} lessons across {len(COURSES)} courses)")
 
 
 if __name__ == "__main__":

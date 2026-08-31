@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 3 课 · 间距系统：8pt 的数学</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .l3-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; width:100%; max-width:400px; margin:0 auto; }
+  .l3-card--bad { padding:7px; }
+  .l3-card--bad .l3-title { font-size:13px; font-weight:700; color:#111827; margin:0 0 2px; }
+  .l3-card--bad .l3-row { display:flex; justify-content:space-between; align-items:center; padding:3px 2px; margin:2px 0; background:#f9fafb; border-radius:4px; font-size:12px; }
+  .l3-card--bad .l3-btn { margin:3px 0 0; width:100%; border:none; border-radius:6px; padding:6px 0; background:#111827; color:#fff; font-size:12px; }
+  .l3-card--good { padding:24px; }
+  .l3-card--good .l3-title { font-size:15px; font-weight:700; color:#111827; margin:0 0 16px; }
+  .l3-card--good .l3-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; font-size:14px; }
+  .l3-card--good .l3-row + .l3-row { border-top:1px solid #f3f4f6; }
+  .l3-card--good .l3-btn { margin-top:16px; width:100%; border:none; border-radius:8px; padding:10px 0; background:#111827; color:#fff; font-size:14px; font-weight:600; }
+
+  .l3-scale { display:flex; align-items:flex-end; gap:8px; margin:1.5rem 0; }
+  .l3-scale div { background:var(--accent); border-radius:3px 3px 0 0; flex:1; display:flex; justify-content:center; }
+  .l3-scale span { font-family:"SF Mono",Menlo,monospace; font-size:0.72rem; color:var(--ink-soft); margin-top:0.4rem; }
+</style>
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+<main>
+  <p class="kicker">Lesson 003 · 间距</p>
+  <h1>间距系统：8pt 的数学</h1>
+  <p class="subtitle">把"感觉挤不挤"变成一张只有 8 个值的固定菜单</p>
+
+  <h2>先看一组对照</h2>
+  <p>同样的设置卡片，左版拥挤窒息、右版透气舒展。差的不是天赋，是一套<strong>数值系统</strong>：</p>
+
+  <div class="demo" data-demo="bad">
+    <div class="demo__canvas">
+      <div class="demo__panel" data-panel="bad">
+        <div class="l3-card l3-card--bad">
+          <p class="l3-title">账户设置</p>
+          <div class="l3-row"><span>邮箱</span><span>zhang@example.com</span></div>
+          <div class="l3-row"><span>手机</span><span>138****0000</span></div>
+          <div class="l3-row"><span>通知</span><span>已开启</span></div>
+          <button class="l3-btn">保存修改</button>
+        </div>
+      </div>
+      <div class="demo__panel demo__canvas--good" data-panel="good" hidden>
+        <div class="l3-card l3-card--good">
+          <p class="l3-title">账户设置</p>
+          <div class="l3-row"><span>邮箱</span><span style="color:#6b7280">zhang@example.com</span></div>
+          <div class="l3-row"><span>手机</span><span style="color:#6b7280">138****0000</span></div>
+          <div class="l3-row"><span>通知</span><span style="color:#6b7280">已开启</span></div>
+          <button class="l3-btn">保存修改</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo__toggle">
+      <button data-show="bad" class="is-active">改前 · 3px 随机值</button>
+      <button data-show="good">改后 · 8pt 系统</button>
+    </div>
+  </div>
+
+  <div class="quiz" data-quiz='{"n":"Q1 · 测一测","q":"改后版本「更透气」的根本原因是什么？","answers":["元素之间留白充足","使用了更大的正文字","采用了圆角和投影效"],"right":0,"whyRight":"对。行距 8px、内边距 24px、按钮上留 16px——所有间隙成倍放大且彼此成比例，界面立刻有了呼吸感。","whyWrong":"字号只从 12 升到 14（幅度很小），圆角和阴影在两版里几乎一样。真正改变观感的是间距：内边距从 7px 到 24px，是三倍的差异。"}'></div>
+
+  <h2>8pt 系统：一张 8 值菜单</h2>
+  <p>专业界面里所有间距（margin / padding / gap）都从固定阶梯里取值：<em class="term">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64</em>。为什么是 8？</p>
+  <ul>
+    <li><strong>屏幕都是 8 的倍数</strong>渲染，8pt 保证了像素完美对齐，不出现半像素模糊<span class="cite">[<a href="https://spec.fm/specifics/8-pt-grid">8-Point Grid</a>]</span></li>
+    <li><strong>选择越少，越快越一致</strong>——"这里用 16 还是 24" 永远比 "这里用 17 还是 19" 高效<span class="cite">[<a href="https://www.refactoringui.com/">Refactoring UI</a>]</span></li>
+    <li>12px 是唯一的官方半步（= 8 × 1.5），给紧凑场景用</li>
+  </ul>
+
+  <div class="l3-scale">
+    <div style="height:10px"><span>4</span></div>
+    <div style="height:18px"><span>8</span></div>
+    <div style="height:26px"><span>12</span></div>
+    <div style="height:34px"><span>16</span></div>
+    <div style="height:46px"><span>24</span></div>
+    <div style="height:58px"><span>32</span></div>
+    <div style="height:74px"><span>48</span></div>
+    <div style="height:90px"><span>64</span></div>
+  </div>
+
+  <h2>间距是分组手段</h2>
+  <p>这条原则比阶梯本身更重要：<strong>用户靠距离读结构</strong>。相关的元素要靠近（8px），无关的元素要远离（24px+）。这源自格式塔心理学的「接近性原则」<span class="cite">[<a href="https://lawsofux.com/law-of-proximity/">Laws of UX · Law of Proximity</a>]</span>：</p>
+
+  <div class="quiz" data-quiz='{"n":"Q2 · 测一测","q":"把「标签」和「值」放近、和别的行离远，遵循的原则是？","answers":["相关性表达在距离里","视觉平衡的对称原则","减少颜色对比的需要"],"right":0,"whyRight":"对。接近性原则（Law of Proximity）：距离本身就是分组语言，用户不需要边框也能读出「哪些是一伙的」。","whyWrong":"对称和颜色在这里都不是主角。把相关的行用大间距拆开、无关的行挤在一起，即使不画任何边框，用户也会把它们读错组——距离错了，结构就错了。"}'></div>
+
+  <h2>组件间距配方</h2>
+  <div class="note note--key">
+    <strong>卡片：</strong>内边距 24px；标题↔正文 8px；正文↔按钮 16px<br>
+    <strong>表单：</strong>字段之间 16–24px；标签↔输入框 4–8px<br>
+    <strong>页面区块：</strong>之间 48–64px（这是新手最常犯错的——区块之间留白永远比你以为的要大）<br>
+    <strong>按钮：</strong>内边距竖 8px 横 16px；图标↔文字 8px
+  </div>
+
+  <h2>翻译成 AI 指令</h2>
+  <div class="note note--ai">
+    <pre><code>Use an 8pt spacing system (4/8/12/16/24/32/48/64). Card padding 24px,
+section spacing 48px, form field gaps 16px. Group related items with
+8px gaps, separate unrelated sections with 24px+. No arbitrary values.</code></pre>
+  </div>
+
+  <h2>本课作业（10 分钟）</h2>
+  <div class="note">
+    打开 <a href="../reference/spacing-cheatsheet.html">R03 间距速查表</a>对照，然后：找出你最近一个 AI 生成的页面，用浏览器 DevTools 检查（右键 → 检查）5 处间距值。数一数有几个值<strong>不在</strong> 4/8/12/16/24/32/48/64 里，把清单和截图发给我。
+  </div>
+
+  <h2>本课主资源</h2>
+  <div class="note">
+    <strong>《Refactoring UI》</strong>「Start with too much whitespace」一节 + <a href="https://lawsofux.com/law-of-proximity/">Law of Proximity</a>（3 分钟）。记住口诀：<strong>先给足空间，再逐级收紧</strong>。
+  </div>
+
+  <div class="ask-me">
+    <strong>有哪里不明白？直接问你的老师。</strong>比如："为什么区块之间要 48px 这么夸张？""padding 和 margin 到底怎么选？"——做作业时发现的任何诡异间距值也欢迎拿来讨论。
+  </div>
+
+  <div class="lesson-footer">
+    <div class="nav-links">
+      <a href="../lessons/0002-ui-component-vocabulary.html">← 第 2 课 · 看图识名</a>
+      <a href="../reference/spacing-cheatsheet.html">R03 · 8pt 速查表 →</a>
+    </div>
+  </div>
+</main>
+<script src="../assets/widgets.js"></script>
+</body>
+</html>

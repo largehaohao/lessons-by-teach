@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第一课: 网页三件套 — AI 到底在给你生成什么</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+  <div class="wrap">
+    <div class="lesson-head">
+      <p class="kicker">Lesson 01</p>
+      <h1>网页三件套 — AI 到底在给你生成什么</h1>
+      <p class="deck">学完这一课, 你打开任何一个 AI 生成的前端文件, 都能认出 HTML / CSS / JS 各自负责什么, 并理解浏览器为什么把它们变成画面。</p>
+      <p class="meta">前置: 有编程经验即可 · 约 15 分钟 · 配套: <a href="../reference/glossary.html">术语表</a></p>
+    </div>
+
+    <h2>核心洞察: AI 交付的不是图片, 是代码</h2>
+
+    <p>你对 AI 说「给我做一个登录页」, 它最终交付的<strong>不是</strong>一张图, 而是三种(种)文件。浏览器拿到这些文件, 把它们「翻译」成你在屏幕上看到的画面。</p>
+
+    <p>你是程序员, 这个类比会很有用: 就像写后端时, 请求最终返回的是一段文本/JSON —— 浏览器就是那个把代码变成画面的<strong>运行时</strong>。它就是你前端的「操作系统」。</p>
+
+    <div class="key-takeaway">
+      <span class="label">关键认知</span>
+      <p>前端开发的本质 = 写三种代码, 交给一个解释器(浏览器)执行。框架只是帮你把这三种代码组织得更好。</p>
+    </div>
+
+    <h2>三件套: 骨头、皮肤、肌肉</h2>
+
+    <p>用你已经会的编程概念来类比:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>技术</th>
+          <th>类比</th>
+          <th>职责</th>
+          <th>代码长什么样</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HTML</strong></td>
+          <td>数据结构</td>
+          <td>「有什么」: 内容 + 结构</td>
+          <td><code>&lt;button class="btn"&gt;登录&lt;/button&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>CSS</strong></td>
+          <td>样式表</td>
+          <td>「长什么样」: 颜色、大小、布局</td>
+          <td><code>.btn { background: blue; }</code></td>
+        </tr>
+        <tr>
+          <td><strong>JS</strong></td>
+          <td>逻辑</td>
+          <td>「做什么」: 交互、事件、数据</td>
+          <td><code>btn.onclick = () =&gt; { ... }</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>一个「应用」需要三者配合。而三者的分工, 恰恰是你读 AI 生成的代码时第一眼要判断的事。</p>
+
+    <h2>DOM — 前端最重要的一个概念</h2>
+
+    <p>浏览器读入 HTML 后, 会把它解析成一棵<strong>树</strong>, 叫 <strong>DOM</strong>(Document Object Model, 文档对象模型)。</p>
+
+<pre><code>&lt;div&gt;
+  &lt;h1&gt;标题&lt;/h1&gt;
+  &lt;button&gt;点我&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+
+    <p>会解析成这棵树:</p>
+
+<pre><code>div            ← 根节点
+├── h1 "标题"
+└── button "点我"</code></pre>
+
+    <div class="callout">
+      <span class="label">为什么这决定一切</span>
+      <p>前端所有事情的基石就是这棵树:<strong>JS 的本质 = 读取和修改这棵树</strong>。用户点了按钮 → JS 改树的某个节点 → 浏览器重绘。</p>
+    </div>
+
+    <h2>浏览器渲染流程</h2>
+
+<pre><code>HTML ──解析──▶ DOM 树 ─┐
+                       ├──▶ 渲染树 → 布局 → 绘制 → 你看到的页面
+CSS  ──解析──▶ 样式规则 ┘</code></pre>
+
+    <ul>
+      <li><strong>解析</strong>: 浏览器把 HTML/CSS 文本变成结构化数据(HTML→DOM 树)</li>
+      <li><strong>布局</strong>: 计算每个元素在屏幕上的位置和大小</li>
+      <li><strong>绘制</strong>: 真正把像素画出来</li>
+    </ul>
+
+    <h2>实战: 读一段 AI 生成的代码</h2>
+
+    <p>假设你让 AI「做一个红色按钮, 点了显示问候」, 它可能交付这段(极简版):</p>
+
+<pre><code>&lt;!-- HTML: 结构 —— 声明页面有什么元素 --&gt;
+&lt;button id="greet"&gt;你好&lt;/button&gt;
+
+&lt;!-- CSS: 表现 —— 声明元素长什么样 --&gt;
+&lt;style&gt;
+  #greet { background: red; color: white; }
+&lt;/style&gt;
+
+&lt;!-- JS: 行为 —— 声明点按钮后发生什么 --&gt;
+&lt;script&gt;
+  document.getElementById("greet").onclick = function () {
+    alert("你好, 世界!");
+  };
+&lt;/script&gt;</code></pre>
+
+    <p>用三件套视角拆解:</p>
+    <ul>
+      <li><code>&lt;button id="greet"&gt;</code> —— HTML, 告诉浏览器「有一个按钮」</li>
+      <li><code>#greet { background: red; }</code> —— CSS, 告诉浏览器「按钮是红的」</li>
+      <li><code>onclick = ...</code> —— JS, 告诉浏览器「点击时弹窗」</li>
+    </ul>
+
+    <p>注意上面 JS 里的 <code>getElementById</code>: 这就是「操作 DOM 树」的直观例子 —— 找到树上的一个节点, 给它挂上行为。</p>
+
+    <h2>为什么这与框架有关</h2>
+
+    <p>记住一个关键事实:<strong>在复杂应用里, 手写 JS 直接操作 DOM 是灾难</strong> —— 代码混乱、性能差、极易出错。</p>
+
+    <p>React 和 Vue 之所以存在, 就是为了解决「如何优雅地更新这棵树」。你不再直接操作 DOM, 而是<strong>声明界面应该长什么样</strong>, 框架帮你算出怎么改树、并高效地改。</p>
+
+    <p>这就是下一课的主题: 从「一个页面」到「一个应用」, 为什么需要框架。</p>
+
+    <h2>练习</h2>
+
+    <div class="quiz" data-json='{
+      "title": "小测验(答案无所谓对错, 重在回忆)",
+      "questions": [
+        {
+          "q": "浏览器读入 HTML 后生成的数据结构叫什么?",
+          "options": ["文档对象模型", "层叠样式规则", "浏览器渲染树", "页面像素图层"],
+          "answer": 0,
+          "explain": "DOM(Document Object Model)。CSS 是样式表, 渲染树是 DOM+样式结合后的产物, 像素层是绘制阶段的东西。"
+        },
+        {
+          "q": "点击「购买」按钮后弹出确认框, 这段行为属于?",
+          "options": ["HTML 结构", "CSS 表现", "JS 行为", "浏览器缓存"],
+          "answer": 2,
+          "explain": "凡是「用户操作后发生的事」都是 JS 的职责。HTML 负责有什么, CSS 负责长什么样。"
+        },
+        {
+          "q": "把按钮背景改成绿色, 应该修改?",
+          "options": ["HTML 结构", "CSS 表现", "JS 行为", "DOM 属性"],
+          "answer": 1,
+          "explain": "颜色、大小、布局都属于表现层 CSS。注意: 也可以用 JS 改, 但「改什么代码」的正解是 CSS。"
+        },
+        {
+          "q": "让 AI 生成「一个可点击的按钮」, 最少需要哪两种技术配合?",
+          "options": ["HTML+JS", "CSS+HTML", "JS+CSS", "仅需要JS"],
+          "answer": 0,
+          "explain": "HTML 提供按钮本身(结构), JS 提供点击行为。CSS 只负责好不好看, 可选项。"
+        },
+        {
+          "q": "浏览器渲染流程中, 计算每个元素位置和大小的是?",
+          "options": ["布局", "绘制", "解析", "绑定"],
+          "answer": 0,
+          "explain": "布局(layout)算位置和尺寸, 绘制(paint)才真正画像素。解析是把文本变成结构。"
+        }
+      ]
+    }'></div>
+
+    <h2>动手任务(真实世界, 5 分钟)</h2>
+
+    <ol>
+      <li>打开任意一个网页(比如 react.dev)</li>
+      <li>按 <code>Cmd + Option + I</code>(Mac) 打开浏览器开发者工具, 点 <strong>Elements</strong> 标签</li>
+      <li>你看到的这棵树, 就是 DOM —— 浏览器视角下的页面</li>
+      <li>双击随便改一个文字, 页面立刻变化 —— 你刚手动「操作了 DOM」</li>
+      <li>找一段 AI 生成的 HTML(或本课的示例), 用「骨头 / 皮肤 / 肌肉」视角拆解</li>
+    </ol>
+
+    <div class="lesson-foot">
+      <p class="ask"><strong>有疑问?</strong> 直接问我 —— 我是你的老师。比如「虚拟 DOM 和 DOM 什么关系?」「为什么 AI 给我的文件长得跟这个不一样?」都是好问题, 后面课程都会覆盖。</p>
+      <p>推荐阅读(主参考): <a href="https://developer.mozilla.org/zh-CN/docs/Learn/HTML/Introduction_to_HTML" target="_blank" rel="noopener">MDN: HTML 入门</a> · 动手玩 DOM: <a href="https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Client-side_web_APIs/Manipulating_documents" target="_blank" rel="noopener">MDN: Manipulating documents</a></p>
+      <div class="nav-links">
+        <span>← 没有上一课</span>
+        <a href="0002-why-frameworks.html">第二课: 为什么需要框架 →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/quiz.js"></script>
+</body>
+</html>

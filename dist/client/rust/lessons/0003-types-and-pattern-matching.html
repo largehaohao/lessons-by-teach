@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 3 课 · 类型系统</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0003</span>
+  <h1>类型系统：struct、enum、Option、Result</h1>
+  <p class="lede">C++ 的类型系统是「类和指针」，Rust 的是「结构体、带数据的枚举、模式匹配」。后者能表达的东西多得多——代价是你（和 AI）得学会用 match 说话。</p>
+</div>
+
+<h2>struct：和 C/C++ 几乎一样</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">struct</span> <span class="t">User</span> {
+    name: <span class="t">String</span>,
+    age: <span class="t">u8</span>,
+}
+
+<span class="k">impl</span> <span class="t">User</span> {
+    <span class="k">fn</span> <span class="f">greet</span>(<span class="k">&amp;</span>self) -&gt; <span class="t">String</span> {
+        <span class="t">format!</span>(<span class="s">"你好，{}"</span>, self.name)
+    }
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> u = <span class="t">User</span> { name: <span class="t">String</span>::<span class="f">from</span>(<span class="s">"小明"</span>), age: <span class="n">18</span> };
+    <span class="f">println!</span>(<span class="s">"{}"</span>, u.<span class="f">greet</span>());
+}</pre>
+</div>
+<p>对照 C++：<code>struct User</code> ≈ <code>class User</code>；<code>impl</code> 块 ≈ 成员函数定义（<code>&amp;self</code> ≈ <code>const this</code>）。注意两点：</p>
+<ul>
+  <li>字段默认<strong>私有</strong>，跨模块要加 <code>pub</code></li>
+  <li>构造没有「构造函数」——直接写 <code>User { ... }</code> 字面量</li>
+</ul>
+
+<h2>enum：带数据的枚举（和 C 的 enum 完全不是一回事）</h2>
+<p>C 的 <code>enum</code> 只是给整数起名字。Rust 的 <code>enum</code> 每个变体可以<strong>携带不同类型的数据</strong>——相当于 C++ 的 <code>std::variant</code> + 标签：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">enum</span> <span class="t">Message</span> {
+    <span class="f">Quit</span>,                          <span class="c">// 无数据，像 C 的 enum</span>
+    <span class="f">Move</span> { x: <span class="t">i32</span>, y: <span class="t">i32</span> },    <span class="c">// 带两个字段</span>
+    <span class="f">Write</span>(<span class="t">String</span>),                <span class="c">// 带一个 String</span>
+}
+
+<span class="k">fn</span> <span class="f">handle</span>(msg: <span class="t">Message</span>) {
+    <span class="k">match</span> msg {
+        <span class="t">Message</span>::<span class="f">Quit</span> =&gt; <span class="f">println!</span>(<span class="s">"bye"</span>),
+        <span class="t">Message</span>::<span class="f">Move</span> { x, y } =&gt; <span class="f">println!</span>(<span class="s">"move {x},{y}"</span>),
+        <span class="t">Message</span>::<span class="f">Write</span>(text) =&gt; <span class="f">println!</span>(<span class="s">"{text}"</span>),
+    }
+}</pre>
+</div>
+<p>注意 <code>match</code> 的三个分支和 enum 的三个变体<strong>一一对应</strong>。少写一个分支，编译器直接报错（non-exhaustive）——这是 enum + match 组合的杀手锏：<strong>穷尽性检查</strong>。</p>
+
+<blockquote>
+  <span class="tag">AI review 视角</span>
+  <p>AI 写 match 时偶尔漏掉变体，编译器会兜底。但 AI 写的 <code>_ =&gt; ...</code> 通配分支会<strong>吞掉</strong>穷尽性检查——review 时看到裸 <code>_ =&gt;</code>，确认它是不是真的想「其他情况都这样处理」。</p>
+</blockquote>
+
+<h2>Option&lt;T&gt;：没有 null 的世界</h2>
+<p>Rust 没有 <code>null</code>/<code>nullptr</code>。表示「可能有值、可能没有」用 <code>Option&lt;T&gt;</code>：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">find</span>(key: <span class="k">&amp;</span><span class="t">str</span>) -&gt; <span class="t">Option</span>&lt;<span class="t">i32</span>&gt; {
+    <span class="k">if</span> key == <span class="s">"answer"</span> { <span class="t">Some</span>(<span class="n">42</span>) } <span class="k">else</span> { <span class="t">None</span> }
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">match</span> <span class="f">find</span>(<span class="s">"answer"</span>) {
+        <span class="t">Some</span>(v) =&gt; <span class="f">println!</span>(<span class="s">"答案：{v}"</span>),
+        <span class="t">None</span> =&gt; <span class="f">println!</span>(<span class="s">"没有这个键"</span>),
+    }
+}</pre>
+</div>
+<p>C++ 对照：<code>Option&lt;T&gt;</code> ≈ <code>std::optional&lt;T&gt;</code>，但更严格——你不能假装它一定有值。</p>
+<p>只想处理「有值」的情况，用 <code>if let</code>（简化的 match）：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">if let</span> <span class="t">Some</span>(v) = <span class="f">find</span>(<span class="s">"answer"</span>) {
+        <span class="f">println!</span>(<span class="s">"答案：{v}"</span>);
+    }
+}</pre>
+</div>
+
+<h2>Result&lt;T, E&gt;：预览</h2>
+<p>可能出错的返回值用 <code>Result</code>：<code>Ok(T)</code> 或 <code>Err(E)</code>。下一课专门讲，这里先认识长相：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">parse_num</span>(s: <span class="k">&amp;</span><span class="t">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">i32</span>, <span class="t">std</span>::<span class="t">num</span>::<span class="t">ParseIntError</span>&gt; {
+    s.<span class="f">parse</span>()
+}</pre>
+</div>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="Rust 的 enum 相比 C 的 enum 最大的不同是？"
+     data-options='["变体可携带数据", "可以用整数比较", "必须穷尽匹配", "存储更紧凑"]'
+     data-answer="0"
+     data-feedback="Rust enum 每个变体可携带不同类型的数据（≈ C++ variant），C 的 enum 只是整数常量。"></div>
+
+<div class="quiz"
+     data-question="match 少写一个变体的分支，会发生什么？"
+     data-options='["编译器报错", "运行时报错", "自动填默认值", "什么都不发生"]'
+     data-answer="0"
+     data-feedback="match 必须穷尽所有变体，少写编译不过——这是编译期的安全检查。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第三课完成标准</h3>
+  <ul>
+    <li>会写 struct + impl（含 <code>&amp;self</code> 方法）</li>
+    <li>会写带数据的 enum，并用 match 穷尽处理</li>
+    <li>知道 <code>Option</code> 是 <code>Some/None</code>，<code>Result</code> 是 <code>Ok/Err</code>（下一课深入）</li>
+    <li>能用 <code>if let</code> 简化「只关心有值」的情况</li>
+  </ul>
+</div>
+
+<p>下一课处理 Rust 里最日常、也是 AI 代码最常出问题的部分：错误处理。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch05-00-structs.html">The Rust Book 第 5 章</a>（struct）和第 6 章（enum 与 match）。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（struct、enum、Option、match 条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：错误处理</strong> —— Result、? 运算符，以及 review AI 代码的第一条红线：unwrap。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我。</span>
+</div>
+
+</body>
+</html>

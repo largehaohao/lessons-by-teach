@@ -1,7 +1,10 @@
 (function () {
   const KEY = "learn-course-progress";
+  const FOLD_KEY = "learn-course-fold";
   let done = JSON.parse(localStorage.getItem(KEY) || "{}");
   const save = () => localStorage.setItem(KEY, JSON.stringify(done));
+  let fold = JSON.parse(localStorage.getItem(FOLD_KEY) || "{}");
+  const saveFold = () => localStorage.setItem(FOLD_KEY, JSON.stringify(fold));
 
   const totalEl = document.getElementById("total-prog");
   let totalDone = 0;
@@ -18,9 +21,9 @@
     toggle.className = "fold";
     toggle.setAttribute("type", "button");
     toggle.setAttribute("aria-label", "展开或收起本课程");
-    section.querySelector("h2").appendChild(badge, toggle);
+    section.querySelector("h2").append(badge, toggle);
 
-    let userCollapsed = false;
+    const slug = (Array.from(section.classList).find((c) => c.startsWith("course-")) || "").slice(7);
 
     const update = () => {
       const n = hrefs.filter((h) => done[h]).length;
@@ -31,8 +34,10 @@
       });
       badge.textContent = all ? "✓ 全部完成" : `${n}/${hrefs.length} 完成`;
       badge.classList.toggle("complete", all);
-      section.classList.toggle("closed", all || userCollapsed);
-      toggle.textContent = all || userCollapsed ? "展开" : "收起";
+      // 默认收起；只有手动展开过（且未再收起）才保持展开
+      const closed = fold[slug] !== "open";
+      section.classList.toggle("closed", closed);
+      toggle.textContent = closed ? "展开" : "收起";
       totalDone += n;
       totalAll += hrefs.length;
       if (totalEl) totalEl.textContent = `已完成 ${totalDone}/${totalAll}`;
@@ -57,7 +62,8 @@
     });
 
     toggle.addEventListener("click", () => {
-      userCollapsed = !userCollapsed;
+      fold[slug] = section.classList.contains("closed") ? "open" : "closed";
+      saveFold();
       update();
     });
 

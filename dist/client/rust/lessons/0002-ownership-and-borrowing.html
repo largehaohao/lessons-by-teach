@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 2 课 · 所有权与借用</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0002</span>
+  <h1>所有权与借用</h1>
+  <p class="lede">Rust 没有垃圾回收，也没有 C++ 的 delete——它靠编译器在编译期就管好内存。这是 Rust 最核心的概念，也是 review AI 代码时最容易出问题的地方。</p>
+</div>
+
+<h2>为什么这是 review 的重灾区</h2>
+<p>AI 生成 Rust 代码时，最常被借检查器（borrow checker）打回的就是所有权/借用问题。C++ 里这些错误表现为<strong>运行时的悬垂指针和段错误</strong>；Rust 把它们变成了<strong>编译错误</strong>。这意味着：只要你能读懂借检查器的报错，就等于多了一个免费的代码审查员。</p>
+
+<h2>所有权三规则</h2>
+<div class="card">
+  <h3>核心规则</h3>
+  <ul>
+    <li><strong>每个值有且仅有一个所有者</strong>（owner）——一个变量</li>
+    <li>所有者离开作用域时，值被<strong>自动释放</strong>（drop）</li>
+    <li>所有权可以<strong>转移</strong>（move），但永远只有一个所有者</li>
+  </ul>
+</div>
+<p>C++ 对照：这就像 <code>unique_ptr</code>——不允许拷贝，只能移动，析构时自动释放。区别是：Rust 把「移动后旧变量不可用」变成了<strong>编译错误</strong>，而不是运行时才炸。</p>
+
+<h2>move：所有权转移</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> s = <span class="t">String</span>::<span class="f">from</span>(<span class="s">"hello"</span>);
+    <span class="k">let</span> t = s;                <span class="c">// move：所有权从 s 转移到 t</span>
+    <span class="f">println!</span>(<span class="s">"{t}"</span>);          <span class="c">// 可以</span>
+    <span class="c">// println!("{s}");        // 编译错误：s 已被移动，不可再使用</span>
+}</pre>
+</div>
+<p><code>String</code> 的数据在堆上。赋值给 <code>t</code> 不是拷贝（那会复制堆数据），而是<strong>转移所有权</strong>——就像 <code>std::move</code>，但编译器强制你不再碰 <code>s</code>。</p>
+
+<blockquote>
+  <span class="tag">关键区分</span>
+  <p>基本类型（<code>i32</code>、<code>f64</code>、<code>bool</code>、<code>char</code>）是 <code>Copy</code> 的：赋值是<strong>拷贝</strong>，旧变量还能用。而 <code>String</code>、<code>Vec</code>、struct 默认<strong>不是</strong> <code>Copy</code>：赋值是 move。</p>
+</blockquote>
+
+<h2>借用：&amp; 和 &amp;mut</h2>
+<p>函数参数怎么办？把所有权交出去，调用完就没了——太麻烦。所以 Rust 有<strong>借用</strong>：只借不占，用引用传参。</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">takes_ownership</span>(s: <span class="t">String</span>) { <span class="f">println!</span>(<span class="s">"{s}"</span>); }     <span class="c">// 拿走所有权</span>
+<span class="k">fn</span> <span class="f">borrows</span>(s: <span class="t">&amp;</span><span class="t">String</span>) { <span class="f">println!</span>(<span class="s">"{s}"</span>); }          <span class="c">// 只借用（只读）</span>
+<span class="k">fn</span> <span class="f">mutates</span>(s: <span class="t">&amp;mut</span> <span class="t">String</span>) { s.<span class="f">push_str</span>(<span class="s">"!"</span>); }  <span class="c">// 可变借用</span>
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let mut</span> name = <span class="t">String</span>::<span class="f">from</span>(<span class="s">"rust"</span>);
+    <span class="f">mutates</span>(<span class="k">&amp;mut</span> name);
+    <span class="f">borrows</span>(<span class="k">&amp;</span>name);
+    <span class="f">takes_ownership</span>(name);   <span class="c">// 到这里，name 的所有权交出去了</span>
+}</pre>
+</div>
+<p>C++ 对照：<code>&amp;T</code> ≈ <code>const T&amp;</code>，<code>&amp;mut T</code> ≈ <code>T&amp;</code>。区别：Rust 编译器<strong>强制执行</strong>借用规则。</p>
+
+<h2>借用规则（借检查器管的就是这两条）</h2>
+<div class="card">
+  <h3>同一时刻只能二选一</h3>
+  <ul>
+    <li>任意多个<strong>不可变借用</strong> <code>&amp;T</code>（大家都只读，安全）</li>
+    <li><strong>或者</strong>一个<strong>可变借用</strong> <code>&amp;mut T</code>（独占写）</li>
+  </ul>
+</div>
+<p>下面这段代码<strong>编译不过</strong>，报错 E0502：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs · 故意写错</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let mut</span> s = <span class="t">String</span>::<span class="f">from</span>(<span class="s">"hello"</span>);
+    <span class="k">let</span> r = <span class="k">&amp;</span>s;                    <span class="c">// 不可变借用</span>
+    <span class="k">let</span> m = <span class="k">&amp;mut</span> s;                  <span class="c">// ⛔ 编译错误：已有不可变借用</span>
+    <span class="f">println!</span>(<span class="s">"{r}"</span>);
+}</pre>
+</div>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">terminal</span></div>
+<pre><span class="out">error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immutable
+  --&gt; src/main.rs:4:13
+   |
+3  |     let r = &amp;s;
+   |              -- immutable borrow occurs here
+4  |     let m = &amp;mut s;
+   |             ^^^^^^ mutable borrow occurs here
+5  |     println!("{r}");
+   |               -- immutable borrow later used here</span></pre>
+</div>
+<p>这行错误信息信息量很大，拆开看：</p>
+<ul>
+  <li><code>E0502</code>——错误编号，查 <a href="https://doc.rust-lang.org/error-index.html">Compiler Error Index</a> 有详解</li>
+  <li><strong>immutable borrow occurs here</strong>——不可变借用在哪发生</li>
+  <li><strong>mutable borrow occurs here</strong>——冲突的可变借用在哪</li>
+  <li><strong>immutable borrow later used here</strong>——不可变借用「活到」哪一行</li>
+</ul>
+<p>读报错的三步法：先看编号 → 看两个 borrow 位置 → 看谁「活」得最长。修法通常是：缩短借用范围，或改掉其中一个借用。</p>
+
+<blockquote>
+  <span class="tag">好习惯</span>
+  <p>借检查器报错时，<strong>不要猜</strong>。报错信息已经把「哪里借了、哪里冲突、借到哪行」都告诉你了。先读懂，再动手。</p>
+</blockquote>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="下面哪句话是正确的？"
+     data-options='["move 后旧变量仍可用", "Copy 后旧变量仍可用", "两者均仍可用", "两者均不可用"]'
+     data-answer="1"
+     data-feedback="String 赋值是 move（旧变量失效），i32 是 Copy（旧变量仍可用）。所以「Copy 后旧变量仍可用」是对的。"></div>
+
+<div class="quiz"
+     data-question="一个 String 同时被 &amp;s 和 &amp;mut s 借用会怎样？"
+     data-options='["编译报错 E0502", "运行时段错误", "数据自动拷贝", "性能下降而已"]'
+     data-answer="0"
+     data-feedback="借检查器在编译期就拦住：不可变借用和可变借用不能同时存在。这是 Rust 安全的核心保证。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第二课完成标准</h3>
+  <ul>
+    <li>能解释「每个值只有一个所有者」和 move 语义</li>
+    <li>区分 <code>Copy</code> 类型（i32 等）和非 Copy 类型（String、Vec）</li>
+    <li>知道 <code>&amp;T</code> / <code>&amp;mut T</code> 的规则：多个只读 或 一个独占写</li>
+    <li>能读懂 E0502 报错：两个 borrow 的位置和「活到哪一行」</li>
+  </ul>
+</div>
+
+<p>下一课进入类型系统：struct、enum、Option、Result 和 match。这些是 Rust 代码的骨架，也是 AI 代码里最常见的结构。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html">The Rust Book 第 4 章</a>（所有权、引用与借用）——本章是全书最重要的章节。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（所有权、借用、move 等条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：类型系统</strong> —— struct、enum、Option、Result 与 match 模式匹配。
+</div>
+
+<div class="lesson-foot">
+  <span>有问题随时问我。借检查器报错看不懂时，把错误贴给我，我带你拆解。</span>
+</div>
+
+</body>
+</html>

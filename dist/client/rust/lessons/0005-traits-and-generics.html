@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 5 课 · trait 与泛型</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0005</span>
+  <h1>trait 与泛型</h1>
+  <p class="lede">trait 是 Rust 的「接口」，泛型是「模板」。它们组合出 Rust 最优雅的部分——但也是 AI 代码里 <code>#[derive]</code> 和约束写错的高发区。</p>
+</div>
+
+<h2>trait：定义共享行为</h2>
+<p>C++ 里你用抽象基类（<code>virtual</code>）表达「这类东西都能做 X」。Rust 用 trait，区别是：<strong>可以给别人的类型实现 trait</strong>（不用改别人的代码）。</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">trait</span> <span class="t">Shape</span> {
+    <span class="k">fn</span> <span class="f">area</span>(<span class="k">&amp;</span>self) -&gt; <span class="t">f64</span>;
+}
+
+<span class="k">struct</span> <span class="t">Circle</span> { r: <span class="t">f64</span> }
+
+<span class="k">impl</span> <span class="t">Shape</span> <span class="k">for</span> <span class="t">Circle</span> {
+    <span class="k">fn</span> <span class="f">area</span>(<span class="k">&amp;</span>self) -&gt; <span class="t">f64</span> {
+        <span class="n">3.14159</span> * self.r * self.r
+    }
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> c = <span class="t">Circle</span> { r: <span class="n">2.0</span> };
+    <span class="f">println!</span>(<span class="s">"{}"</span>, c.<span class="f">area</span>());
+}</pre>
+</div>
+<p>对照 C++：<code>trait Shape</code> ≈ 抽象基类；<code>impl Shape for Circle</code> ≈ 继承并实现虚函数。但注意<strong>没有继承层级</strong>——trait 之间不能「继承数据」，只有行为组合。这让设计更扁平，也避免了 C++ 的多继承地狱。</p>
+
+<h2>#[derive]：白嫖的 trait 实现</h2>
+<p>很多 trait 有「标准答案」，用 <code>#[derive]</code> 自动生成，不用手写：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="c">// Debug: 可以用 {:?} 打印调试信息</span>
+<span class="c">// Clone: 可以 .clone() 深拷贝</span>
+<span class="c">// PartialEq: 可以 == 比较</span>
+<span class="k">#[derive</span>(<span class="t">Debug</span>, <span class="t">Clone</span>, <span class="t">PartialEq</span>)]
+<span class="k">struct</span> <span class="t">Point</span> {
+    x: <span class="t">i32</span>,
+    y: <span class="t">i32</span>,
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> a = <span class="t">Point</span> { x: <span class="n">1</span>, y: <span class="n">2</span> };
+    <span class="k">let</span> b = a.<span class="f">clone</span>();
+    <span class="f">assert_eq!</span>(a, b);        <span class="c">// 需要 PartialEq + Debug</span>
+    <span class="f">println!</span>(<span class="s">"{a:?}"</span>);      <span class="c">// 需要 Debug</span>
+}</pre>
+</div>
+
+<blockquote>
+  <span class="tag">AI review 视角</span>
+  <p>AI 忘了 derive 时，编译器会报 <code>the trait bound ... is not satisfied</code>。看到这个错，第一反应不是去实现 trait，而是检查 struct 上面有没有 <code>#[derive(...)]</code>。AI 最常见的是少 <code>Debug</code>（导致 <code>assert_eq!</code> 编译失败）。</p>
+</blockquote>
+
+<h2>泛型：模板的 Rust 版</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="c">// T 必须能比较（PartialOrd）且能拷贝（Copy）</span>
+<span class="k">fn</span> <span class="f">largest</span>&lt;<span class="t">T</span>: <span class="t">PartialOrd</span> + <span class="t">Copy</span>&gt;(list: <span class="k">&amp;</span>[<span class="t">T</span>]) -&gt; <span class="t">T</span> {
+    <span class="k">let mut</span> best = list[<span class="n">0</span>];
+    <span class="k">for</span> <span class="k">&amp;</span>item <span class="k">in</span> list {
+        <span class="k">if</span> item &gt; best {
+            best = item;
+        }
+    }
+    best
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">"{}"</span>, <span class="f">largest</span>(<span class="k">&amp;</span>[<span class="n">3</span>, <span class="n">7</span>, <span class="n">2</span>]));
+}</pre>
+</div>
+<p>对照 C++：<code>template&lt;typename T&gt;</code> ≈ <code>&lt;T: PartialOrd + Copy&gt;</code>。区别：Rust 的约束写在签名里（<code>T</code> 必须支持 <code>&gt;</code>），编译器<strong>在编译期</strong>检查调用是否满足——比模板实例化时的报错早、也更友好。</p>
+<p>这个约束叫 <strong>trait bound</strong>。<code>&lt;T: PartialOrd + Copy&gt;</code> 读作「T 必须实现了 PartialOrd 和 Copy」。这是 Rust 文档里最常见的语法之一。</p>
+
+<h2>impl Trait 与 dyn Trait</h2>
+<p>两个高频缩写，看长相：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="c">// impl Trait: 返回「某个实现了 Shape 的类型」，具体类型保密（编译期确定）</span>
+<span class="k">fn</span> <span class="f">make_shape</span>() -&gt; <span class="k">impl</span> <span class="t">Shape</span> {
+    <span class="t">Circle</span> { r: <span class="n">1.0</span> }
+}
+
+<span class="c">// dyn Trait: 运行期的「任意 Shape」，像虚函数表（需要 Box 包装）</span>
+<span class="k">fn</span> <span class="f">print_area</span>(s: <span class="k">&amp;</span><span class="k">dyn</span> <span class="t">Shape</span>) {
+    <span class="f">println!</span>(<span class="s">"{}"</span>, s.<span class="f">area</span>());
+}</pre>
+</div>
+<table>
+  <tr><th>写法</th><th>何时确定类型</th><th>类比 C++</th></tr>
+  <tr><td><code>impl Trait</code></td><td>编译期（静态分发）</td><td>模板 / auto 返回</td></tr>
+  <tr><td><code>dyn Trait</code></td><td>运行期（动态分发）</td><td>虚函数 / 抽象基类指针</td></tr>
+</table>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="assert_eq!(a, b) 编译失败，最可能缺什么？"
+     data-options='["缺 PartialEq", "缺 Eq 与 Ord", "缺 Display", "缺 Default"]'
+     data-answer="0"
+     data-feedback="assert_eq! 需要类型实现 PartialEq（比较）和 Debug（失败时打印）。最常见就是 struct 忘了 #[derive(PartialEq, Debug)]。"></div>
+
+<div class="quiz"
+     data-question="&lt;T: PartialOrd + Copy&gt; 中的 PartialOrd 是什么？"
+     data-options='["类型约束", "内存布局", "变量修饰", "编译器指令"]'
+     data-answer="0"
+     data-feedback="这是 trait bound：要求 T 必须实现了 PartialOrd 和 Copy 这两个 trait，编译器才允许你在 T 上做 > 比较和拷贝。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第五课完成标准</h3>
+  <ul>
+    <li>会定义 trait 并 <code>impl Trait for Type</code></li>
+    <li>知道 <code>#[derive(Debug, Clone, PartialEq)]</code> 各管什么</li>
+    <li>能读懂泛型签名 <code>&lt;T: PartialOrd + Copy&gt;</code>（trait bound）</li>
+    <li>分得清 <code>impl Trait</code>（编译期）和 <code>dyn Trait</code>（运行期）</li>
+  </ul>
+</div>
+
+<p>下一课讲迭代器和闭包——Rust 写数据处理的核心工具，也是 AI 生成的代码里出现频率最高的语法。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch10-00-generics.html">The Rust Book 第 10 章</a>（泛型、trait、生命周期——本章连读）。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（trait、泛型、derive 条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：迭代器与闭包</strong> —— map、filter、collect，AI 代码的日常。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我。</span>
+</div>
+
+</body>
+</html>

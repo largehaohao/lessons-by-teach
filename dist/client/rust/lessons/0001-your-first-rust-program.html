@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 1 课 · 第一个 Rust 程序</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0001</span>
+  <h1>第一个 Rust 程序</h1>
+  <p class="lede">你有 C/C++ 背景，所以这课很短：把「能跑 Rust 的机器」转起来，建立对 Rust 代码的第一直觉。这个骨架就是你以后所有 Rust 项目（包括那个真实项目）的起点。</p>
+</div>
+
+<h2>为什么先学工具链</h2>
+<p>你要 review AI agent 写的 Rust 代码。AI 的代码<strong>必须能编译</strong>才值得看逻辑——Rust 编译器（cargo）就是你的第一道 review 关卡。所以第一步：能建项目、能编译、能运行。</p>
+
+<h2>验证环境</h2>
+<p>你的机器已装好 Rust 1.90（edition 2024）。先确认：</p>
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">terminal</span>
+  </div>
+<pre><span class="c"># 应输出类似 rustc 1.90.0 ...</span>
+<span class="k">rustc</span> --version
+<span class="k">cargo</span> --version</pre>
+</div>
+<p>以后换新机器，用 <a href="https://rustup.rs">rustup.rs</a> 一条命令装好。</p>
+
+<h2>创建项目</h2>
+<p>cargo = CMake + make + 包管理器，三合一。建项目：</p>
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">terminal</span>
+  </div>
+<pre><span class="k">cargo</span> new hello-rust
+<span class="k">cd</span> hello-rust</pre>
+</div>
+<p>生成了两个文件。一个完整 Rust 项目 = 这两样 + 依赖：</p>
+
+<table>
+  <tr><th>文件</th><th>作用</th><th>C++ 对照</th></tr>
+  <tr><td><code>Cargo.toml</code></td><td>项目清单：名字、版本、edition、依赖</td><td>CMakeLists.txt + vcpkg 清单</td></tr>
+  <tr><td><code>src/main.rs</code></td><td>程序入口（可执行文件）</td><td>main.cpp</td></tr>
+  <tr><td><code>Cargo.lock</code></td><td>锁定依赖精确版本（自动生成）</td><td>lockfile</td></tr>
+</table>
+
+<p>看一眼 <code>Cargo.toml</code>：</p>
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">Cargo.toml</span>
+  </div>
+<pre>[package]
+name = <span class="s">"hello-rust"</span>
+version = <span class="s">"0.1.0"</span>
+edition = <span class="s">"2024"</span>        <span class="c"># ← 语言版本，类似 C++20</span>
+
+[dependencies]          <span class="c"># ← AI 写代码时经常在这里加依赖</span></pre>
+</div>
+
+<h2>运行第一个程序</h2>
+<p>cargo 帮你编译并执行：</p>
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">terminal</span>
+  </div>
+<pre><span class="k">cargo</span> run
+<span class="out">   Compiling hello-rust v0.1.0
+    Finished dev profile
+     Running `target/debug/hello-rust`
+Hello, world!</span></pre>
+</div>
+
+<p>几个天天要用的命令：</p>
+<ul>
+  <li><code>cargo build</code> 只编译不运行</li>
+  <li><code>cargo run</code> 编译并运行</li>
+  <li><code>cargo test</code> 跑测试</li>
+  <li><code>cargo add &lt;crate&gt;</code> 加依赖</li>
+  <li><code>cargo clippy</code> 代码检查——<strong>review AI 代码前先跑它</strong></li>
+</ul>
+
+<h2>main.rs 逐行看</h2>
+<p>默认生成的代码：</p>
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">src/main.rs</span>
+  </div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">"Hello, world!"</span>);
+}</pre>
+</div>
+
+<table>
+  <tr><th>Rust</th><th>含义</th><th>C++ 对照</th></tr>
+  <tr><td><code>fn main()</code></td><td>入口函数，无参数</td><td><code>int main()</code></td></tr>
+  <tr><td><code>{ ... }</code></td><td>函数体</td><td>函数体</td></tr>
+  <tr><td><code>println!(...)</code></td><td>宏（注意感叹号）</td><td><code>std::cout &lt;&lt; ...</code></td></tr>
+  <tr><td><code>;</code></td><td>语句结束符</td><td>分号</td></tr>
+</table>
+
+<blockquote>
+  <span class="tag">注意</span>
+  <p><strong><code>!</code> 号表示宏</strong>。<code>println!</code> 是宏，不是普通函数——这是新手和 AI 最容易写错的地方。去掉 <code>!</code>，编译直接报错。</p>
+</blockquote>
+
+<h2>动手改一改</h2>
+<p>把 <code>main.rs</code> 改成下面这样（加变量、加循环），然后 <code>cargo run</code>：</p>
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">src/main.rs</span>
+  </div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> msg = <span class="s">"hello"</span>;            <span class="c">// 声明变量（let）</span>
+    <span class="f">println!</span>(<span class="s">"{msg}!"</span>);           <span class="c">// 字符串插值，像 C++20 std::format</span>
+
+    <span class="k">let mut</span> count = <span class="n">0</span>;            <span class="c">// mut = 可变（默认不可变！）</span>
+    <span class="k">for</span> i <span class="k">in</span> <span class="n">1</span>..=<span class="n">3</span> {              <span class="c">// 1..=3 是闭区间 [1,3]</span>
+        count += i;
+    }
+    <span class="f">println!</span>(<span class="s">"sum = {count}"</span>);
+}</pre>
+</div>
+
+<div class="codeblock">
+  <div class="cb-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="cb-file">terminal</span>
+  </div>
+<pre><span class="k">cargo</span> run
+<span class="out">hello!
+sum = 6</span></pre>
+</div>
+
+<p>三个「和 C++ 不一样」的点，也是 Rust 的设计哲学：</p>
+<ul>
+  <li><code>let</code> 声明的变量<strong>默认不可变</strong>，要改必须写 <code>mut</code>。C++ 是默认可变、加 <code>const</code> 才不可变——正好反过来。</li>
+  <li>字符串插值 <code>{msg}</code> 类似 C++20 的 <code>std::format</code>。</li>
+  <li><code>for i in 1..=3</code> 遍历<strong>范围</strong>，不用手写索引边界——编译器替你保证不越界。</li>
+</ul>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="下面哪个能正常编译并输出 hello？"
+     data-options='["println!(\"hello\")", "println(\"hello\")", "printf(\"hello\")", "print!(hello)"]'
+     data-answer="0"
+     data-feedback="println! 是宏，必须带 !。宏和函数长得像，但调用方式不一样。"></div>
+
+<div class="quiz"
+     data-question="Rust 里，let x = 5 之后想改 x 的值，会怎样？"
+     data-options='["直接可以改", "需加 mut 前缀", "需加 volatile", "无法再赋值"]'
+     data-answer="1"
+     data-feedback="Rust 默认不可变，let mut x = 5 才能改。这是和 C++ 相反的设计。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第一课完成标准</h3>
+  <ul>
+    <li>能用 <code>cargo new</code> 建项目、<code>cargo run</code> 跑起来</li>
+    <li>能说出 <code>Cargo.toml</code>、<code>src/main.rs</code>、edition 各自是什么</li>
+    <li>知道 <code>let</code> 默认不可变、<code>mut</code> 显式可变</li>
+    <li>认得 <code>println!</code> 是宏（带感叹号）</li>
+  </ul>
+</div>
+
+<p>下一课进入 Rust 最核心、也是 review AI 代码时最容易踩坑的概念：<strong>所有权与借用</strong>。它没有 C++ 的直接对应物，但你已有的 <code>unique_ptr</code> 直觉能帮上大忙。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch01-00-getting-started.html">The Rust Book 第 1 章</a>（安装与 Hello World）和第 3 章开头（变量与可变性）。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>——本工作区的权威术语定义。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：所有权与借用</strong> —— 让编译器当你的 memory safety 法官。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我 —— 我是你的老师，可以解释任何概念或帮你改代码。</span>
+</div>
+
+</body>
+</html>

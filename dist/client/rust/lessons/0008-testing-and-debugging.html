@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 8 课 · 测试与调试</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0008</span>
+  <h1>测试与调试</h1>
+  <p class="lede">你 review AI 代码，最硬的证据就是测试。这一课教你写测试、跑测试，以及用 cargo 家族的工具把 AI 代码的质量标准立起来。</p>
+</div>
+
+<h2>第一个测试</h2>
+<p>Rust 内置测试框架，不用额外装东西。给函数写测试：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">src/lib.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">add</span>(a: <span class="t">i32</span>, b: <span class="t">i32</span>) -&gt; <span class="t">i32</span> {
+    a + b
+}
+
+<span class="k">#[cfg(test)]</span>
+<span class="k">mod</span> <span class="t">tests</span> {
+    <span class="k">use</span> <span class="t">super</span>::*;
+
+    <span class="k">#[test]</span>
+    <span class="k">fn</span> <span class="f">adds_two_numbers</span>() {
+        <span class="f">assert_eq!</span>(<span class="f">add</span>(<span class="n">2</span>, <span class="n">3</span>), <span class="n">5</span>);
+    }
+
+    <span class="k">#[test]</span>
+    <span class="k">fn</span> <span class="f">adds_negative</span>() {
+        <span class="f">assert_eq!</span>(<span class="f">add</span>(<span class="n">-1</span>, <span class="n">1</span>), <span class="n">0</span>);
+    }
+}</pre>
+</div>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">terminal</span></div>
+<pre><span class="k">cargo</span> test
+<span class="out">running 2 tests
+test tests::adds_negative ... ok
+test tests::adds_two_numbers ... ok
+
+test result: ok. 2 passed; 0 failed</span></pre>
+</div>
+<p>逐块拆解：</p>
+<ul>
+  <li><code>#[test]</code>：标记这是一个测试函数，<code>cargo test</code> 会找到并跑它</li>
+  <li><code>#[cfg(test)]</code>：这个模块<strong>只在测试时编译</strong>——不会进发布版</li>
+  <li><code>mod tests</code>：测试模块（惯例都叫 tests）</li>
+  <li><code>use super::*;</code>：把外层（被测）模块的东西引入测试作用域</li>
+  <li><code>assert_eq!(a, b)</code>：断言相等，不等就失败并打印两边（需要 <code>Debug</code> + <code>PartialEq</code>，所以上一课的 derive 很重要）</li>
+</ul>
+
+<blockquote>
+  <span class="tag">AI review 视角</span>
+  <p>让 AI 交付代码时，<strong>要求它同时写测试</strong>。review 时跑 <code>cargo test</code>——绿了是第一步，更重要的是看测试<strong>覆盖了哪些行为</strong>：只有 happy path、没有边界情况的测试，等于没测。边界就是：空输入、最大值、错误路径。</p>
+</blockquote>
+
+<h2>调试：dbg! 和 println!</h2>
+<p>出 bug 时最快速的调试手段是打印。Rust 有专门的 <code>dbg!</code>：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> n = <span class="n">42</span>;
+    <span class="k">let</span> doubled = <span class="f">dbg!</span>(n * <span class="n">2</span>);   <span class="c">// 打印 表达式本身 + 位置 + 值</span>
+    <span class="f">println!</span>(<span class="s">"doubled = {doubled}"</span>);
+}</pre>
+</div>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">terminal</span></div>
+<pre><span class="out">[src/main.rs:3] n * 2 = 84</span></pre>
+</div>
+<p><code>dbg!</code> 比 <code>println!</code> 好用：自动带上<strong>文件和行号</strong>、打印表达式本身，而且调试完删掉就行。<code>println!</code> 适合留着的输出，<code>dbg!</code> 适合临时的排查。</p>
+
+<h2>让 AI 代码过质量门：clippy 和 fmt</h2>
+<p>两个天天用的工具，AI 代码 review 前必跑：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">terminal</span></div>
+<pre><span class="k">cargo</span> clippy -- -D warnings   <span class="c"># 代码检查；-D warnings 把警告当错误</span>
+<span class="k">cargo</span> fmt                     <span class="c"># 自动格式化代码风格</span></pre>
+</div>
+<ul>
+  <li><code>clippy</code>：700+ 条 lint，能抓出 <code>unwrap</code> 滥用、多余 clone、循环里低效写法等——相当于<strong>内置的代码 review</strong></li>
+  <li><code>fmt</code>：统一格式，让 AI 的代码和你看的代码长得一样，diff 更干净</li>
+</ul>
+
+<blockquote>
+  <span class="tag">Review 工作流（本课核心）</span>
+  <p>AI 交付代码后的验收顺序，建议固定成：</p>
+  <ol>
+    <li><code>cargo build</code> 编译通过</li>
+    <li><code>cargo clippy -- -D warnings</code> 无警告</li>
+    <li><code>cargo test</code> 测试全绿</li>
+    <li><code>cargo fmt</code> 格式统一</li>
+    <li>然后才是你读代码 review 逻辑</li>
+  </ol>
+  <p>前四步都是机器把关，第五步才是你作为人的价值。</p>
+</blockquote>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="#[cfg(test)] 的作用是？"
+     data-options='["只测试时编译", "标记测试函数", "跳过该模块", "强制单元测试"]'
+     data-answer="0"
+     data-feedback="#[cfg(test)] 让整个模块只在测试构建时编译。函数才是 #[test] 标记。"></div>
+
+<div class="quiz"
+     data-question="review 时要求 AI 补测试，最该看什么？"
+     data-options='["测试全绿即可", "覆盖边界情况", "测试数量最多", "测试文件最大"]'
+     data-answer="1"
+     data-feedback="全绿只是最低门槛。真正有价值的是边界覆盖：空输入、异常路径、极值。只有 happy path 的测试等于没测。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第八课完成标准</h3>
+  <ul>
+    <li>会写 <code>#[test]</code> 函数和 <code>assert_eq!</code></li>
+    <li>知道 <code>#[cfg(test)]</code> 模块只测试时编译</li>
+    <li>会用 <code>dbg!</code> 快速调试</li>
+    <li>建立验收顺序：build → clippy → test → fmt → 人工 review</li>
+  </ul>
+</div>
+
+<p>最后一课把一切串起来：AI 工作流、AGENTS.md、项目启动。学完它，你就可以开工了。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch11-00-testing.html">The Rust Book 第 11 章</a>（测试）。</li>
+  <li>工具：<a href="https://doc.rust-lang.org/clippy/index.html">Clippy 官方文档</a>。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（测试、clippy 条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：AI 工作流与项目启动</strong> —— 最后一课，开工！
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我。</span>
+</div>
+
+</body>
+</html>

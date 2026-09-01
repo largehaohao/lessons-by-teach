@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rust 术语表</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<style>
+  dl { margin: 1.1em 0; }
+  dt { font-weight: 700; margin-top: 1.4em; font-size: 1.05rem; }
+  dt::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); margin-right: 0.6em; }
+  dd { margin: 0.35em 0 0 1.4em; color: var(--ink-soft); }
+  .avoid { color: var(--muted); font-size: 0.85rem; }
+  code { font-size: 0.85em; }
+  .g-sec { margin-top: 1.5em; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="badge">Reference</span>
+  <h1>Rust 术语表</h1>
+  <p class="lede">本工作区所有课程使用的标准术语，随学习进度不断增补。全程对照 C/C++。</p>
+</div>
+
+<h2 class="g-sec">工具链与项目</h2>
+
+<dl>
+  <dt>cargo</dt>
+  <dd>Rust 的构建系统与包管理器（CMake + make + 包仓库的结合）。常用命令：<code>cargo new</code> / <code>build</code> / <code>run</code> / <code>test</code> / <code>add</code> / <code>clippy</code>。</dd>
+
+  <dt>crate</dt>
+  <dd>一个编译单元（库或可执行程序），是 Rust 分发和依赖的基本单位。依赖的 crate 相当于 C++ 的静态库/头文件库，用 <code>cargo add</code> 引入。</dd>
+
+  <dt>edition</dt>
+  <dd>Rust 的语言版本（2015/2018/2021/2024），写在 <code>Cargo.toml</code> 中。当前默认 2024。相当于 C++ 标准版本（C++11/17/20）。</dd>
+
+  <dt>module（模块）</dt>
+  <dd>组织代码的命名空间（类似 <code>namespace</code> 或目录），用 <code>mod</code> 声明，文件即模块。</dd>
+</dl>
+
+<h2>核心概念</h2>
+
+<dl>
+  <dt>所有权（ownership）</dt>
+  <dd>每个值有且仅有一个「所有者」变量。所有者离开作用域时，值被自动释放（drop）。C++ 对照：<code>unique_ptr</code> 的语义被编译器强制——不允许复制，只能转移。</dd>
+  <dd class="avoid">避免说：垃圾回收 / 引用计数管理内存</dd>
+
+  <dt>move（移动）</dt>
+  <dd>把值从一个变量转移给另一个变量时，旧变量失效。对非 <code>Copy</code> 类型（如 <code>String</code>、<code>Vec</code>、struct），赋值/传参默认就是 move。</dd>
+
+  <dt>借用（borrow）</dt>
+  <dd>不拥有值，只是临时借用它的引用 <code>&amp;</code>。借用者不负责释放内存，所有权仍归原变量。C++ 对照：普通引用 / <code>const T&amp;</code>。</dd>
+
+  <dt>借用检查器（borrow checker）</dt>
+  <dd>编译期检查借用规则的机制：同一时刻要么多个不可变借用（<code>&amp;</code>），要么一个可变借用（<code>&amp;mut</code>），不可同时存在。它把 C++ 里的悬垂指针、数据竞争等错误提前到编译期发现。</dd>
+</dl>
+
+<h2>类型</h2>
+
+<dl>
+  <dt>struct</dt>
+  <dd>命名字段的结构体（类似 C/C++ 的 <code>struct</code> / <code>class</code>），可带方法（<code>impl</code> 块）。</dd>
+
+  <dt>enum（枚举）</dt>
+  <dd>带数据的枚举：每个变体可以携带不同类型的数据，是 Rust 的核心抽象。C++ 对照：<code>variant</code> / 带标签的 union。</dd>
+
+  <dt>Option&lt;T&gt;</dt>
+  <dd>可选值：要么 <code>Some(T)</code> 要么 <code>None</code>。C++ 对照：<code>std::optional</code>。用 <code>match</code> 或 <code>?</code> 解构。</dd>
+
+  <dt>Result&lt;T, E&gt;</dt>
+  <dd>可能出错的结果：要么 <code>Ok(T)</code> 要么 <code>Err(E)</code>。C++ 对照：返回值 + errno，或异常（Rust 用返回值显式表达错误）。</dd>
+</dl>
+
+<h2>语法</h2>
+
+<dl>
+  <dt>match</dt>
+  <dd>模式匹配（比 C++ <code>switch</code> 强大）：按枚举/值结构分派，必须穷尽所有分支。</dd>
+
+  <dt>trait</dt>
+  <dd>定义共享行为（类似 C++ 的 <code>virtual</code> 接口 / C++20 concept）。类型通过 <code>impl Trait for Type</code> 实现。</dd>
+
+  <dt>表达式</dt>
+  <dd>Rust 中几乎一切都是表达式——<code>if</code>、<code>match</code>、代码块都可以产生值。最后一行不加分号即为返回值。这与 C++ 的「语句」思维不同。</dd>
+
+  <dt>泛型（generics）</dt>
+  <dd>参数化的类型/函数（类似 C++ <code>template</code>）。约束写作 <code>&lt;T: Trait&gt;</code>，称为 <strong>trait bound</strong>——要求 T 必须实现某 trait，编译器在编译期检查。</dd>
+
+  <dt>derive</dt>
+  <dd>用 <code>#[derive(Debug, Clone, PartialEq)]</code> 自动生成标准 trait 的实现。Debug=可打印、Clone=可深拷贝、PartialEq=可比较。忘了 derive 是 AI 代码最常见的编译失败原因。</dd>
+
+  <dt>闭包（closure）</dt>
+  <dd>匿名函数 <code>|参数| 表达式</code>（类似 C++ lambda <code>[捕获](参数){...}</code>）。自动推断捕获方式（借用或移动）。</dd>
+
+  <dt>迭代器（iterator）</dt>
+  <dd>惰性的元素序列。三种遍历：<code>iter()</code>（只读）、<code>iter_mut()</code>（可变）、<code>into_iter()</code>（消费所有权）。组合子 <code>map</code>/<code>filter</code> 只是描述，<code>collect()</code> 才真正执行。</dd>
+
+  <dt>生命周期（lifetime）</dt>
+  <dd>引用「存活范围」的标注，保证引用不比它指向的数据活得久（防止悬垂引用）。多数代码省略；<strong>函数返回引用</strong>或 <strong>struct 存引用</strong>时必须显式写 <code>&lt;'a&gt;</code>。</dd>
+
+  <dt>'static</dt>
+  <dd>整个程序运行期间都存活的生命周期。最常见于字符串字面量 <code>&amp;'static str</code>。</dd>
+</dl>
+
+<h2>错误处理</h2>
+
+<dl>
+  <dt>unwrap / expect</dt>
+  <dd>从 <code>Option</code>/<code>Result</code> 里取值的「捷径」，失败即 panic 崩溃。review AI 代码的第一条红线——出现就要追问「这里真的不可能失败吗」。</dd>
+
+  <dt>? 运算符</dt>
+  <dd>错误传播语法糖：遇到 <code>Err</code> 提前 <code>return Err</code>，成功则取出 <code>Ok</code> 里的值。前提是函数返回 <code>Result</code>。</dd>
+
+  <dt>panic</dt>
+  <dd>不可恢复的崩溃（类似 <code>abort</code>）。程序错误才用；用户输入、IO 等可预期的失败用 <code>Result</code>。</dd>
+
+  <dt>anyhow / thiserror</dt>
+  <dd>两个错误处理事实标准。anyhow：应用层，错误类型自动装箱，<code>Result&lt;T&gt;</code> 免写错误类型；thiserror：库层，定义自己的错误 <code>enum</code>，调用方能 match。</dd>
+</dl>
+
+<h2>工具链（补充）</h2>
+
+<dl>
+  <dt>clippy</dt>
+  <dd>Rust 的 lint 工具（700+ 条规则）。<code>cargo clippy -- -D warnings</code> 把警告当错误，是 AI 代码的机器验收项之一。</dd>
+
+  <dt>测试（#[test]）</dt>
+  <dd>内置测试框架。<code>#[test]</code> 标记测试函数，<code>#[cfg(test)]</code> 模块只在测试时编译，<code>cargo test</code> 运行。断言用 <code>assert_eq!</code>（需要 Debug + PartialEq）。</dd>
+
+  <dt>AGENTS.md</dt>
+  <dd>AI coding agent 读取的项目上下文文件。写上 Rust 项目纪律（禁 unwrap、错误处理规范、验收标准），等于把 review 意见前置到 AI 写代码之前。</dd>
+</dl>
+
+<div class="lesson-foot">
+  <span>术语表会随课程推进持续增补。有不懂的词，随时问我。</span>
+</div>
+
+</body>
+</html>

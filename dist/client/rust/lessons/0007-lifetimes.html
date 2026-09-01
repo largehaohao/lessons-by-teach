@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 7 课 · 生命周期</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0007</span>
+  <h1>生命周期：&lt;'a&gt; 到底是什么</h1>
+  <p class="lede">AI 写的 Rust 代码里偶尔冒出 <code>&lt;'a&gt;</code>，新手一看就慌。这一课把它讲透：生命周期不是玄学，只是「这个引用能活多久」的标注。</p>
+</div>
+
+<h2>生命周期 = 引用的「保质期」</h2>
+<p>借检查器要保证一件事：<strong>引用不能比它指向的数据活得更久</strong>（否则就是悬垂引用——C++ 的经典 bug）。为了检查这一点，每个引用都有一个「存活范围」，叫生命周期（lifetime）。</p>
+<p>好消息：<strong>大多数代码不用写生命周期</strong>。编译器有一套「省略规则」，能自己推断。你只需要在两种情况下看到 <code>&lt;'a&gt;</code>：</p>
+<ul>
+  <li>函数的<strong>返回值是引用</strong></li>
+  <li>struct 里<strong>存了引用</strong></li>
+</ul>
+
+<h2>情况一：函数返回引用</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">longest</span>&lt;<span class="t">'a</span>&gt;(x: <span class="k">&amp;</span><span class="t">'a</span> <span class="t">str</span>, y: <span class="k">&amp;</span><span class="t">'a</span> <span class="t">str</span>) -&gt; <span class="k">&amp;</span><span class="t">'a</span> <span class="t">str</span> {
+    <span class="k">if</span> x.<span class="f">len</span>() &gt;= y.<span class="f">len</span>() { x } <span class="k">else</span> { y }
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> a = <span class="t">String</span>::<span class="f">from</span>(<span class="s">"abc"</span>);
+    <span class="k">let</span> b = <span class="s">"de"</span>;
+    <span class="k">let</span> r = <span class="f">longest</span>(<span class="k">&amp;</span>a, b);   <span class="c">// 返回的引用必须「两个输入都还活着」</span>
+    <span class="f">println!</span>(<span class="s">"{r}"</span>);
+}</pre>
+</div>
+<p>逐字读 <code>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str</code>：</p>
+<ul>
+  <li><code>&lt;'a&gt;</code>：声明一个生命周期参数 <code>'a</code>（一个名字而已）</li>
+  <li><code>x: &amp;'a str</code>：x 是引用，存活范围记为 <code>'a</code></li>
+  <li><code>-&gt; &amp;'a str</code>：返回值也是引用，存活范围与输入相同</li>
+</ul>
+<p>翻译成人话：「返回的引用，要么指向 x 要么指向 y，所以它最多活到 x 和 y 里先死掉的那个」。这就是 <code>'a</code> 的含义——<strong>它取 x、y 两个生命周期中较短的那个</strong>。编译器靠这个保证：返回值不会比它指向的数据活得久。</p>
+
+<blockquote>
+  <span class="tag">为什么必须写</span>
+  <p>这里编译器<strong>猜不出</strong>返回值指向谁（if 分支），所以必须显式标注。C++ 里这个 bug 是运行时的悬垂引用；Rust 是编译错误 E0515。前者难查，后者 5 秒定位。</p>
+</blockquote>
+
+<h2>情况二：struct 存引用</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">struct</span> <span class="t">Borrowed</span>&lt;<span class="t">'a</span>&gt; {
+    part: <span class="k">&amp;</span><span class="t">'a</span> <span class="t">str</span>,        <span class="c">// 存了一个引用 → 必须标注存活范围</span>
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> text = <span class="t">String</span>::<span class="f">from</span>(<span class="s">"hello world"</span>);
+    <span class="k">let</span> b = <span class="t">Borrowed</span> { part: <span class="k">&amp;</span>text[..<span class="n">5</span>] };
+    <span class="f">println!</span>(<span class="s">"{}"</span>, b.part);   <span class="c">// hello</span>
+}</pre>
+</div>
+<p>struct 里有引用，就必须带 <code>&lt;'a&gt;</code>——因为 struct 实例可能比它引用的数据活得久，编译器要知道这层关系。这也解释了为什么 AI 代码里「struct 存引用」往往麻烦：<strong>能改成 <code>String</code> 就改成 <code>String</code></strong>（拥有所有权，一了百了），只有真的需要借用语义（比如解析器指向大文本）才用引用。</p>
+
+<h2>'static：活到程序结束</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">let</span> s: <span class="k">&amp;</span><span class="t">'static</span> <span class="t">str</span> = <span class="s">"hello"</span>;   <span class="c">// 字符串字面量是 'static：编译期就存在，永远有效</span></pre>
+</div>
+<p><code>'static</code> 是「整个程序运行期间都活着」的特殊生命周期。看到它别慌——最常见的就是字符串字面量。</p>
+
+<h2>AI review 视角：生命周期的三个规律</h2>
+<div class="card">
+  <h3>看到生命周期代码时</h3>
+  <ul>
+    <li><strong>先问「能不能不要」</strong>：返回引用改成返回 <code>String</code>，struct 存引用改成存 <code>String</code>——AI 常为省一次拷贝引入复杂生命周期，多半不值得</li>
+    <li><strong>报错 E0597 / E0515</strong>：本质都是「引用活得比数据久」。读法：先看哪个变量先离开作用域</li>
+    <li><strong>看到 <code>Rc&lt;RefCell&lt;...&gt;&gt;</code> 绕生命周期</strong>：这是 AI 的「作弊器」，会让代码失去编译期检查，review 时要特别警惕</li>
+  </ul>
+</div>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="函数返回引用，为什么必须写生命周期？"
+     data-options='["编译器猜不出指向谁", "提高运行时性能", "帮助垃圾回收", "避免递归调用"]'
+     data-answer="0"
+     data-feedback="返回值指向输入中的哪一个，编译器无法推断（如 if 分支），所以必须显式标注 <'a> 告诉它。"></div>
+
+<div class="quiz"
+     data-question="struct 里存了引用，应该怎么处理？"
+     data-options='["加生命周期参数", "禁止这么做", "改成 String", "忽略编译器"]'
+     data-answer="2"
+     data-feedback="除非真的需要借用语义（如指向大文本），否则把引用改成拥有所有权的 String，省掉一整套生命周期麻烦。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第七课完成标准</h3>
+  <ul>
+    <li>能读懂 <code>fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str</code></li>
+    <li>知道什么时候必须写生命周期：函数返回引用、struct 存引用</li>
+    <li>知道 <code>'static</code> 的含义（字符串字面量）</li>
+    <li>review 时优先建议「用 String 替代复杂生命周期」</li>
+  </ul>
+</div>
+
+<p>下一课进入工程实践：测试与调试。学完它，你就能给 AI 代码建立「测试 = 证据」的验收标准。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">The Rust Book 第 10.3 节</a>（生命周期）。</li>
+  <li>报错看不懂：查 <a href="https://doc.rust-lang.org/error-index.html">Compiler Error Index</a>（E0515、E0597）。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（生命周期条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：测试与调试</strong> —— cargo test、assert、dbg!。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我。</span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第 6 课 · 迭代器与闭包</title>
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/code.js" defer></script>
+</head>
+<body class="lesson">
+  <a class="back-to-index" href="../../index.html" style="position:fixed;top:12px;right:16px;z-index:999;font-size:13px;line-height:1;padding:7px 14px;border:1px solid rgba(128,128,150,.35);border-radius:999px;background:rgba(255,255,255,.92);color:#374151;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.1)">&larr; 返回索引</a>
+
+
+<div class="hero">
+  <span class="badge">Lesson 0006</span>
+  <h1>迭代器与闭包</h1>
+  <p class="lede">AI 生成 Rust 代码时，数据处理十有八九写成「迭代器链」。这一课让你能流畅读懂 <code>.iter().map().filter().collect()</code>，并知道闭包捕获所有权的坑。</p>
+</div>
+
+<h2>闭包：lambda 的 Rust 版</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> base = <span class="n">10</span>;
+    <span class="k">let</span> add_base = <span class="k">|</span>n: <span class="t">i32</span><span class="k">|</span> n + base;   <span class="c">// |参数| 表达式，捕获外部变量 base</span>
+    <span class="f">println!</span>(<span class="s">"{}"</span>, <span class="f">add_base</span>(<span class="n">5</span>));            <span class="c">// 15</span>
+}</pre>
+</div>
+<p>对照 C++：<code>|n| n + base</code> ≈ <code>[base](int n) { return n + base; }</code>。区别：Rust 闭包自动推断捕获方式（借用 or 移动），<code>move</code> 关键字强制移动（类似 C++ 的 <code>[=]</code>）。</p>
+
+<h2>三种迭代方式：iter / iter_mut / into_iter</h2>
+<p>集合怎么遍历？看返回什么：</p>
+<table>
+  <tr><th>方法</th><th>得到</th><th>用完集合还在吗</th><th>C++ 对照</th></tr>
+  <tr><td><code>v.iter()</code></td><td><code>&amp;T</code>（只读引用）</td><td>在</td><td><code>for (const auto&amp; x : v)</code></td></tr>
+  <tr><td><code>v.iter_mut()</code></td><td><code>&amp;mut T</code>（可变引用）</td><td>在</td><td><code>for (auto&amp; x : v)</code></td></tr>
+  <tr><td><code>v.into_iter()</code></td><td><code>T</code>（所有权）</td><td><strong>被消费</strong></td><td><code>for (auto x : std::move(v))</code></td></tr>
+</table>
+
+<blockquote>
+  <span class="tag">AI review 视角</span>
+  <p>AI 代码里 <code>into_iter()</code> 出现且集合后续还要用时，会触发「borrow of moved value」编译错误。review 时的直觉：<strong>只读遍历用 <code>iter()</code>，要改动元素用 <code>iter_mut()</code>，确定要拿走元素才用 <code>into_iter()</code></strong>。</p>
+</blockquote>
+
+<h2>迭代器链：map / filter / collect</h2>
+<p>Rust 处理数据的招牌写法——把「怎么遍历」和「每步做什么」分开：</p>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> v = <span class="t">vec!</span>[<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, <span class="n">5</span>];
+
+    <span class="c">// 每个元素 ×2：</span>
+    <span class="k">let</span> doubled: <span class="t">Vec</span>&lt;<span class="t">i32</span>&gt; = v.<span class="f">iter</span>().<span class="f">map</span>(<span class="k">|</span>x<span class="k">|</span> x * <span class="n">2</span>).<span class="f">collect</span>();
+    <span class="f">println!</span>(<span class="s">"{doubled:?}"</span>);    <span class="c">// [2, 4, 6, 8, 10]</span>
+
+    <span class="c">// 只留偶数：</span>
+    <span class="k">let</span> evens: <span class="t">Vec</span>&lt;<span class="t">i32</span>&gt; = v.<span class="f">iter</span>().<span class="f">filter</span>(<span class="k">|&&x|</span> x % <span class="n">2</span> == <span class="n">0</span>).<span class="f">cloned</span>().<span class="f">collect</span>();
+    <span class="f">println!</span>(<span class="s">"{evens:?}"</span>);      <span class="c">// [2, 4]</span>
+
+    <span class="c">// 求和：</span>
+    <span class="k">let</span> sum: <span class="t">i32</span> = v.<span class="f">iter</span>().<span class="f">sum</span>();
+    <span class="f">println!</span>(<span class="s">"{sum}"</span>);           <span class="c">// 15</span>
+}</pre>
+</div>
+<p>三个组合子各司其职（对照 C++ STL 算法）：</p>
+<table>
+  <tr><th>组合子</th><th>作用</th><th>C++ 对照</th></tr>
+  <tr><td><code>map</code></td><td>每个元素变换后输出新元素</td><td><code>std::transform</code></td></tr>
+  <tr><td><code>filter</code></td><td>保留满足条件的元素</td><td><code>std::copy_if</code></td></tr>
+  <tr><td><code>collect</code></td><td>把迭代器收成集合（Vec / String…）</td><td>——（C++ 要手动循环）</td></tr>
+</table>
+
+<p>关键心智：<strong>map/filter 是「懒」的</strong>——它们只是描述「怎么处理」，真正跑起来是在 <code>collect()</code>（或 <code>sum()</code> 等消费操作）那一刻。所以：</p>
+<ul>
+  <li>写了 <code>map(...)</code> 不 <code>collect()</code>，编译器会警告 <code>unused iterator</code>——什么东西都没发生</li>
+  <li>类型注解 <code>: Vec&lt;i32&gt;</code> 通常可以省略（编译器推断），但写上能帮助人读懂</li>
+</ul>
+
+<h2>消费迭代器：sum / count / fold</h2>
+<div class="codeblock">
+  <div class="cb-head"><span class="dots"><i></i><i></i><i></i></span><span class="cb-file">main.rs</span></div>
+<pre><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> words = <span class="t">vec!</span>[<span class="s">"apple"</span>, <span class="s">"banana"</span>, <span class="s">"cherry"</span>];
+
+    <span class="c">// 每个元素的长度：</span>
+    <span class="k">let</span> lens: <span class="t">Vec</span>&lt;<span class="t">usize</span>&gt; = words.<span class="f">iter</span>().<span class="f">map</span>(<span class="k">|w|</span> w.<span class="f">len</span>()).<span class="f">collect</span>();
+    <span class="f">println!</span>(<span class="s">"{lens:?}"</span>);       <span class="c">// [5, 6, 6]</span>
+
+    <span class="c">// 总字符数（fold 手动累加）：</span>
+    <span class="k">let</span> total: <span class="t">usize</span> = words.<span class="f">iter</span>().<span class="f">fold</span>(<span class="n">0</span>, <span class="k">|</span>acc, w<span class="k">|</span> acc + w.<span class="f">len</span>());
+    <span class="f">println!</span>(<span class="s">"{total}"</span>);        <span class="c">// 17</span>
+}</pre>
+</div>
+<p><code>fold(初始值, 闭包)</code> ≈ C++ 的 <code>std::accumulate</code>：<code>acc</code> 是累积器，<code>w</code> 是当前元素。AI 写复杂数据统计时常用它——看懂 <code>acc</code> 怎么被更新，就懂了一半。</p>
+
+<h2>小测验</h2>
+
+<div class="quiz"
+     data-question="只读遍历一个 Vec，应该用哪个？"
+     data-options='["iter()", "into_iter()", "iter_mut()", "collect()"]'
+     data-answer="0"
+     data-feedback="iter() 产生只读引用，集合保留。into_iter() 会消费集合，iter_mut() 需要可变访问。"></div>
+
+<div class="quiz"
+     data-question="写了 map(...) 但没 collect()，会发生什么？"
+     data-options='["编译报错", "警告+不执行", "正常执行", "无限循环"]'
+     data-answer="1"
+     data-feedback="迭代器是惰性的：map 只是描述，不消费就不跑。编译器会警告 unused iterator。"></div>
+
+<h2>自查清单</h2>
+<div class="card">
+  <h3>第六课完成标准</h3>
+  <ul>
+    <li>能读懂 <code>.iter().map(|x| ...).collect()</code> 链</li>
+    <li>分得清 iter / iter_mut / into_iter 的所有权差异</li>
+    <li>会用 map、filter、sum、fold 处理数据</li>
+    <li>知道迭代器是惰性的，collect 才真正执行</li>
+  </ul>
+</div>
+
+<p>下一课是借用检查器最「反直觉」的部分：生命周期。读懂它，AI 代码里那些 <code>&lt;'a&gt;</code> 就不再是天书。</p>
+
+<h2>本课推荐阅读</h2>
+<ul>
+  <li>读 <a href="https://doc.rust-lang.org/book/ch13-00-functional-features.html">The Rust Book 第 13 章</a>（闭包与迭代器）。</li>
+  <li>速查：<a href="https://cheats.rs/#iterators">cheats.rs 迭代器一页速查</a>。</li>
+  <li>速查：<a href="../reference/rust-glossary.html">Rust 术语表</a>（迭代器、闭包条目）。</li>
+</ul>
+
+<div class="next-lesson">
+  <strong>下一课：生命周期</strong> —— 那个吓人的 &lt;'a&gt; 到底是什么。
+</div>
+
+<div class="lesson-foot">
+  <span>有任何不清楚的地方，直接问我。</span>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 06 — 完整 CRUD</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 06 课</span>
+    <span class="tag">写入</span>
+    <span>预计 60 分钟</span>
+  </p>
+
+  <h1>完整 CRUD：增删改查全都跑通</h1>
+  <p class="lede">Create 你已会，Read 你已会。这一课补上 Update 和 Delete，再把体验打磨到位——你的笔记应用成为一个真正能用的产品。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>笔记应用的完整 CRUD——列表读、新建、编辑、删除全部可用；提交按钮有加载态，删除有确认，空列表有提示。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#map">一、四个操作对照表</a></li>
+      <li><a href="#update">二、更新：编辑页 + update action</a></li>
+      <li><a href="#delete">三、删除：delete action</a></li>
+      <li><a href="#ux">四、体验打磨</a></li>
+      <li><a href="#hands-on">五、动手：补全 CRUD</a></li>
+      <li><a href="#quiz">六、检查理解</a></li>
+      <li><a href="#next">七、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="map">一、四个操作对照表</h2>
+
+  <table>
+    <tr><th>操作</th><th>读取/写入</th><th>手段</th><th>示例</th></tr>
+    <tr><td>Read</td><td>读</td><td>Server Component + <code>prisma</code></td><td><code>findMany</code> / <code>findUnique</code></td></tr>
+    <tr><td>Create</td><td>写</td><td>Server Action</td><td><code>create</code> + revalidate（上一课）</td></tr>
+    <tr><td>Update</td><td>写</td><td>Server Action</td><td><code>update({ where: { id } })</code></td></tr>
+    <tr><td>Delete</td><td>写</td><td>Server Action</td><td><code>delete({ where: { id } })</code></td></tr>
+  </table>
+
+  <p>读在组件里做，写全走 Server Action——这个原则贯穿整个 App Router。</p>
+
+  <h2 id="update">二、更新：编辑页 + update action</h2>
+
+  <p>更新 = 两个部分：① 一个预填了当前数据的表单；② 按 <code>id</code> 定位更新记录。</p>
+
+  <pre><code>// app/actions.ts 加一个
+export async function updateNote(id: string, formData: FormData) {
+  const title = String(formData.get("title"));
+  const body = String(formData.get("body"));
+  await prisma.note.update({
+    where: { id },
+    data: { title, body },
+  });
+  revalidatePath("/notes");
+  redirect(`/notes`);
+}</code></pre>
+
+  <p>编辑页：先用 <code>id</code> 查出来，把值填进 <code>defaultValue</code>（受控组件在客户端表单里容易出坑，编辑场景用 <code>defaultValue</code> 更稳）：</p>
+
+  <pre><code>// app/notes/[id]/edit/page.tsx
+export default async function EditNotePage({ params }: { params: Promise&lt;{ id: string }&gt; }) {
+  const { id } = await params;
+  const note = await prisma.note.findUnique({ where: { id } });
+  if (!note) notFound();
+
+  return (
+    &lt;form action={updateNote.bind(null, id)}&gt;   {/* bind 传 id */}
+      &lt;input name="title" defaultValue={note.title} required /&gt;
+      &lt;textarea name="body" defaultValue={note.body} required /&gt;
+      &lt;button type="submit"&gt;保存修改&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+
+  <p><code>action={updateNote.bind(null, id)}</code> 是把 id 预先绑进 action（Server Actions 支持参数绑定）。这样表单字段只提交 <code>title</code>/<code>body</code>，id 不来自前端。</p>
+
+  <h2 id="delete">三、删除：delete action</h2>
+
+  <p>删除只用一个 id，建议做成带确认的小表单：</p>
+
+  <pre><code>// app/actions.ts
+export async function deleteNote(id: string) {
+  await prisma.note.delete({ where: { id } });
+  revalidatePath("/notes");
+}
+
+// 列表页每一条
+&lt;form action={deleteNote.bind(null, note.id)}&gt;
+  &lt;button type="submit"
+          onClick={(e) =&gt; { if (!confirm("确定删除这篇笔记？")) e.preventDefault(); }}&gt;
+    删除
+  &lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+  <p>用 <code>confirm</code> 做二次确认即可（够用）；等做到<a href="0008-relations-and-authorization.html">授权</a>后，删除必须校验"这是不是自己的笔记"。</p>
+
+  <h2 id="ux">四、体验打磨</h2>
+
+  <ul>
+    <li><strong>提交按钮加载态</strong>：<code>useFormStatus</code>（必须在 form 内部的子组件里用），配合前面的 <code>useActionState</code>。</li>
+    <li><strong>空列表提示</strong>：<code>notes.length === 0</code> 时显示"还没有笔记，去写第一篇吧"。</li>
+    <li><strong>错误兜底</strong>：<code>error.tsx</code> 已在<a href="0003-layout-navigation-and-loading.html">第 03 课</a>，给写操作也补上。</li>
+    <li><strong>乐观更新（进阶，可选）</strong>：<code>useOptimistic</code> 让新内容"立刻出现"，失败再回滚。想挑战再来。</li>
+  </ul>
+
+  <h2 id="hands-on">五、动手：补全 CRUD</h2>
+
+  <ol>
+    <li>加 <code>updateNote</code> 和 <code>deleteNote</code> 到 <code>app/actions.ts</code>。</li>
+    <li>建编辑页 <code>app/notes/[id]/edit/page.tsx</code>（需要先把详情页路由从 <code>[slug]</code> 换成 <code>[id]</code>，用 id 更稳——改一下链接和 <code>findUnique</code> 即可）。</li>
+    <li>列表页给每条笔记加"编辑""删除"入口。</li>
+    <li>打磨：加载态按钮、空列表、删除确认。</li>
+    <li>全流程验证：新建 → 编辑 → 删除 → 列表正确更新。</li>
+  </ol>
+
+  <div class="note">
+    <strong>路由调整提示：</strong>如果你坚持用 <code>[slug]</code> 做详情，就把 id 换成 slug 传给 update/delete 的 <code>where</code>。都行，但要一致。
+  </div>
+
+  <h2 id="quiz">六、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. update / delete 靠什么定位要操作的那条记录？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">记录的 id（通过 bind 传给 action）</button>
+      <button class="quiz-option" data-correct="false">表单里的隐藏 input</button>
+      <button class="quiz-option" data-correct="false">记录在数组里的下标</button>
+    </div>
+    <p class="quiz-feedback">用唯一主键 id 定位；id 用 bind 传入，不依赖前端提交。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. 编辑表单预填旧值，通常用哪个属性？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">defaultValue</button>
+      <button class="quiz-option" data-correct="false">value</button>
+      <button class="quiz-option" data-correct="false">placeholder</button>
+    </div>
+    <p class="quiz-feedback">在无状态/服务器渲染场景用 defaultValue 预填，避免受控组件在表单 action 流程里的坑。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. 每次写操作成功后，为什么都要 revalidatePath？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">让旧缓存的列表失效，重新渲染新数据</button>
+      <button class="quiz-option" data-correct="false">为了清空浏览器 localStorage</button>
+      <button class="quiz-option" data-correct="false">为了触发数据库迁移</button>
+    </div>
+    <p class="quiz-feedback">写操作改变数据后，缓存里的旧页面会过期，revalidatePath 标记其失效。</p>
+  </div>
+
+  <h2 id="next">七、下一步与资料</h2>
+
+  <p>CRUD 完整了，但现在谁都能改你的笔记——全栈应用必须有<strong>用户</strong>。下一课接认证。</p>
+
+  <p><strong>首要阅读来源：</strong>Learn Next.js 的 <em>Mutations</em> 章节（含更新/删除）；官方文档 <a href="https://nextjs.org/docs/app/guides/server-actions" target="_blank" rel="noopener">Server Actions and Mutations</a>。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0005-server-actions-and-forms.html">Server Actions 与表单</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>bind 传参或 useFormStatus 卡住的话，把你的组件代码贴给我。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0005-server-actions-and-forms.html">← 第 05 课</a>
+    <a href="0007-authentication.html">下一课：认证 Auth.js →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

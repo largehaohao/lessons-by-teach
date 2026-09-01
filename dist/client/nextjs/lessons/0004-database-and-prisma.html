@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 04 — 数据库与 Prisma（SQLite）</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 04 课</span>
+    <span class="tag">数据</span>
+    <span>预计 60 分钟</span>
+  </p>
+
+  <h1>数据库与 Prisma：让数据真正"存下来"</h1>
+  <p class="lede">模拟数据一刷新就没了。全栈应用的灵魂是数据库——这一课我们把笔记存进 SQLite，用 Prisma 做类型安全的访问。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>Prisma + SQLite 接通，笔记列表页真的从数据库读数据；学会建表（schema）、迁移（migrate）、造数据（seed）。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#why">一、为什么是 Prisma + SQLite</a></li>
+      <li><a href="#setup">二、安装与初始化</a></li>
+      <li><a href="#schema">三、定义模型 schema</a></li>
+      <li><a href="#migrate">四、迁移 migrate</a></li>
+      <li><a href="#client">五、单例 client</a></li>
+      <li><a href="#query">六、在页面里查数据</a></li>
+      <li><a href="#seed">七、造数据 seed</a></li>
+      <li><a href="#quiz">八、检查理解</a></li>
+      <li><a href="#next">九、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="why">一、为什么是 Prisma + SQLite</h2>
+
+  <p><strong>ORM（对象关系映射）</strong>让你用 TypeScript 写查询，而不是拼 SQL 字符串，并且全程类型安全——数据库字段名写错了，编译期就报错。Prisma 是 Next.js 生态事实标准的 ORM（教程、Auth.js 适配器都围绕它）。</p>
+
+  <p><strong>SQLite</strong> 是零配置的本地数据库，就是一个文件，最适合开发期。生产环境会换成 Postgres（<a href="0009-deployment.html">第 09 课</a>），但 Prisma 让两者切换几乎是改一行配置的事。</p>
+
+  <h2 id="setup">二、安装与初始化</h2>
+
+  <p>在你的项目目录里：</p>
+
+  <pre><code>pnpm add -D prisma
+pnpm add @prisma/client
+pnpm prisma init --datasource-provider sqlite</code></pre>
+
+  <p>这会生成 <code>prisma/schema.prisma</code> 和 <code>.env</code>（里面有 <code>DATABASE_URL="file:./dev.db"</code>）。<strong>Prisma 8 已在 2026 发布，生成的结构若略有不同，跟着生成的文件走即可。</strong></p>
+
+  <div class="note">
+    <strong>关于 Node 版本：</strong>你的 Node 22 完全够用。Node 24 是当前 Active LTS，想升级也行，但不是必须。
+  </div>
+
+  <h2 id="schema">三、定义模型 schema</h2>
+
+  <p>把 <code>prisma/schema.prisma</code> 的 <code>model</code> 改成我们的笔记：</p>
+
+  <pre><code>// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Note {
+  id        String   @id @default(uuid())   // 主键，自动生成 uuid
+  slug      String   @unique                // 详情页 URL 用，必须唯一
+  title     String
+  body      String
+  createdAt DateTime @default(now())        // 创建时间，默认当前时间
+  updatedAt DateTime @updatedAt             // 每次更新自动刷新
+}</code></pre>
+
+  <p>几个字段修饰符：<code>@id</code> 主键、<code>@unique</code> 唯一、<code>@default()</code> 默认值。现在还是"蓝图"，下一步把它变成真实的表。</p>
+
+  <h2 id="migrate">四、迁移 migrate</h2>
+
+  <p>迁移 = 把 schema 的变化应用到数据库（建表/改表），并记录历史，方便以后回滚、部署时重放。</p>
+
+  <pre><code>pnpm prisma migrate dev --name init</code></pre>
+
+  <p><code>migrate dev</code> 只用于开发环境：它会同步 schema、生成 Prisma Client 类型。生产环境用的是 <code>migrate deploy</code>（第 09 课）。</p>
+
+  <h2 id="client">五、单例 client</h2>
+
+  <p>创建唯一的 PrismaClient 实例，避免开发时热重载创建一堆连接：</p>
+
+  <pre><code>// lib/prisma.ts
+import { PrismaClient } from "@prisma/client";
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;</code></pre>
+
+  <p>这个模式（global 单例）是官方推荐的写法，先照着用，不用完全理解。</p>
+
+  <h2 id="query">六、在页面里查数据</h2>
+
+  <p>把列表页从"读模拟数组"改成"读数据库"——服务器组件里直接 <code>await</code>：</p>
+
+  <pre><code>// app/notes/page.tsx
+import { prisma } from "@/lib/prisma";
+import Link from "next/link";
+
+export default async function NotesPage() {
+  const notes = await prisma.note.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+  return (
+    &lt;ul&gt;
+      {notes.map((n) =&gt; (
+        &lt;li key={n.id}&gt;&lt;Link href={`/notes/${n.slug}`}&gt;{n.title}&lt;/Link&gt;&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+
+  <p><code>findMany</code> 就是"查所有"，<code>orderBy</code> 排序。写完刷新 <code>/notes</code>——空列表，因为表还是空的。下一节造点数据。</p>
+
+  <h2 id="seed">七、造数据 seed</h2>
+
+  <p>建 <code>prisma/seed.ts</code>，然后用 <code>prisma db seed</code> 填充：</p>
+
+  <pre><code>// prisma/seed.ts
+import { PrismaClient } from "@prisma/client";
+const prisma = new PrismaClient();
+
+async function main() {
+  await prisma.note.deleteMany();           // 清空，保证可重复执行
+  await prisma.note.createMany({
+    data: [
+      { slug: "hello", title: "第一篇笔记", body: "用 Next.js 做全栈应用。" },
+      { slug: "server-components", title: "服务器优先", body: "默认服务器组件，按需 use client。" },
+    ],
+  });
+}
+
+main().finally(() =&gt; prisma.$disconnect());</code></pre>
+
+  <p>在 <code>package.json</code> 里加 seed 配置，让 Prisma 知道入口：</p>
+
+  <pre><code>// package.json
+"prisma": { "seed": "tsx prisma/seed.ts" },
+"scripts": { "db:seed": "prisma db seed" }</code></pre>
+
+  <p>需要先装 <code>tsx</code>（跑 TS 脚本）：<code>pnpm add -D tsx</code>。然后：</p>
+
+  <pre><code>pnpm db:seed</code></pre>
+
+  <p>刷新 <code>/notes</code>，数据出现了。再把 <a href="0002-dynamic-routes-and-data.html">第 02 课</a>的详情页也改成用 <code>prisma.note.findUnique({ where: { slug } })</code> 查数据库。</p>
+
+  <h2 id="quiz">八、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. ORM（如 Prisma）解决了什么问题？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">用类型安全的代码操作数据库，不用手写 SQL</button>
+      <button class="quiz-option" data-correct="false">代替数据库本身</button>
+      <button class="quiz-option" data-correct="false">加速前端渲染</button>
+    </div>
+    <p class="quiz-feedback">ORM 是"代码 ↔ 数据库"的类型安全桥梁，不是数据库本身。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. <code>prisma migrate dev</code> 是干什么的？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">清空数据库</button>
+      <button class="quiz-option" data-correct="true">把 schema 应用到数据库并生成 Client 类型</button>
+      <button class="quiz-option" data-correct="false">启动开发服务器</button>
+    </div>
+    <p class="quiz-feedback">migrate dev 同步 schema 到数据库、记录迁移历史、并重新生成类型。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. 为什么 PrismaClient 要做成全局单例？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">避免开发热重载产生重复连接实例</button>
+      <button class="quiz-option" data-correct="false">因为它不能被多个文件 import</button>
+      <button class="quiz-option" data-correct="false">为了隐藏数据库密码</button>
+    </div>
+    <p class="quiz-feedback">Next 开发时文件会热重载，每次重载若新建实例会导致连接数暴涨，所以复用全局单例。</p>
+  </div>
+
+  <h2 id="next">九、下一步与资料</h2>
+
+  <p>能读了，下一步让它能写：<strong>Server Actions 与表单</strong>——在页面里直接写数据库。</p>
+
+  <p><strong>首要阅读来源：</strong>Prisma 官方文档 <a href="https://www.prisma.io/docs/guides/frameworks/nextjs" target="_blank" rel="noopener">Next.js + Prisma</a> 指南；Learn Next.js 的 <em>Database</em> 章节。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0003-layout-navigation-and-loading.html">布局、导航与加载状态</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>Prisma 初始化/迁移是最常出错的环节——把终端报错整段贴给我。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0003-layout-navigation-and-loading.html">← 第 03 课</a>
+    <a href="0005-server-actions-and-forms.html">下一课：Server Actions 与表单 →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

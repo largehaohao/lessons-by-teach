@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 10 — 缓存、性能与安全回顾</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 10 课</span>
+    <span class="tag">收尾</span>
+    <span>预计 50 分钟</span>
+  </p>
+
+  <h1>缓存、性能与安全：把应用打磨成产品</h1>
+  <p class="lede">毕业课。你的应用上线了，这一课把"能用"升级成"快、稳、抗打"，并把十节课的知识串成一张完整地图。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>理解 Next.js 的四层缓存并知道何时刷新；掌握性能与 SEO 的默认招式；过一遍安全清单；对照使命检查"成功的样子"是否全部达成。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#cache">一、四层缓存地图</a></li>
+      <li><a href="#revalidate">二、何时失效缓存</a></li>
+      <li><a href="#perf">三、性能三板斧</a></li>
+      <li><a href="#seo">四、SEO：metadata</a></li>
+      <li><a href="#security">五、安全清单</a></li>
+      <li><a href="#mission">六、对照使命</a></li>
+      <li><a href="#quiz">七、检查理解</a></li>
+      <li><a href="#next">八、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="cache">一、四层缓存地图</h2>
+
+  <p>App Router 有<strong>四层缓存</strong>，从近到远：</p>
+
+  <table>
+    <tr><th>缓存</th><th>存什么</th><th>作用</th></tr>
+    <tr><td>① Request Memoization（请求记忆）</td><td>同一次渲染里的重复 fetch</td><td>同一次渲染中相同请求只发一次（比如两个组件查同一数据）</td></tr>
+    <tr><td>② Data Cache（数据缓存）</td><td>fetch 结果</td><td>跨请求复用，可设置 <code>revalidate</code> 时间</td></tr>
+    <tr><td>③ Full Route Cache（整路由缓存）</td><td>渲染好的页面</td><td>静态路由构建时预渲染，秒开</td></tr>
+    <tr><td>④ Router Cache（路由缓存）</td><td>客户端访问过的页面</td><td>导航回退瞬间显示（浏览器侧）</td></tr>
+  </table>
+
+  <p>用 Prisma 直接查库时没有 ②，但有 ③：页面在构建或首次请求后会被缓存。<strong>这也是为什么写操作必须 revalidatePath</strong>——否则用户看到的永远是旧的。</p>
+
+  <h2 id="revalidate">二、何时失效缓存</h2>
+
+  <ul>
+    <li><strong>写操作后</strong>：<code>revalidatePath("/notes")</code>——本课程里一直在用，这是最常用的。</li>
+    <li><strong>同一数据出现在多个页面</strong>：用 <code>revalidateTag()</code>，给 fetch 打标签，按标签失效。</li>
+    <li><strong>按时间刷新</strong>：<code>fetch(url, { next: { revalidate: 3600 } })</code>，每小时自动重取。</li>
+  </ul>
+
+  <p>Next.js 16 在推进 <code>"use cache"</code> 指令（Cache Components）作为长期方案，属于进阶，先了解存在即可。</p>
+
+  <h2 id="perf">三、性能三板斧</h2>
+
+  <ol>
+    <li><strong>next/image</strong>：用 <code>&lt;Image&gt;</code> 而不是原生 <code>&lt;img&gt;</code>，自动响应式、懒加载、格式转换。产品级应用别用裸 img。</li>
+    <li><strong>Streaming</strong>：慢的区块包在 <code>&lt;Suspense&gt;</code> 里，快的先渲染（第 03 课的 loading.tsx 就是它的自动化版本）。</li>
+    <li><strong>预取</strong>：<code>Link</code> 默认 prefetch，让导航"感觉不出延迟"（第 03 课已生效）。</li>
+  </ol>
+
+  <h2 id="seo">四、SEO：metadata</h2>
+
+  <p>App Router 里 SEO 的基本盘：</p>
+
+  <ul>
+    <li>静态：根布局导出 <code>metadata</code> 对象（标题、描述、OG 图）。</li>
+    <li>动态：<code>generateMetadata</code>（第 02 课）为每页生成。</li>
+    <li>验证：部署后用 <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a> 提交站点。</li>
+  </ul>
+
+  <h2 id="security">五、安全清单</h2>
+
+  <p>把你学过的安全要点列成一张永不过时的清单：</p>
+
+  <ol>
+    <li>proxy.ts 只是路由层，<strong>授权永远在数据层</strong>（第 07/08 课）。</li>
+    <li>Server Action 当作公开端点：<strong>校验输入、检查登录、检查所有权</strong>（第 05/08 课）。</li>
+    <li>用户身份只来自 <code>auth()</code>，不信任前端传的 id（第 08 课）。</li>
+    <li>密钥只进环境变量，不提交 git；<code>AUTH_SECRET</code> 线上独立生成（第 09 课）。</li>
+    <li><strong>保持版本更新</strong>：Next.js 2026 年有多轮安全发布（如 16.3.x），订阅 <a href="https://nextjs.org/blog" target="_blank" rel="noopener">官方博客</a>，及时升级 LTS 补丁。</li>
+  </ol>
+
+  <h2 id="mission">六、对照使命</h2>
+
+  <p>回看 <a href="../MISSION.md">MISSION.md</a> 的"成功的样子"，现在逐条打勾：</p>
+
+  <table>
+    <tr><th>成功标准</th><th>对应课程</th><th>状态</th></tr>
+    <tr><td>create-next-app 搭建 + 看懂 app/ 结构</td><td>01</td><td>✓</td></tr>
+    <tr><td>区分 Server/Client Component</td><td>01</td><td>✓</td></tr>
+    <tr><td>动态路由 + 数据库渲染数据页</td><td>02 / 04</td><td>✓</td></tr>
+    <tr><td>Server Actions 写入（无单独 API）</td><td>05 / 06</td><td>✓</td></tr>
+    <tr><td>接入认证并保护数据</td><td>07 / 08</td><td>✓</td></tr>
+    <tr><td>部署上线的真实应用</td><td>09</td><td>✓</td></tr>
+  </table>
+
+  <p><strong>如果有一项没打勾，它就是你的下一个补课目标。</strong>把问题贴给我，我们补上。</p>
+
+  <h2 id="quiz">七、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. 写操作后页面不更新，最可能缺的是？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">revalidatePath 让缓存失效</button>
+      <button class="quiz-option" data-correct="false">useState 手动刷新</button>
+      <button class="quiz-option" data-correct="false">重启 Vercel 项目</button>
+    </div>
+    <p class="quiz-feedback">数据变了但缓存没失效，用户看到的还是旧渲染——revalidate 是关键。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. 产品里放图片应该用什么？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">next/image 的 Image 组件</button>
+      <button class="quiz-option" data-correct="false">原生 &lt;img&gt;</button>
+      <button class="quiz-option" data-correct="false">CSS background</button>
+    </div>
+    <p class="quiz-feedback">Image 自动做响应式、懒加载、格式优化，是性能基本盘。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. 一个请求能伪造绕过授权，是因为？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">浏览器有漏洞</button>
+      <button class="quiz-option" data-correct="true">前端来的数据不可信，检查必须在服务端</button>
+      <button class="quiz-option" data-correct="false">数据库没加索引</button>
+    </div>
+    <p class="quiz-feedback">授权在服务端数据层是唯一可靠位置——十节课里最重要的安全结论。</p>
+  </div>
+
+  <h2 id="next">八、下一步与资料</h2>
+
+  <p>课程结束，但这只是开始。你的应用已经在线上——接下来最有效的学习方式是<strong>真实用户 + 真实反馈</strong>：把应用发给朋友用，修他们遇到的问题；去 <a href="https://www.reddit.com/r/nextjs/" target="_blank" rel="noopener">r/nextjs</a> 或官方 <a href="https://nextjs.org/discord" target="_blank" rel="noopener">Discord</a> 分享你的作品、参与讨论——这就是"智慧"层面的成长。</p>
+
+  <p><strong>首要阅读来源：</strong>官方文档 <a href="https://nextjs.org/docs/app/getting-started/caching" target="_blank" rel="noopener">Caching</a> 与 <a href="https://nextjs.org/docs/app/guides/data-security" target="_blank" rel="noopener">Data Security</a> 两篇，值得反复读。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0009-deployment.html">部署上线</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>毕业了，但可以随时回来。</strong>接下来的方向（进阶缓存、Better Auth 迁移、i18n、测试）你提兴趣，我出课。有任何一行代码看不懂，随时问。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0009-deployment.html">← 第 09 课</a>
+    <a href="index.html">返回课程目录 →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

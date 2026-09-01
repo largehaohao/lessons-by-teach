@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 02 — 动态路由与数据读取</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 02 课</span>
+    <span class="tag">数据</span>
+    <span>预计 40 分钟</span>
+  </p>
+
+  <h1>动态路由与数据读取：让页面"有数据"</h1>
+  <p class="lede">你的目标是全栈应用。从这一课开始，页面不再写死——你要学会让每个 URL 都对应"同一种页面、不同的数据"。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>一个笔记应用雏形——笔记列表页 + 每篇笔记的动态详情页 <code>/notes/[slug]</code>，数据从模拟数据读取，标题由 <code>generateMetadata</code> 动态生成。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#dynamic">一、动态路由 [slug]</a></li>
+      <li><a href="#params">二、params 是一个 Promise</a></li>
+      <li><a href="#data">三、数据从哪里来</a></li>
+      <li><a href="#metadata">四、动态标题 generateMetadata</a></li>
+      <li><a href="#hands-on">五、动手：笔记详情页</a></li>
+      <li><a href="#quiz">六、检查理解</a></li>
+      <li><a href="#next">七、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="dynamic">一、动态路由 [slug]</h2>
+
+  <p>文件系统路由的规则你已经会了：文件夹 = 路径。现在加一条：<strong>方括号文件夹 = 参数占位符</strong>。</p>
+
+  <pre><code>app/notes/
+├── page.tsx           # /notes —— 笔记列表
+└── [slug]/
+    └── page.tsx       # /notes/任意值 —— 笔记详情</code></pre>
+
+  <p>请求 <code>/notes/hello-world</code> 时，<code>[slug]</code> 文件夹的 <code>page.tsx</code> 会被执行，<code>slug</code> 就等于 <code>"hello-world"</code>。这对应 Vue 里的 <code>/notes/:slug</code>，只是用文件夹表达。</p>
+
+  <h2 id="params">二、params 是一个 Promise</h2>
+
+  <p>这是 Next.js 15+ 的破坏性变更，也是新手最容易踩的坑：<strong>页面的 <code>params</code> 是 Promise，必须 <code>await</code></strong>。</p>
+
+  <pre><code>// app/notes/[slug]/page.tsx
+export default async function NotePage({
+  params,
+}: {
+  params: Promise&lt;{ slug: string }&gt;;   // ← 注意类型是 Promise
+}) {
+  const { slug } = await params;          // ← 必须 await
+  return &lt;h1&gt;当前笔记：{slug}&lt;/h1&gt;;
+}</code></pre>
+
+  <div class="note">
+    <strong>如果你看到别人的老教程里 <code>params.slug</code> 不带 await，</strong>那是 Next.js 14 的写法，在 16 里会直接报错。以本课为准。
+  </div>
+
+  <h2 id="data">三、数据从哪里来</h2>
+
+  <p>全栈应用的数据最终存在数据库里（<a href="0004-database-and-prisma.html">第 04 课</a>讲）。现在先用最简单的办法：在服务器组件里直接读一个本地文件/数组。重点是让你先搞懂<strong>「数据在服务器上、页面在服务器上渲染」</strong>这条链路。</p>
+
+  <pre><code>// lib/notes.ts —— 先模拟，以后换成数据库
+export type Note = { slug: string; title: string; body: string };
+
+export const notes: Note[] = [
+  { slug: "hello", title: "第一篇笔记", body: "用 Next.js 做全栈应用。" },
+  { slug: "server-components", title: "服务器优先", body: "默认服务器组件，按需 use client。" },
+];
+
+export function getNote(slug: string) {
+  return notes.find((n) =&gt; n.slug === slug);
+}</code></pre>
+
+  <p>然后详情页就能这样读数据：</p>
+
+  <pre><code>// app/notes/[slug]/page.tsx
+import { notFound } from "next/navigation";
+import { getNote } from "@/lib/notes";
+
+export default async function NotePage({ params }: { params: Promise&lt;{ slug: string }&gt; }) {
+  const { slug } = await params;
+  const note = getNote(slug);
+  if (!note) notFound();                 // 找不到 → 自动 404
+  return (
+    &lt;article&gt;
+      &lt;h1&gt;{note.title}&lt;/h1&gt;
+      &lt;p&gt;{note.body}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+
+  <p><code>notFound()</code> 会渲染默认 404 页面，我们会在<a href="0003-layout-navigation-and-loading.html">第 03 课</a>自定义它。</p>
+
+  <h2 id="metadata">四、动态标题 generateMetadata</h2>
+
+  <p>SEO 靠 <code>&lt;head&gt;</code> 里的标题。在 App Router 里导出 <code>generateMetadata</code>，服务器端为每页生成专属的标题：</p>
+
+  <pre><code>// app/notes/[slug]/page.tsx 里再加一个导出
+export async function generateMetadata({ params }: { params: Promise&lt;{ slug: string }&gt; }) {
+  const { slug } = await params;
+  const note = getNote(slug);
+  return { title: note ? note.title : "笔记不存在" };
+}</code></pre>
+
+  <h2 id="hands-on">五、动手：笔记详情页</h2>
+
+  <ol>
+    <li>建 <code>lib/notes.ts</code>，放上面 3 条模拟数据（或用你自己的内容）。</li>
+    <li>建 <code>app/notes/page.tsx</code>：<code>await</code> 读 <code>notes</code> 数组，用 <code>&lt;ul&gt;</code> 列出标题，每条链接到 <code>/notes/&lt;slug&gt;</code>。</li>
+    <li>建 <code>app/notes/[slug]/page.tsx</code>：按上面代码渲染详情，找不到就 <code>notFound()</code>。</li>
+    <li>访问 <code>/notes</code>，点进每篇笔记，再访问一个不存在的 slug 看 404。</li>
+  </ol>
+
+  <p class="note" style="background:var(--accent-soft);border-color:var(--accent);">
+    <strong>加分练习（推荐）：</strong>列表页标题用 <code>generateMetadata</code> 也写一下，然后去浏览器 <code>查看网页源代码</code>，你会看到标题和正文都在服务器生成的 HTML 里——这就是 SEO 友好的来源。
+  </p>
+
+  <h2 id="quiz">六、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. Next.js 16 里，页面组件的 <code>params</code> 是什么类型？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">一个 Promise，需要 await</button>
+      <button class="quiz-option" data-correct="false">一个普通对象，直接访问</button>
+      <button class="quiz-option" data-correct="false">一个字符串</button>
+    </div>
+    <p class="quiz-feedback">Next 15+ 起 params/searchParams 都是 Promise，必须 await。这是最常见的报错来源。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. 想匹配 URL <code>/blog/my-post</code>，文件夹应该怎么建？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false"><code>app/blog/page.tsx</code></button>
+      <button class="quiz-option" data-correct="true"><code>app/blog/[slug]/page.tsx</code></button>
+      <button class="quiz-option" data-correct="false"><code>app/blog/(slug)/page.tsx</code></button>
+    </div>
+    <p class="quiz-feedback">方括号 <code>[slug]</code> 是动态参数；圆括号 <code>(group)</code> 只是分组不影响 URL。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. <code>generateMetadata</code> 的作用是？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">在客户端设置浏览器标题</button>
+      <button class="quiz-option" data-correct="true">服务器端生成每页的标题/描述等元信息</button>
+      <button class="quiz-option" data-correct="false">生成静态页面</button>
+    </div>
+    <p class="quiz-feedback">generateMetadata 在服务器端执行，为每个 URL 生成对应的 title、description、OpenGraph 等，是 SEO 的核心。</p>
+  </div>
+
+  <h2 id="next">七、下一步与资料</h2>
+
+  <p>下一课我们把页面变完整：<strong>嵌套布局、导航和加载/错误状态</strong>。</p>
+
+  <p><strong>首要阅读来源：</strong><a href="https://nextjs.org/learn" target="_blank" rel="noopener">Learn Next.js</a> 的 <em>App Router: Fundamentals → Dynamic Routes</em> 一章，以及官方文档 <a href="https://nextjs.org/docs/app/building-your-application/data-fetching/fetching" target="_blank" rel="noopener">Data Fetching</a>。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0001-scaffold-and-mental-model.html">跑起来你的第一个应用</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>动态路由 + await params 是最容易卡住的点，卡住就把报错贴给我。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0001-scaffold-and-mental-model.html">← 第 01 课</a>
+    <a href="0003-layout-navigation-and-loading.html">下一课：布局与导航 →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

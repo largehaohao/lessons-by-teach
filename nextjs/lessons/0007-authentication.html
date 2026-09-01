@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 07 — 认证 Auth.js v5</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 07 课</span>
+    <span class="tag">认证</span>
+    <span>预计 60 分钟</span>
+  </p>
+
+  <h1>认证：让应用知道"你是谁"</h1>
+  <p class="lede">CRUD 做完了，但谁都能用。认证回答一个问题：<strong>当前请求属于哪个用户</strong>？这是全栈应用的必经之路。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>接入 Auth.js v5——能注册/登录/登出，服务器组件里能拿到当前用户（session），导航栏随登录状态变化。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#landscape">一、2026 的认证选型</a></li>
+      <li><a href="#install">二、安装与密钥</a></li>
+      <li><a href="#config">三、auth.ts 配置</a></li>
+      <li><a href="#handler">四、路由处理器</a></li>
+      <li><a href="#session">五、在服务器组件里读 session</a></li>
+      <li><a href="#proxy">六、proxy.ts：注意它不是安全边界</a></li>
+      <li><a href="#hands-on">七、动手：登录登出</a></li>
+      <li><a href="#quiz">八、检查理解</a></li>
+      <li><a href="#next">九、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="landscape">一、2026 的认证选型</h2>
+
+  <p>当前 Next.js 生态的认证方案：<strong>Auth.js v5（next-auth）是事实标准</strong>，资料最全、可自托管、免费开源。注意：2026 年 Auth.js 官方已并入 <strong>Better Auth</strong>（它的接班人），但 v5 依然大量使用且官方文档继续维护。本课学 v5，等你的应用跑起来后再了解迁移也不迟。</p>
+
+  <p>我们的做法：<strong>邮箱 + 密码（Credentials Provider）</strong>，密码用 bcryptjs 哈希。这是最通用、最能理解原理的路线。</p>
+
+  <h2 id="install">二、安装与密钥</h2>
+
+  <pre><code>pnpm add next-auth@beta bcryptjs
+pnpm add -D @types/bcryptjs
+npx auth secret    # 生成 AUTH_SECRET 并写入 .env.local</code></pre>
+
+  <p><code>AUTH_SECRET</code> 是唯一的必需环境变量，用来加密会话 token。它的作用：服务器用它签发给用户的"通行证"（session cookie），客户端改不动。</p>
+
+  <h2 id="config">三、auth.ts 配置</h2>
+
+  <p>在项目根目录建 <code>auth.ts</code>——这是 v5 的核心：导出 <code>handlers</code>、<code>auth</code>、<code>signIn</code>、<code>signOut</code> 一个函数搞定一切。</p>
+
+  <pre><code>// auth.ts
+import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers: [
+    Credentials({
+      credentials: { email: {}, password: {} },
+      async authorize(credentials) {
+        const email = credentials.email as string;
+        const password = credentials.password as string;
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user) return null;
+        const ok = await bcrypt.compare(password, user.passwordHash);
+        if (!ok) return null;
+        return { id: user.id, email: user.email };   // 进 session
+      },
+    }),
+  ],
+  session: { strategy: "jwt" },          // 用 JWT 存 session（本课够用）
+});</code></pre>
+
+  <p>你需要先给 Prisma 加一个 <code>User</code> 模型（<code>id</code>、<code>email @unique</code>、<code>passwordHash</code>），再跑一次 <code>pnpm prisma migrate dev --name add-user</code>。</p>
+
+  <h2 id="handler">四、路由处理器</h2>
+
+  <p>Auth.js 需要一个 HTTP 端点处理登录回调，一行就够：</p>
+
+  <pre><code>// app/api/auth/[...nextauth]/route.ts
+import { handlers } from "@/auth";
+export const { GET, POST } = handlers;</code></pre>
+
+  <p>现在访问 <code>/api/auth/signin</code> 应该已经有东西了（默认页面）。</p>
+
+  <h2 id="session">五、在服务器组件里读 session</h2>
+
+  <p>服务器组件里直接调用 <code>auth()</code> 拿当前用户——这就是 App Router 相比老方案的爽点：<strong>没有 prop-drilling，任何组件都能问"我是谁"</strong>。</p>
+
+  <pre><code>// app/notes/page.tsx
+import { auth } from "@/auth";
+
+export default async function NotesPage() {
+  const session = await auth();
+  const user = session?.user;
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;{user ? `你好，${user.email}` : "未登录"}&lt;/p&gt;
+      {/* ...列表... */}
+    &lt;/div&gt;
+  );
+}</code></pre>
+
+  <h2 id="proxy">六、proxy.ts：注意它不是安全边界</h2>
+
+  <p>Next.js 16 把 <code>middleware.ts</code> 改名成了 <code>proxy.ts</code>。Auth.js 提供了在 proxy 里刷新 session 的写法：</p>
+
+  <pre><code>// proxy.ts（项目根目录）
+export { auth as proxy } from "@/auth";</code></pre>
+
+  <p><strong>但这里有个重要的认知，务必记住：</strong>Next.js 官方明确 proxy 是"路由/转发层"，<strong>不是安全边界</strong>。在 proxy 里做跳转、刷新 session 可以；但真正的授权（"这个用户能不能看这条数据"）必须做在数据层——Server Component / Server Action / Route Handler 内部。这就是下一课的主题。</p>
+
+  <blockquote>一句话：proxy 只是"门卫引导员"，不是"保险柜"。保险柜的锁在数据层。</blockquote>
+
+  <h2 id="hands-on">七、动手：登录登出</h2>
+
+  <ol>
+    <li>装包、生成密钥、加 User 模型并迁移。</li>
+    <li>建 <code>auth.ts</code>（用上面的 Credentials 配置）和 <code>app/api/auth/[...nextauth]/route.ts</code>。</li>
+    <li>写一个简单的注册 Server Action（查重 → bcrypt 哈希 → 建用户 → 登录）。</li>
+    <li>写 <code>app/login/page.tsx</code>：表单调 <code>signIn("credentials", { email, password, redirectTo: "/notes" })</code>。</li>
+    <li>导航栏显示"登录/注册"或"退出"，退出调 <code>signOut()</code>。</li>
+    <li>加 <code>proxy.ts</code>，观察登录态切换。</li>
+  </ol>
+
+  <div class="note">
+    <strong>没装好也不用慌：</strong>Auth.js 配置项多、文档版本混乱，是公认的"看着简单做着烦"。卡住就把你的 <code>auth.ts</code> + 报错整段贴给我。
+  </div>
+
+  <h2 id="quiz">八、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. Auth.js v5 里读当前会话用的函数是？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">auth()</button>
+      <button class="quiz-option" data-correct="false">getServerSession()</button>
+      <button class="quiz-option" data-correct="false">useSession()</button>
+    </div>
+    <p class="quiz-feedback">v5 统一用 auth()（服务器组件/action 里）；getServerSession 是 v4 老 API，useSession 只在客户端组件里。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. proxy.ts 是做什么的？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">唯一的鉴权边界，能挡住所有攻击</button>
+      <button class="quiz-option" data-correct="true">路由/转发层，负责跳转与刷新 session</button>
+      <button class="quiz-option" data-correct="false">数据库连接池</button>
+    </div>
+    <p class="quiz-feedback">proxy 是路由层不是安全边界，真正的授权要在数据层做（下一课）。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. AUTH_SECRET 的作用是？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">数据库密码</button>
+      <button class="quiz-option" data-correct="true">加密会话 token 的服务器密钥</button>
+      <button class="quiz-option" data-correct="false">API 限流阈值</button>
+    </div>
+    <p class="quiz-feedback">AUTH_SECRET 加密会话 cookie，客户端无法篡改，泄漏等于会话可伪造。</p>
+  </div>
+
+  <h2 id="next">九、下一步与资料</h2>
+
+  <p>能登录了，但"登录后能做什么"还没限制——下一课把笔记<strong>关联到用户并做授权</strong>。</p>
+
+  <p><strong>首要阅读来源：</strong><a href="https://authjs.dev/getting-started/installation" target="_blank" rel="noopener">Auth.js 官方安装文档</a>；Learn Next.js 的 <em>Authentication</em> 章节。迁移到 Better Auth 时可看官方 <a href="https://authjs.dev/getting-started/migrate-to-better-auth" target="_blank" rel="noopener">迁移指南</a>。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0006-complete-crud.html">完整 CRUD</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>认证配置是最容易"差一点"的部分，别独自死磕。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0006-complete-crud.html">← 第 06 课</a>
+    <a href="0008-relations-and-authorization.html">下一课：数据关联与授权 →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ COURSES = [
     ("frontend", "前端指挥课", "从网页三件套到结构化需求描述，看懂并指挥 AI 做前端。", "#10b981"),
     ("UI", "UI 设计基础", "学会设计的诊断语言，让 AI 产出的界面更好看。", "#ec4899"),
     ("rust", "Rust 实战课", "从所有权到 AI 结对，看懂并 review AI 写的 Rust 代码。", "#f97316"),
+    ("nextjs", "Next.js 实战课", "从建项目到部署上线，用 Next.js 打造带认证与数据库的全栈应用。", "#8b5cf6"),
 ]
 
 
@@ -25,8 +26,12 @@ def extract(f: Path) -> tuple[str, str]:
     return t, d
 
 
+def lesson_files(name: str) -> list[Path]:
+    return sorted(f for f in (ROOT / name / "lessons").glob("*.html") if f.name != "index.html")
+
+
 def course_html(name: str, label: str, blurb: str, color: str) -> str:
-    lessons = sorted((ROOT / name / "lessons").glob("*.html"))
+    lessons = lesson_files(name)
     items = []
     for i, f in enumerate(lessons, 1):
         t, d = extract(f)
@@ -162,6 +167,7 @@ CSS = """    :root {
     .course-frontend .num { --accent: #10b981; --accent-soft: #e7f7f0; }
     .course-ui .num { --accent: #ec4899; --accent-soft: #fdeef5; }
     .course-rust .num { --accent: #f97316; --accent-soft: #fef0e5; }
+    .course-nextjs .num { --accent: #8b5cf6; --accent-soft: #f3effe; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
       .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
@@ -169,6 +175,7 @@ CSS = """    :root {
       .course-frontend .num { background: #10301f; color: #34d399; }
       .course-ui .num { background: #33172a; color: #f472b6; }
       .course-rust .num { background: #33200f; color: #fb923c; }
+      .course-nextjs .num { background: #221a38; color: #a78bfa; }
     }
     section.course.closed ol.list { display: none; }
     .prog {
@@ -237,7 +244,7 @@ CSS = """    :root {
 
 def build() -> str:
     sections = [course_html(*c) for c in COURSES]
-    total = sum(len(list((ROOT / c[0] / "lessons").glob("*.html"))) for c in COURSES)
+    total = sum(len(lesson_files(c[0])) for c in COURSES)
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -274,7 +281,7 @@ def build() -> str:
 def main() -> None:
     out = ROOT / "index.html"
     out.write_text(build(), encoding="utf-8")
-    total = sum(len(list((ROOT / name / "lessons").glob("*.html"))) for name, *_ in COURSES)
+    total = sum(len(lesson_files(name)) for name, *_ in COURSES)
     print(f"regenerated {out} ({total} lessons across {len(COURSES)} courses)")
 
 

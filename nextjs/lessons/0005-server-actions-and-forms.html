@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 05 — Server Actions 与表单</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 05 课</span>
+    <span class="tag">写入</span>
+    <span>预计 50 分钟</span>
+  </p>
+
+  <h1>Server Actions 与表单：在页面里直接写数据</h1>
+  <p class="lede">以前 Vue 里写数据要走 axios + 后端 API。Next.js 里，一个 <code>"use server"</code> 函数就能完成"提交 → 写库 → 刷新页面"，没有 API 样板。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>一个"新建笔记"表单——提交后数据写入数据库，列表立刻刷新，且带加载中状态和错误处理。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#concept">一、Server Action 是什么</a></li>
+      <li><a href="#basics">二、最小示例：表单直连 action</a></li>
+      <li><a href="#revalidate">三、revalidatePath：数据改完要刷新缓存</a></li>
+      <li><a href="#state">四、useActionState：加载与校验</a></li>
+      <li><a href="#security">五、把 action 当公开端点</a></li>
+      <li><a href="#hands-on">六、动手：新建笔记表单</a></li>
+      <li><a href="#quiz">七、检查理解</a></li>
+      <li><a href="#next">八、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="concept">一、Server Action 是什么</h2>
+
+  <p>Server Action 就是一个标了 <code>"use server"</code> 的 <code>async</code> 函数。它<strong>在服务器上执行</strong>，但从组件里调用它，就像调用本地函数——Next.js 帮你做掉网络请求、序列化、CSRF 防护。它是 App Router 里做数据写入（增删改）的推荐方式。</p>
+
+  <blockquote>读取用 Server Component（前几课学的），<strong>写入用 Server Action</strong>。两者都是"代码住在服务器上"。</blockquote>
+
+  <h2 id="basics">二、最小示例：表单直连 action</h2>
+
+  <pre><code>// app/actions.ts  —— 集中放 action
+"use server";
+import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
+
+export async function createNote(formData: FormData) {
+  const title = String(formData.get("title"));
+  const body = String(formData.get("body"));
+  const slug = title.toLowerCase().replace(/\s+/g, "-");
+
+  await prisma.note.create({ data: { title, body, slug } });
+  revalidatePath("/notes");        // 告诉 Next：列表变了，重新渲染
+}</code></pre>
+
+  <p>表单这边只需要把 <code>action</code> 指向它——<strong>甚至不需要任何客户端 JS</strong>：</p>
+
+  <pre><code>// app/notes/new/page.tsx （服务器组件）
+import { createNote } from "@/app/actions";
+
+export default function NewNotePage() {
+  return (
+    &lt;form action={createNote}&gt;
+      &lt;input name="title" placeholder="标题" required /&gt;
+      &lt;textarea name="body" placeholder="正文" required /&gt;
+      &lt;button type="submit"&gt;保存&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+
+  <p><code>name</code> 属性就是 <code>formData.get("name")</code> 的键名。提交后浏览器用原生表单行为 POST 到服务器，action 执行，页面刷新。这就是"渐进增强"：没 JS 也能用。</p>
+
+  <h2 id="revalidate">三、revalidatePath：数据改完要刷新缓存</h2>
+
+  <p>这是新手最容易"卡住"的地方：写完数据库，页面却没变。原因：<strong>Next.js 缓存了之前渲染的页面</strong>。改动数据后，调用 <code>revalidatePath("/notes")</code> 让缓存失效，下次渲染就是新数据。</p>
+
+  <p>记得：<strong>每次写操作成功，都要 revalidate 受影响的路径</strong>。想更精细可以学 <code>revalidateTag</code>（第 10 课）。</p>
+
+  <h2 id="state">四、useActionState：加载与校验</h2>
+
+  <p>上面的表单"能用"但体验粗糙——提交中没提示、报错无处显示。用 React 19 的 <code>useActionState</code> 包一层：它把 action 的返回值变成 state，还给你一个 <code>pending</code> 布尔值。</p>
+
+  <pre><code>// app/notes/new/NewNoteForm.tsx （客户端组件）
+"use client";
+import { useActionState } from "react";
+import { createNote } from "@/app/actions";
+
+// 约定：action 返回 { error?: string } 或 { success: true }
+export function NewNoteForm() {
+  const [state, formAction, pending] = useActionState(createNote, { error: null });
+
+  return (
+    &lt;form action={formAction}&gt;
+      &lt;input name="title" placeholder="标题" required /&gt;
+      &lt;textarea name="body" placeholder="正文" required /&gt;
+      &lt;button disabled={pending}&gt;{pending ? "保存中…" : "保存"}&lt;/button&gt;
+      {state?.error &amp;&amp; &lt;p style={{ color: "red" }}&gt;{state.error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}</code></pre>
+
+  <p>对应的 action 要返回结构化结果而不是抛异常：</p>
+
+  <pre><code>// app/actions.ts
+export async function createNote(prevState, formData) {
+  const title = String(formData.get("title"));
+  if (!title || title.trim().length === 0) {
+    return { error: "标题不能为空" };      // 期望中的错误：返回，不 throw
+  }
+  // ...写库 + revalidatePath...
+  return { success: true };
+}</code></pre>
+
+  <p>一句话：<strong>预期内的错误（校验失败）用返回值展示；意外错误让它 throw 到错误边界（第 03 课）。</strong></p>
+
+  <h2 id="security">五、把 action 当公开端点</h2>
+
+  <p>一旦定义，<code>createNote</code> 就是<strong>任何知道它 ID 的人都能调用的 HTTP 端点</strong>——不只是你的表单能调。所以：</p>
+
+  <ul>
+    <li>永远在 action 内部校验输入（上面的空标题检查）</li>
+    <li>永远在 action 内部做认证/授权检查（<a href="0007-authentication.html">第 07 课</a>、<a href="0008-relations-and-authorization.html">第 08 课</a>）</li>
+    <li>推荐用 <a href="https://zod.dev" target="_blank" rel="noopener">Zod</a> 做更严格的 schema 校验（本课先手动，够用）</li>
+  </ul>
+
+  <h2 id="hands-on">六、动手：新建笔记表单</h2>
+
+  <ol>
+    <li>建 <code>app/actions.ts</code>，实现 <code>createNote</code>（含校验 + 写库 + revalidatePath）。</li>
+    <li>建 <code>app/notes/new/page.tsx</code>（服务器组件，直接 <code>action={createNote}</code>），先跑通最简版。</li>
+    <li>升级：建客户端组件 <code>NewNoteForm.tsx</code> 用 <code>useActionState</code> 加加载中和错误提示，页面改用它。</li>
+    <li>在 <code>/notes</code> 列表页加一个"新建笔记"的 <code>Link</code>。</li>
+    <li>验证：提交后跳回列表能看到新笔记（记得 <code>revalidatePath</code>）。</li>
+  </ol>
+
+  <p class="note" style="background:var(--accent-soft);border-color:var(--accent);">
+    <strong>加分练习：</strong>提交成功后用 <code>redirect("/notes")</code> 跳回列表页。记得 <code>redirect</code> 要在 <code>revalidatePath</code> 之后调用。
+  </p>
+
+  <h2 id="quiz">七、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. Server Action 在哪里执行？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">服务器上</button>
+      <button class="quiz-option" data-correct="false">浏览器里</button>
+      <button class="quiz-option" data-correct="false">CDN 上</button>
+    </div>
+    <p class="quiz-feedback">带 "use server" 的函数在服务器执行，可安全碰数据库和密钥。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. 写完数据库后页面没更新，通常缺了什么？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">revalidatePath 失效缓存</button>
+      <button class="quiz-option" data-correct="false">刷新浏览器</button>
+      <button class="quiz-option" data-correct="false">重启 dev server</button>
+    </div>
+    <p class="quiz-feedback">Next 缓存了旧渲染；写操作后必须 revalidatePath 让缓存失效。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. 表单校验失败这种"预期错误"，应该怎么处理？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">在 action 里 throw 异常</button>
+      <button class="quiz-option" data-correct="true">返回状态对象，用 useActionState 展示</button>
+      <button class="quiz-option" data-correct="false">忽略它</button>
+    </div>
+    <p class="quiz-feedback">预期错误用返回值 + useActionState 在表单内联展示；意外错误才 throw 到错误边界。</p>
+  </div>
+
+  <h2 id="next">八、下一步与资料</h2>
+
+  <p>读写都通了。下一课把 CRUD 补全：<strong>更新和删除</strong>。</p>
+
+  <p><strong>首要阅读来源：</strong>官方文档 <a href="https://nextjs.org/docs/app/guides/forms" target="_blank" rel="noopener">How to create forms with Server Actions</a>；Learn Next.js 的 <em>Mutations</em> 章节。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0004-database-and-prisma.html">数据库与 Prisma</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>useActionState 的签名容易绕晕，把你的 action + 表单贴给我，我帮你改。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0004-database-and-prisma.html">← 第 04 课</a>
+    <a href="0006-complete-crud.html">下一课：完整 CRUD →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 03 — 布局、导航与加载状态</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 03 课</span>
+    <span class="tag">体验</span>
+    <span>预计 40 分钟</span>
+  </p>
+
+  <h1>布局、导航与加载状态</h1>
+  <p class="lede">数据页有了，但还"散"——没有统一的导航、加载时白屏、出错时直接报错。这一课把应用变成一个真正的"应用"。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>共享布局（导航栏全局生效）、用 <code>Link</code> 实现无刷新导航、<code>loading.tsx</code> 加载态、<code>not-found.tsx</code> 自定义 404。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#layout">一、嵌套布局 layout.tsx</a></li>
+      <li><a href="#link">二、Link 客户端导航</a></li>
+      <li><a href="#loading">三、loading.tsx 自动加载态</a></li>
+      <li><a href="#error">四、error 与 not-found</a></li>
+      <li><a href="#hands-on">五、动手：给笔记应用加壳</a></li>
+      <li><a href="#quiz">六、检查理解</a></li>
+      <li><a href="#next">七、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="layout">一、嵌套布局 layout.tsx</h2>
+
+  <p><code>layout.tsx</code> 是"壳"：它包住它所在文件夹及以下的所有页面。<code>app/layout.tsx</code> 是全局壳（必须含 <code>&lt;html&gt;</code>/<code>&lt;body&gt;</code>），而任意子文件夹也可以有自己的 <code>layout.tsx</code>。这对应 Nuxt/Vue 的 <code>layouts/</code>，但更细粒度。</p>
+
+  <pre><code>app/
+├── layout.tsx            # 全局：html/body + 全局导航
+└── notes/
+    ├── layout.tsx        # 只包住 /notes 下所有页（可选）
+    ├── page.tsx
+    └── [slug]/page.tsx</code></pre>
+
+  <p>关键点：<strong>布局在导航时不会重新渲染</strong>（保持状态），只有 <code>children</code> 变化。这是和 Vue Router 的 <code>&lt;router-view&gt;</code> 一样的思路。</p>
+
+  <h2 id="link">二、Link 客户端导航</h2>
+
+  <p>跨页面导航用 <code>next/link</code> 的 <code>Link</code>，而不是原生 <code>&lt;a&gt;</code>。它做了三件原生 <code>&lt;a&gt;</code> 不做的事：</p>
+
+  <ul>
+    <li><strong>客户端导航</strong>：点击不整页刷新（SPA 式体验，但仍是多页的 SEO 结构）</li>
+    <li><strong>预取 prefetch</strong>：进入视口就预取目标页面，点击几乎瞬间</li>
+    <li><strong>缓存</strong>：访问过的页面走客户端路由缓存</li>
+  </ul>
+
+  <pre><code>// app/notes/page.tsx 列表里
+import Link from "next/link";
+
+&lt;ul&gt;
+  {notes.map((n) =&gt; (
+    &lt;li key={n.slug}&gt;&lt;Link href={`/notes/${n.slug}`}&gt;{n.title}&lt;/Link&gt;&lt;/li&gt;
+  ))}
+&lt;/ul&gt;</code></pre>
+
+  <div class="note">
+    <strong>注意：</strong>用 <code>Link</code> 就对了。碰到"页面闪烁/整页刷新"的问题，先检查是不是用了原生 <code>&lt;a&gt;</code>。
+  </div>
+
+  <h2 id="loading">三、loading.tsx 自动加载态</h2>
+
+  <p>放一个 <code>loading.tsx</code> 在某个文件夹里，当该文件夹下的页面在服务器端取数据时，Next.js 会<strong>自动</strong>用它做加载 UI（内部就是包了一层 <code>&lt;Suspense&gt;</code>）。不用你手动写 <code>Suspense</code>。</p>
+
+  <pre><code>// app/notes/loading.tsx
+export default function Loading() {
+  return &lt;p&gt;正在加载笔记…&lt;/p&gt;;
+}</code></pre>
+
+  <p>上一课你还没真正"等"过数据，所以看不出效果。第 04 课接上数据库后，给查询人为加个延迟就能看到它了。</p>
+
+  <h2 id="error">四、error 与 not-found</h2>
+
+  <table>
+    <tr><th>文件</th><th>作用</th><th>要点</th></tr>
+    <tr><td><code>error.tsx</code></td><td>渲染/数据出错时显示，而不是白屏或崩掉</td><td>必须是客户端组件（<code>"use client"</code>），组件会收到 <code>reset()</code> 可重试</td></tr>
+    <tr><td><code>not-found.tsx</code></td><td>自定义 404 页面</td><td>配合 <code>notFound()</code>（上一课用过）</td></tr>
+  </table>
+
+  <pre><code>// app/not-found.tsx
+export default function NotFound() {
+  return &lt;h1&gt;404 —— 页面不见了&lt;/h1&gt;;
+}</code></pre>
+
+  <p>这两者都是"边界"：只在出错/缺失时触发，不影响正常页面。</p>
+
+  <h2 id="hands-on">五、动手：给笔记应用加壳</h2>
+
+  <ol>
+    <li>在 <code>app/layout.tsx</code> 里加一个顶部导航：首页、<code>/notes</code>，用 <code>Link</code>。</li>
+    <li>写 <code>app/notes/loading.tsx</code> 和一个 <code>app/not-found.tsx</code>。</li>
+    <li>在列表页把每个标题换成 <code>Link</code>，体验无刷新跳转。</li>
+    <li>访问一个不存在的路径，确认 404 页是你自定义的那个。</li>
+  </ol>
+
+  <h2 id="quiz">六、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. 页面间导航应该用什么组件？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">原生 &lt;a&gt;</button>
+      <button class="quiz-option" data-correct="false">&lt;button&gt; 加 onClick</button>
+      <button class="quiz-option" data-correct="true">next/link 的 Link</button>
+    </div>
+    <p class="quiz-feedback">Link 提供客户端导航、预取和路由缓存，原生 &lt;a&gt; 会整页刷新。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. <code>loading.tsx</code> 是怎么生效的？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">Next 自动包一层 Suspense，无需手动写</button>
+      <button class="quiz-option" data-correct="false">需要在页面里手动引用它</button>
+      <button class="quiz-option" data-correct="false">它只能用在根目录</button>
+    </div>
+    <p class="quiz-feedback">文件约定：同目录下存在 loading.tsx 时，Next 自动用它作为该目录页面的 Suspense 加载 UI。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. <code>error.tsx</code> 文件必须满足什么？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">必须是服务器组件</button>
+      <button class="quiz-option" data-correct="true">必须是客户端组件（"use client"）</button>
+      <button class="quiz-option" data-correct="false">必须放在 app/ 根目录</button>
+    </div>
+    <p class="quiz-feedback">error.tsx 是错误边界，需要 useState 等浏览器能力来提供"重试"按钮，所以是客户端组件。</p>
+  </div>
+
+  <h2 id="next">七、下一步与资料</h2>
+
+  <p>页面结构完整了，但数据还是假的。下一课动真格的：<strong>接上数据库（Prisma + SQLite）</strong>。</p>
+
+  <p><strong>首要阅读来源：</strong>Learn Next.js 的 <em>Layouts and Pages</em>、<em>Loading and Streaming</em> 两章；官方文档 <a href="https://nextjs.org/docs/app/building-your-application/routing/linking-and-navigating" target="_blank" rel="noopener">Linking and Navigating</a>。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0002-dynamic-routes-and-data.html">动态路由与数据读取</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>布局嵌套是最容易画错的一个点——画一张你的目录树，我们对照着看。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0002-dynamic-routes-and-data.html">← 第 02 课</a>
+    <a href="0004-database-and-prisma.html">下一课：数据库与 Prisma →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

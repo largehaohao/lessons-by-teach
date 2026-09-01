@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 08 — 数据关联与授权</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">第 08 课</span>
+    <span class="tag">安全</span>
+    <span>预计 50 分钟</span>
+  </p>
+
+  <h1>数据关联与授权：别人的笔记，你看不见也改不了</h1>
+  <p class="lede">认证回答"你是谁"，授权回答"你能做什么"。这一课把笔记归属到用户，并让每次读写都验证所有权——这是全栈应用最容易翻车的安全点。</p>
+
+  <div class="goal">
+    <strong>本节课的成果：</strong>每篇笔记有作者（User↔Note 关系）；列表只显示自己的笔记；新建/编辑/删除都会在服务端校验"这是当前用户的"。
+  </div>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ul>
+      <li><a href="#relation">一、建立 User ↔ Note 关系</a></li>
+      <li><a href="#principle">二、安全第一原则：服务端不信任前端</a></li>
+      <li><a href="#read">三、读取：只查自己的</a></li>
+      <li><a href="#write">四、写入：每次校验所有权</a></li>
+      <li><a href="#attack">五、动手演示：越权攻击</a></li>
+      <li><a href="#quiz">六、检查理解</a></li>
+      <li><a href="#next">七、下一步与资料</a></li>
+    </ul>
+  </div>
+
+  <h2 id="relation">一、建立 User ↔ Note 关系</h2>
+
+  <p>给 Note 加一个作者外键，Prisma 里用关系字段表达：</p>
+
+  <pre><code>// prisma/schema.prisma
+model User {
+  id           String @id @default(uuid())
+  email        String @unique
+  passwordHash String
+  notes        Note[]        // 一个用户有多篇笔记
+}
+
+model Note {
+  id        String @id @default(uuid())
+  slug      String @unique
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  authorId  String          // 外键
+  author    User @relation(fields: [authorId], references: [id])
+}</code></pre>
+
+  <p>跑 <code>pnpm prisma migrate dev --name add-note-author</code>。Prisma 会生成类型安全的关联 API，比如查询时 <code>include: { author: true }</code>。</p>
+
+  <h2 id="principle">二、安全第一原则：服务端不信任前端</h2>
+
+  <p>这是本课最重要的一句话：</p>
+
+  <blockquote>前端传来的所有数据都不可信。用户 id 必须来自服务器自己的 <code>auth()</code>，<strong>绝不使用前端提交的 userId</strong>。</blockquote>
+
+  <p>原因很简单：请求是可以伪造的。你 UI 里"隐藏"了编辑按钮没用，因为攻击者可以直接 POST。真正的检查必须在 Server Action / Server Component 内部。</p>
+
+  <h2 id="read">三、读取：只查自己的</h2>
+
+  <p>列表页的查询加上 <code>where: { authorId: session.user.id }</code>——这样即使有人改了 URL 也看不到别人的数据：</p>
+
+  <pre><code>// app/notes/page.tsx
+const session = await auth();
+if (!session?.user) redirect("/login");
+
+const notes = await prisma.note.findMany({
+  where: { authorId: session.user.id },   // ← 只查自己的
+  orderBy: { createdAt: "desc" },
+});</code></pre>
+
+  <h2 id="write">四、写入：每次校验所有权</h2>
+
+  <p>update / delete 尤其危险——它们用 <code>id</code> 定位，而 id 可以从 URL/网络请求里被人猜到。所以<strong>每次写操作都要先确认这条记录属于当前用户</strong>：</p>
+
+  <pre><code>// app/actions.ts
+export async function deleteNote(id: string) {
+  const session = await auth();
+  if (!session?.user) throw new Error("未登录");
+
+  // 关键：用「id + 当前用户」双重条件，而不是只按 id 删
+  const result = await prisma.note.deleteMany({
+    where: { id, authorId: session.user.id },
+  });
+  if (result.count === 0) throw new Error("笔记不存在或无权操作");
+  revalidatePath("/notes");
+}</code></pre>
+
+  <p>注意这里用的是 <code>deleteMany({ where: { id, authorId } })</code>：条件里带 <code>authorId</code>，如果这条笔记不是你的，<code>count</code> 就是 0，直接拒绝。<code>update</code> 同理（用 <code>updateMany</code> 或先查再改）。</p>
+
+  <p>新建时也要把 <code>authorId</code> 写进去：</p>
+
+  <pre><code>export async function createNote(formData: FormData) {
+  const session = await auth();
+  if (!session?.user) throw new Error("未登录");
+  // ...读取字段...
+  await prisma.note.create({
+    data: { title, body, slug, authorId: session.user.id },
+  });
+  revalidatePath("/notes");
+}</code></pre>
+
+  <h2 id="attack">五、动手演示：越权攻击</h2>
+
+  <p>用你自己的应用做一个安全实验，理解"为什么必须这么做"：</p>
+
+  <ol>
+    <li>注册两个账号 A 和 B，各自建一条笔记。</li>
+    <li>用 A 登录，通过某种方式拿到 B 笔记的 <code>id</code>（比如登录 B 复制 URL，再切回 A）。</li>
+    <li>构造一个对 B 笔记 id 的 <code>delete</code> 请求（<code>curl</code> 或浏览器控制台 POST）。</li>
+    <li>观察：有授权检查时 B 的笔记安然无恙，删的是 0 条。</li>
+  </ol>
+
+  <p class="note" style="background:var(--accent-soft);border-color:var(--accent);">
+    <strong>如果你没做第四节的检查就完成了第 3 步</strong>——B 的笔记被删了。恭喜，你亲手触发了一次越权漏洞。这就是为什么授权要写进每一个写操作。
+  </p>
+
+  <h2 id="quiz">六、检查理解</h2>
+
+  <div class="quiz">
+    <p class="quiz-question">1. 操作"属于某用户"的记录时，userId 应该来自哪？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="true">服务器端 auth() 的 session</button>
+      <button class="quiz-option" data-correct="false">前端表单提交的 userId 字段</button>
+      <button class="quiz-option" data-correct="false">URL 上的 userId 参数</button>
+    </div>
+    <p class="quiz-feedback">前端数据可伪造；用户身份只能由服务器从 session 中读取。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">2. 安全删除一条笔记，最稳的条件是？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">只按 id 删</button>
+      <button class="quiz-option" data-correct="true">id + 当前用户 id 双重条件</button>
+      <button class="quiz-option" data-correct="false">先删再查</button>
+    </div>
+    <p class="quiz-feedback">用 deleteMany 带 id + authorId，返回 count=0 即拒绝，杜绝越权删除。</p>
+  </div>
+
+  <div class="quiz">
+    <p class="quiz-question">3. "隐藏了编辑按钮"是足够的安全措施吗？</p>
+    <div class="quiz-options">
+      <button class="quiz-option" data-correct="false">是，用户看不到就改不了</button>
+      <button class="quiz-option" data-correct="true">不是，请求可以直接伪造</button>
+      <button class="quiz-option" data-correct="false">是，配合 CSS 就够了</button>
+    </div>
+    <p class="quiz-feedback">UI 隐藏只是体验，不是安全；安全检查必须在服务端数据层。</p>
+  </div>
+
+  <h2 id="next">七、下一步与资料</h2>
+
+  <p>功能和安全都齐了，该把它搬到真正的互联网上了：<strong>部署上线</strong>。</p>
+
+  <p><strong>首要阅读来源：</strong>官方文档 <a href="https://nextjs.org/docs/app/guides/data-security" target="_blank" rel="noopener">Data Security</a>（App Router 的数据安全模型）；Learn Next.js 的 <em>Authentication</em> + <em>Database</em> 章节。</p>
+
+  <ul>
+    <li>术语统一看 <a href="../reference/glossary.html">词汇表</a></li>
+    <li>上一课：<a href="0007-authentication.html">认证 Auth.js</a></li>
+  </ul>
+
+  <div class="note">
+    <strong>有问题随时问我。</strong>把越权实验的两种结果（有/无检查）告诉我，我们复盘你的理解。
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0007-authentication.html">← 第 07 课</a>
+    <a href="0009-deployment.html">下一课：部署上线 →</a>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

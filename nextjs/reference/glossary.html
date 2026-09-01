@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Next.js 词汇表</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+  <p class="lesson-meta">
+    <span class="tag">参考</span>
+    <span class="tag">词汇表</span>
+    <span>所有课程统一使用的术语</span>
+  </p>
+
+  <h1>Next.js 词汇表</h1>
+  <p class="lede">学习工作区里所有课程使用同一套术语。本页是活的：随课程推进补充新词。遇到没见过的词，先回来查这里。</p>
+
+  <h2>框架与路由</h2>
+  <table>
+    <tr><th>术语</th><th>含义</th></tr>
+    <tr><td><strong>Next.js</strong></td><td>React 全栈框架：文件路由 + 服务端渲染 + 后端能力（数据读取、Server Actions），目前主线版本 16.x。</td></tr>
+    <tr><td><strong>App Router</strong></td><td>基于文件系统的路由系统，默认且推荐。页面放在 <code>app/</code> 目录，基于 React Server Components。</td></tr>
+    <tr><td><strong>Pages Router</strong></td><td>旧路由系统（<code>pages/</code>），已进入维护模式。本工作区不学。</td></tr>
+    <tr><td><strong>Route segment（路由段）</strong></td><td>路径中的一段。文件夹 = 段，例如 <code>app/blog/[slug]/</code> 表示 <code>/blog/xxx</code>。</td></tr>
+    <tr><td><strong>Dynamic route（动态路由）</strong></td><td>用方括号文件夹（如 <code>[id]</code>、<code>[slug]</code>）匹配 URL 参数的路由。</td></tr>
+    <tr><td><strong>Route group（路由组）</strong></td><td>用括号文件夹（如 <code>(marketing)</code>）组织文件但不影响 URL 路径。</td></tr>
+    <tr><td><strong>Route Handler（路由处理器）</strong></td><td><code>route.ts</code> 文件，手写 API 端点（<code>GET</code>/<code>POST</code>…）。需要开放 API 时用；内部数据写入优先 Server Actions。</td></tr>
+    <tr><td><strong>proxy.ts（原 middleware.ts）</strong></td><td>Next.js 16 把 middleware 改名为 proxy。在请求到达路由前运行的代码，用于重定向、rewrite、刷新 session。<strong>注意：它是路由层，不是安全边界</strong>，授权必须在数据层做。</td></tr>
+  </table>
+
+  <h2>渲染与组件</h2>
+  <table>
+    <tr><th>术语</th><th>含义</th></tr>
+    <tr><td><strong>Server Component（服务器组件，RSC）</strong></td><td>默认类型。只在服务器上运行，能 <code>await</code> 数据库/API，产物不进浏览器。没有 <code>useState</code> 等交互。</td></tr>
+    <tr><td><strong>Client Component（客户端组件）</strong></td><td>在文件顶部写 <code>"use client"</code> 声明。可在浏览器运行，能使用 hooks 和事件。注意：它依然在服务器上预渲染 HTML。</td></tr>
+    <tr><td><strong>"use client"</strong></td><td>文件顶部指令，把该文件及以下组件标记为客户端组件。</td></tr>
+    <tr><td><strong>组件边界（boundary）</strong></td><td>Server 与 Client 的分界线。从边界往下，客户端组件里 import 的都是客户端组件。</td></tr>
+    <tr><td><strong>SSR（服务端渲染）</strong></td><td>请求时在服务器生成 HTML 再发给浏览器。</td></tr>
+    <tr><td><strong>SSG / 静态生成</strong></td><td>构建时预生成 HTML，直接静态托管，最快。</td></tr>
+    <tr><td><strong>ISR（增量静态再生成）</strong></td><td>静态页 + 按时间或按需重新生成。</td></tr>
+    <tr><td><strong>Streaming / Suspense</strong></td><td>把页面拆成若干块，先发快的、后补慢的，提升首屏速度。</td></tr>
+    <tr><td><strong>Server Action</strong></td><td>带 <code>"use server"</code> 的异步函数，可在客户端表单直接调用、在服务器执行数据写入。要当作公开端点：校验输入、检查登录与所有权。</td></tr>
+    <tr><td><strong>useActionState</strong></td><td>React 19 hook：包装 Server Action，返回 <code>[state, formAction, pending]</code>，用于展示校验错误和提交中的加载态。</td></tr>
+    <tr><td><strong>useFormStatus</strong></td><td>React DOM hook：在 form 内部的子组件里读取 <code>pending</code>，做提交按钮加载态。</td></tr>
+  </table>
+
+  <h2>文件约定（File Conventions）</h2>
+  <table>
+    <tr><th>文件</th><th>作用</th></tr>
+    <tr><td><code>app/layout.tsx</code></td><td>根布局，必须含 <code>&lt;html&gt;</code> / <code>&lt;body&gt;</code>，包住所有页面。</td></tr>
+    <tr><td><code>app/page.tsx</code></td><td>一个路由段的页面。文件路径即 URL。</td></tr>
+    <tr><td><code>app/loading.tsx</code></td><td>加载 UI，Next.js 自动包 <code>&lt;Suspense&gt;</code>。</td></tr>
+    <tr><td><code>app/error.tsx</code></td><td>错误边界 UI（需 <code>"use client"</code>）。</td></tr>
+    <tr><td><code>app/not-found.tsx</code></td><td>404 页面。</td></tr>
+    <tr><td><code>route.ts</code></td><td>手写 API 端点。</td></tr>
+  </table>
+
+  <h2>数据与 API</h2>
+  <table>
+    <tr><th>术语</th><th>含义</th></tr>
+    <tr><td><code>params</code> / <code>searchParams</code></td><td>Next.js 15+ 起是 <strong>Promise</strong>，需 <code>await</code>。含动态路由参数 / 查询字符串。</td></tr>
+    <tr><td><code>generateMetadata()</code></td><td>服务器端生成每页的 title/description/OG 等，用于 SEO。</td></tr>
+    <tr><td><code>generateStaticParams()</code></td><td>构建时告诉 Next 预渲染哪些动态路径。</td></tr>
+    <tr><td><strong>Data Cache / Full Route Cache</strong></td><td>Next.js 多层缓存：请求记忆、数据缓存、整路由缓存、客户端路由缓存。默认激进，需理解再关。</td></tr>
+    <tr><td><code>cookies()</code> / <code>headers()</code></td><td>服务器组件里读请求上下文（如读会话 cookie）。</td></tr>
+  </table>
+
+  <h2>数据层（数据库与认证）</h2>
+  <table>
+    <tr><th>术语</th><th>含义</th></tr>
+    <tr><td><strong>ORM（对象关系映射）</strong></td><td>用类型安全代码操作数据库、不手写 SQL 的桥梁。Next.js 生态事实标准是 Prisma。</td></tr>
+    <tr><td><strong>Prisma</strong></td><td>TS 优先的 ORM。<code>schema.prisma</code> 定义模型 → <code>migrate</code> 同步数据库 → 生成类型安全 Client。</td></tr>
+    <tr><td><strong>migrate dev / migrate deploy</strong></td><td>dev：开发时交互式同步 schema 并生成类型；deploy：生产/CI 里非交互地重放迁移历史。</td></tr>
+    <tr><td><strong>seed（造数据）</strong></td><td>填充初始数据的脚本（<code>prisma db seed</code>），开发期造演示数据用。</td></tr>
+    <tr><td><strong>DATABASE_URL</strong></td><td>数据库连接串环境变量，本地 SQLite 形如 <code>file:./dev.db</code>，生产 Postgres 形如 <code>postgresql://...</code>。</td></tr>
+    <tr><td><strong>Session（会话）</strong></td><td>"当前是谁"的凭证。Auth.js 用 AUTH_SECRET 加密的 cookie（JWT 策略），服务器用 <code>auth()</code> 读取。</td></tr>
+    <tr><td><strong>Credentials Provider</strong></td><td>Auth.js 的邮箱+密码登录方式，密码用 bcrypt 哈希存储。</td></tr>
+    <tr><td><strong>授权（Authorization）</strong></td><td>"你能做什么"的检查。原则：用户 id 只来自服务器 <code>auth()</code>，检查写在每个读写操作内部（如 <code>where: { id, authorId }</code>）。</td></tr>
+    <tr><td><strong>Zod</strong></td><td>TS 优先的输入校验库，常用于 Server Action 的入参校验。</td></tr>
+  </table>
+
+  <h2>工具链</h2>
+  <table>
+    <tr><th>术语</th><th>含义</th></tr>
+    <tr><td><strong>Turbopack</strong></td><td>Next.js 默认的打包器（16.x），替代 Webpack，用于开发与构建。</td></tr>
+    <tr><td><strong>create-next-app</strong></td><td>官方脚手架命令，生成 TS + Tailwind + App Router 项目。</td></tr>
+    <tr><td><strong>Vercel</strong></td><td>Next.js 出品方的主机平台，<code>git push</code> 即可部署。</td></tr>
+  </table>
+
+  <p class="lesson-meta" style="margin-top:3rem; border-top:2px solid var(--line); border-bottom:none;">
+    <span>任何课程中出现本表未收录的术语，应回填此处。</span>
+  </p>
+</main>
+</body>
+</html>

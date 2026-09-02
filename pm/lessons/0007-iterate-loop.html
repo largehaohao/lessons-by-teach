@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 007 · 迭代闭环:从想法到产品</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/interactive.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="kicker">Lesson 007 · 产品经理基础 · 收官</div>
+  <h1>迭代闭环:从想法到产品</h1>
+  <div class="meta">耗时约 12 分钟 · 关键词:<a href="../reference/0001-pm-glossary.html">Build-Measure-Learn / PMF / Pivot</a> · <a href="0006-prioritization.html">← 上一课</a></div>
+</header>
+
+<h2>把六课串成一条流水线</h2>
+
+<p>前六课学的不是六个孤立工具,而是同一个循环的四段:<strong>发现 → 定义 → 构建 → 衡量</strong>,然后回到发现——这就是 Eric Ries 的<strong>构建-衡量-学习(Build-Measure-Learn)</strong>循环(<a href="https://theleanstartup.com/" target="_blank">《精益创业》</a>)。</p>
+
+<div class="pmf-pyramid">
+  <div class="zone">发现 · 用户是谁,痛在哪</div>
+  <div class="layer problem">访谈与观察 <small>001-002 两空间 + Persona + JTBD</small></div>
+  <div class="zone">定义 · 做什么,怎样算对</div>
+  <div class="layer target">问题简报 → MVP → PRD <small>003-004 砍法与需求文档</small></div>
+  <div class="zone">构建 · 用 AI 快速造出最小版本</div>
+  <div class="layer needs">AI 编码 + 人工验收 <small>004 验收标准</small></div>
+  <div class="zone">衡量 · 做对了没有</div>
+  <div class="layer value">北极星 + 阶段指标 <small>005 指标</small></div>
+  <div class="zone">学习 · 坚持还是转型</div>
+  <div class="layer feature">回到问题空间问假设 <small>006 优先级 + 本课</small></div>
+</div>
+
+<h2>学习这一步:坚持 vs 转型</h2>
+
+<p>数据出来了,指标没达标。<strong>先问「哪个假设错了」,别急着改界面。</strong>三个假设,逐个排查(<a href="https://pmarchive.com/guide_to_startups_part4.html" target="_blank">Andreessen 的产品市场契合论</a>):</p>
+
+<table>
+<thead><tr><th>假设</th><th>可能错在哪</th><th>动作</th></tr></thead>
+<tbody>
+<tr><td>用户假设</td><td>老周不是目标用户?这批人根本没有这个任务?</td><td>回到 Persona,换细分人群</td></tr>
+<tr><td>问题假设</td><td>「漏工」不够痛?频率太低?</td><td>回到访谈,重新定义问题</td></tr>
+<tr><td>方案假设</td><td>问题是真的,但这个方案没解决问题?</td><td>换方案(这是「坚持」的理由:问题没变,方案迭代)</td></tr>
+</tbody>
+</table>
+
+<p class="callout tip"><span class="label">Pivot ≠ 失败</span>
+<strong>转型(Pivot)</strong>是「换一个更可能的假设继续验证」,不是认输;而指标没达标还不改,才是浪费。Andreessen 说得直白:产品市场契合是唯一要紧的事——「被一群需要它的人迫切需要」。</p>
+
+<h2>访谈技巧:问过去,别问未来</h2>
+
+<p>你在循环的「发现」段要反复用访谈。一条铁律:</p>
+
+<blockquote>
+<p><strong>问过去真实发生的,不问未来想象中的。</strong>「你上次记混工地是什么时候?当时怎么发现的?」比「你希望有什么功能?」有价值一百倍——人脑对未来的想象不可靠,对过去的记忆可追问。</p>
+</blockquote>
+
+<h2>AI 在每个环节的角色</h2>
+
+<table>
+<thead><tr><th>环节</th><th>AI 做什么</th><th>你必须做什么</th></tr></thead>
+<tbody>
+<tr><td>发现</td><td>生成访谈提纲、把访谈记录聚类成痛点</td><td>亲自访谈、追问细节</td></tr>
+<tr><td>定义</td><td>起草问题简报、挑战你的 MVP 砍法</td><td>拍板用户、问题、价值</td></tr>
+<tr><td>构建</td><td>按 PRD 写代码、补空状态与错误态</td><td>验收(对照验收标准)</td></tr>
+<tr><td>衡量</td><td>建议埋点方案、审计虚荣指标</td><td>选指标、定数值目标</td></tr>
+<tr><td>学习</td><td>总结访谈、分析留存数据</td><td>决定坚持还是转型</td></tr>
+</tbody>
+</table>
+
+<p>注意每一行的右边:拍板的全是你。AI 是执行者和质询者,<strong>不是决策者</strong>——这就是你用 PM 思维驾驭 AI 的全部意义。</p>
+
+<h2>练习:坚持还是转型</h2>
+
+<div class="classify">
+  <div class="c" data-answer="problem" data-explain="试用者每周都在用、反馈正向——方案假设被初步验证,坚持迭代。">
+    <div class="ctext">上线 4 周:30 人试用,7 人每周都在用,反馈「漏工变少了」。怎么办?</div>
+    <button data-value="problem">坚持迭代</button>
+    <button data-value="solution">回问题空间</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="用一次就走、退回备忘录——问题或用户假设可能是错的,回到访谈重新定义。">
+    <div class="ctext">上线 4 周:30 人试用,3 人用一次就走,「我还是用备忘录吧」。怎么办?</div>
+    <button data-value="problem">坚持迭代</button>
+    <button data-value="solution">回问题空间</button>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>测验:检验你的存储强度</h2>
+
+<div class="quiz">
+  <div class="q" data-answer="b" data-explain="循环的起点是假设/想法:没有假设,构建和衡量都没有方向。">
+    <div class="qtext">构建-衡量-学习循环的起点是?</div>
+    <div class="opts">
+      <button data-value="a">构建最小产品</button>
+      <button data-value="b">提出核心假设</button>
+      <button data-value="c">设计用户访谈</button>
+      <button data-value="d">确定成功指标</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="过去的行为可以追问细节;未来的偏好只是想象,不可靠。">
+    <div class="qtext">用户访谈中应多问什么?</div>
+    <div class="opts">
+      <button data-value="a">过去真实发生行为</button>
+      <button data-value="b">未来理想中的偏好</button>
+      <button data-value="c">对产品功能的意见</button>
+      <button data-value="d">竞品功能对比看法</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="PMF 的本质是产品被一群用户迫切需要;功能多、增长快都可能是假象。">
+    <div class="qtext">产品市场契合的本质是?</div>
+    <div class="opts">
+      <button data-value="a">产品满足迫切需求</button>
+      <button data-value="b">产品功能丰富齐全</button>
+      <button data-value="c">用户规模快速增长</button>
+      <button data-value="d">竞品无法轻易复制</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="指标不达标先排查假设:用户错、问题错,还是方案错?而不是先改界面。">
+    <div class="qtext">指标不达标时首先该问?</div>
+    <div class="opts">
+      <button data-value="a">是哪个假设错了</button>
+      <button data-value="b">如何优化交互细节</button>
+      <button data-value="c">是否加大推广投入</button>
+      <button data-value="d">是否应该更换技术</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>收官作业:走一遍完整循环</h2>
+
+<div class="homework">
+<span class="label">从想法到上线 · 六步</span>
+<ol>
+<li><strong>发现</strong>:找 3 个真实用户访谈(用本课技巧,问过去行为),各 20 分钟。</li>
+<li><strong>定义</strong>:写一页问题简报 + 核心假设(001-002 的成果)。</li>
+<li><strong>砍</strong>:定 MVP 功能(003)+ 一页 PRD(004),含北极星与时间窗目标(005)。</li>
+<li><strong>构建</strong>:把 PRD 交给 AI 开发,你按验收标准验收、修到「做对」为止。</li>
+<li><strong>衡量</strong>:上线后跑 4 周,收集指标(005)。</li>
+<li><strong>学习</strong>:按「哪个假设错了」排查,决定坚持或转型(本课)。</li>
+</ol>
+<p><strong>完成后带着全过程的文档回来,老师陪你复盘每一环的取舍。</strong>这是你「用 AI 独立做出完整产品」的第一次完整演练。</p>
+</div>
+
+<h2>推荐阅读(主资源)</h2>
+
+<ul>
+<li><a href="https://theleanstartup.com/" target="_blank">Eric Ries, <em>The Lean Startup</em></a> — 构建-衡量-学习与坚持/转型的系统论述。</li>
+<li><a href="https://pmarchive.com/guide_to_startups_part4.html" target="_blank">The only thing that matters(Marc Andreessen)</a> — 产品市场契合的原始宣言,5 分钟。</li>
+<li><a href="../reference/0001-pm-glossary.html">术语表</a> · 查看 Build-Measure-Learn / PMF / Pivot / 访谈 定义</li>
+</ul>
+
+<footer>
+  <div class="nav">
+    <span><a href="0006-prioritization.html">← 006 优先级</a></span>
+    <span>007 / 007 · <a href="index.html">课程索引</a></span>
+    <span><a href="0001-problem-space-first.html">回到 001 ↺</a></span>
+  </div>
+  <p><strong>有任何不清楚的地方,直接问你的老师</strong>——比如:访谈约不到人怎么办?指标一直不达标要不要放弃?或者带着你的第一个产品来复盘。</p>
+</footer>
+
+</div>
+</body>
+</html>

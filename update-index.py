@@ -14,6 +14,7 @@ COURSES = [
     ("UI", "UI 设计基础", "学会设计的诊断语言，让 AI 产出的界面更好看。", "#ec4899"),
     ("rust", "Rust 实战课", "从所有权到 AI 结对，看懂并 review AI 写的 Rust 代码。", "#f97316"),
     ("nextjs", "Next.js 实战课", "从建项目到部署上线，用 Next.js 打造带认证与数据库的全栈应用。", "#8b5cf6"),
+    ("pm", "PM 基础", "从问题空间到迭代闭环，用 PM 思维 + AI 独立做出完整产品。", "#14b8a6"),
 ]
 
 
@@ -168,6 +169,7 @@ CSS = """    :root {
     .course-ui .num { --accent: #ec4899; --accent-soft: #fdeef5; }
     .course-rust .num { --accent: #f97316; --accent-soft: #fef0e5; }
     .course-nextjs .num { --accent: #8b5cf6; --accent-soft: #f3effe; }
+    .course-pm .num { --accent: #14b8a6; --accent-soft: #e6f7f4; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
       .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
@@ -176,6 +178,7 @@ CSS = """    :root {
       .course-ui .num { background: #33172a; color: #f472b6; }
       .course-rust .num { background: #33200f; color: #fb923c; }
       .course-nextjs .num { background: #221a38; color: #a78bfa; }
+      .course-pm .num { background: #0f2e29; color: #2dd4bf; }
     }
     section.course.closed ol.list { display: none; }
     .prog {

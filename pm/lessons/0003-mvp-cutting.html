@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 003 · MVP:砍出最小可行版本</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/interactive.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="kicker">Lesson 003 · 产品经理基础</div>
+  <h1>MVP:砍出最小可行版本</h1>
+  <div class="meta">耗时约 10 分钟 · 关键词:<a href="../reference/0001-pm-glossary.html">MVP / 价值主张</a> · <a href="0002-persona-jtbd.html">← 上一课</a></div>
+</header>
+
+<h2>为什么这一课接着上一课</h2>
+
+<p>你已经把问题空间定义好了(用户、任务、价值)。现在要走进解决方案空间——但先学会<strong>砍</strong>。因为:</p>
+
+<blockquote>
+<p>AI 的默认行为是「全都要」:你让它做 App,它给你 20 个功能。PM 思维的标志性动作是:<strong>先砍,再谈做。</strong></p>
+</blockquote>
+
+<h2>MVP 是什么(不是什么)</h2>
+
+<p>Eric Ries 在 <em>The Lean Startup</em> 里的精确定义(<a href="https://startuplessonslearned.com/2009/08/minimum-viable-product-guide.html" target="_blank">原文</a>):</p>
+
+<blockquote>
+<p>MVP 是「用最少努力,获得<strong>最大量的验证学习</strong>」的版本。它的目的不是发布,是<strong>验证假设</strong>。</p>
+</blockquote>
+
+<div class="callout warn"><span class="label">常见误解</span>
+MVP ≠ 半成品。Dan Olsen 说得狠:<strong>「MVP 不是每个功能都做一半的残缺版,而是功能极少、但每个都做到极致」</strong>(<a href="https://www.productsolving.com/p/problem-space-solution-space" target="_blank">来源</a>)。功能少而完整 &gt; 功能多而敷衍。</div>
+
+<h2>价值主张 = 决定忽略什么</h2>
+
+<p>回到 001 的金字塔:<strong>价值主张</strong>这一层,本质是「你决定<strong>解决</strong>哪些需求、<strong>忽略</strong>哪些需求」。砍功能的标准只有一条:</p>
+
+<p class="callout tip"><span class="label">砍功能标准</span>
+<strong>这个功能,服务我的核心假设吗?</strong>
+核心假设 = 「谁 + 什么问题 + 解决后产生什么变化」。服务于它的,留;不服务的,砍或后置。不问「这个功能酷不酷」。</p>
+
+<h2>三步砍法</h2>
+
+<ol>
+<li><strong>写核心假设</strong>:「老周这样的装修师傅,常因记混工地漏工,一个打开即见的今日工地清单能减少漏工。」</li>
+<li><strong>从价值反推必需功能</strong>:哪些功能直接让「减少漏工」发生?——今日清单、逾期提醒。仅此而已。</li>
+<li><strong>其余全部砍掉或后置</strong>:统计报表、家属分享、打卡留痕……都不是「防漏工」的直接组成部分,后置。</li>
+</ol>
+
+<p>对 AI 的用法:先让 AI 列一份功能清单,然后<strong>你自己拿假设去砍</strong>,最后让 AI 挑战你的砍法——「这个功能为什么不能后置?」AI 是很好的质询对手,但最终拍板的是你。</p>
+
+<h2>练习:老周的 MVP 砍什么</h2>
+
+<p>核心假设:「打开即见的今日工地清单,能减少老周漏工。」判断以下功能属于「核心(留)」还是「可后置(砍)」:</p>
+
+<div class="classify">
+  <div class="c" data-answer="problem" data-explain="直接服务「打开即见、别跑错」——防漏工的核心载体。">
+    <div class="ctext">今日工地清单,按路线排序。</div>
+    <button data-value="problem">核心 (留)</button>
+    <button data-value="solution">可后置 (砍)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="problem" data-explain="逾期提示是「别漏工」的另一半——防止该收尾的工地被拖过工期。">
+    <div class="ctext">逾期未完工的工地置顶标红。</div>
+    <button data-value="problem">核心 (留)</button>
+    <button data-value="solution">可后置 (砍)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="家属协作是第二价值,不是「防漏工」的直接组成部分,可后置。">
+    <div class="ctext">家属只读分享,帮盯进度。</div>
+    <button data-value="problem">核心 (留)</button>
+    <button data-value="solution">可后置 (砍)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="产值统计服务的是「管理账目」,不是「防漏工」,后置。">
+    <div class="ctext">月度产值统计报表。</div>
+    <button data-value="problem">核心 (留)</button>
+    <button data-value="solution">可后置 (砍)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="打卡留痕验证的是「到了没有」,验证漏工假设可以靠更轻的手段(比如访谈),后置。">
+    <div class="ctext">工地打卡留痕。</div>
+    <button data-value="problem">核心 (留)</button>
+    <button data-value="solution">可后置 (砍)</button>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>测验:检验你的存储强度</h2>
+
+<div class="quiz">
+  <div class="q" data-answer="a" data-explain="MVP 的存在理由是验证假设,不是交付功能。">
+    <div class="qtext">MVP 的首要目的是?</div>
+    <div class="opts">
+      <button data-value="a">验证核心假设</button>
+      <button data-value="b">展示全部功能</button>
+      <button data-value="c">追求界面完美</button>
+      <button data-value="d">抢先获取收入</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="价值主张不是功能清单,而是「解决什么、忽略什么」的选择。">
+    <div class="qtext">价值主张的本质是?</div>
+    <div class="opts">
+      <button data-value="a">罗列全部功能清单</button>
+      <button data-value="b">决定解决哪些需求</button>
+      <button data-value="c">决定采用什么技术</button>
+      <button data-value="d">决定如何宣传推广</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="唯一标准:是否服务核心假设。成本、竞品、喜好都是噪音。">
+    <div class="qtext">砍功能时的判断标准是?</div>
+    <div class="opts">
+      <button data-value="a">开发成本的高低</button>
+      <button data-value="b">服务核心价值吗</button>
+      <button data-value="c">竞品有没有这个</button>
+      <button data-value="d">用户是否喜欢它</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="半成品=功能多但都残缺;MVP=功能少但都完整,目的是验证假设。">
+    <div class="qtext">MVP 与半成品的区别是?</div>
+    <div class="opts">
+      <button data-value="a">功能是否足够全</button>
+      <button data-value="b">假设是否被验证</button>
+      <button data-value="c">代码是否写得好</button>
+      <button data-value="d">界面是否做得美</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>作业:砍出你的 MVP</h2>
+
+<div class="homework">
+<span class="label">真实世界的五步</span>
+<ol>
+<li>基于 002 的 Persona + JTBD,写出你的<strong>核心假设</strong>(谁+什么问题+解决后什么变化)。</li>
+<li>列出 10 个你能想到的功能(可以问 AI 帮你列)。</li>
+<li>用「服务核心假设吗?」把清单砍到 3-5 个。</li>
+<li>把砍完的清单和假设发给 AI,命令它:「请当砍功能委员会,挑战我保留的每个功能。」把它的质询记录下来。</li>
+<li>回应 AI 的质询(坚持或砍掉,说明理由),把结果告诉老师。下一课:把你的 MVP 写成 PRD,让 AI 一次做对。</li>
+</ol>
+</div>
+
+<h2>推荐阅读(主资源)</h2>
+
+<ul>
+<li><a href="https://startuplessonslearned.com/2009/08/minimum-viable-product-guide.html" target="_blank">Minimum Viable Product: a guide(Eric Ries)</a> — MVP 定义的原始文章,5 分钟读完。</li>
+<li><a href="https://www.productsolving.com/p/problem-space-solution-space" target="_blank">Problem Space &lt;&gt; Solution Space</a> — 其中「MVP ≠ crappy」一节值得重读。</li>
+<li><a href="../reference/0001-pm-glossary.html">术语表</a> · 查看 MVP / 价值主张 / 假设 定义</li>
+</ul>
+
+<footer>
+  <div class="nav">
+    <span><a href="0002-persona-jtbd.html">← 002 用户画像</a></span>
+    <span>003 / 007</span>
+    <span><a href="0004-prd-ai-ready.html">004 PRD →</a></span>
+  </div>
+  <p><strong>有任何不清楚的地方,直接问你的老师</strong>——比如:砍不动怎么办?核心假设写多细算合格?或者把你砍完的清单发来一起过。</p>
+</footer>
+
+</div>
+</body>
+</html>

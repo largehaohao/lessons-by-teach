@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 005 · 指标:如何知道做对了</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/interactive.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="kicker">Lesson 005 · 产品经理基础</div>
+  <h1>指标:如何知道做对了</h1>
+  <div class="meta">耗时约 10 分钟 · 关键词:<a href="../reference/0001-pm-glossary.html">北极星指标 / AARRR / HEART</a> · <a href="0004-prd-ai-ready.html">← 上一课</a></div>
+</header>
+
+<h2>为什么这一课接着上一课</h2>
+
+<p>让 AI 做完了产品,然后呢?<strong>「做完了」不等于「做对了」。</strong>没有指标时,「不满意」只是感觉;有了指标,不满意变成可诊断的问题。</p>
+
+<blockquote>
+<p>Melissa Perri 在 <em>Escaping the Build Trap</em> 里的核心区分(<a href="https://melissaperri.com/book/" target="_blank">来源</a>):<strong>Output(产出)</strong>是你交付的东西,<strong>Outcome(结果)</strong>是用户和业务发生的变化。团队死于庆祝产出、无人检查结果。</p>
+</blockquote>
+
+<h2>北极星指标</h2>
+
+<p><strong>北极星指标(North Star Metric)</strong>:唯一一个最能代表「用户从产品中获得价值」的指标。它回答「用户真的受益了吗」,而不是「我们忙不忙」。</p>
+
+<ul>
+<li>Spotify:每周听歌时长(不是下载量)</li>
+<li>Airbnb:预订间夜数(不是注册数)</li>
+<li>老周的 App:每周「不跑错工地」的次数——可以量化为「逾期工地数」或「当日清单查看率」</li>
+</ul>
+
+<p class="callout"><span class="label">北极星的检验</span>
+这个指标<strong>变好 = 用户确实受益</strong>吗?如果它变好只说明你推广猛,那就不是北极星。</p>
+
+<h2>AARRR 与 HEART:选指标的货架</h2>
+
+<table>
+<thead><tr><th>框架</th><th>内容</th><th>什么时候用</th></tr></thead>
+<tbody>
+<tr><td><strong>AARRR</strong>(海盗指标)</td><td>获取 → 激活 → 留存 → 收入 → 推荐</td><td>增长阶段:看产品在漏斗哪一环漏人</td></tr>
+<tr><td><strong>HEART</strong></td><td>愉悦 / 参与 / 采纳 / 留存 / 任务成功</td><td>体验类产品:看体验质量(<a href="https://library.gv.com/how-to-choose-the-right-ux-metrics-for-your-product-5f46359ab5be" target="_blank">Google 原文</a>)</td></tr>
+</tbody>
+</table>
+
+<p>老周的 MVP 用 AARRR 的「激活 + 留存」就够:激活 = 老周第一次真的用它排了当天行程;留存 = 次周还在用。HEART 的「任务成功」= 今天清单上的工地都跑到了。</p>
+
+<h2>虚荣指标 vs 有效指标</h2>
+
+<div class="callout warn"><span class="label">虚荣指标(Vanity Metric)</span>
+只增不减、不反映价值的指标:累计注册数、累计下载量。<strong>它们永远在涨,所以什么都证明不了。</strong>你无法用它们判断「做对了没有」。</div>
+
+<p class="callout tip"><span class="label">有效指标</span>
+可以被产品改变、能区分好坏用户的指标:留存率、任务成功率、激活率。设定时带<strong>时间窗 + 数值目标</strong>:「4 周内,次周留存 ≥ 40%」——这才是一个可判定的成功标准,要写进 004 的 PRD。</p>
+
+<h2>练习:虚荣还是有效</h2>
+
+<div class="classify">
+  <div class="c" data-answer="problem" data-explain="累计数只增不减,注册了不用的人也算——虚荣。">
+    <div class="ctext">累计注册用户数 10000。</div>
+    <button data-value="problem">虚荣指标</button>
+    <button data-value="solution">有效指标</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="留存率反映真实使用,且能被产品改进改变——有效。">
+    <div class="ctext">次周留存率 40%。</div>
+    <button data-value="problem">虚荣指标</button>
+    <button data-value="solution">有效指标</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="problem" data-explain="下载量只证明触达,不证明价值——虚荣。">
+    <div class="ctext">应用商店累计下载量。</div>
+    <button data-value="problem">虚荣指标</button>
+    <button data-value="solution">有效指标</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="任务成功率直接反映产品有没有完成任务——有效,也是 HEART 的一维。">
+    <div class="ctext">核心任务成功率 85%。</div>
+    <button data-value="problem">虚荣指标</button>
+    <button data-value="solution">有效指标</button>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>测验:检验你的存储强度</h2>
+
+<div class="quiz">
+  <div class="q" data-answer="a" data-explain="产出=交付了什么,结果=用户与业务的变化。这是 Perri 的核心区分。">
+    <div class="qtext">产出与结果的区别是?</div>
+    <div class="opts">
+      <button data-value="a">交付与用户变化</button>
+      <button data-value="b">完成与创造价值</button>
+      <button data-value="c">开发与测试上线</button>
+      <button data-value="d">规划与执行落地</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="北极星是「单一 + 代表用户价值」;指标多不代表好。">
+    <div class="qtext">北极星指标的特点是?</div>
+    <div class="opts">
+      <button data-value="a">单一代表用户价值</button>
+      <button data-value="b">数量越多说服力强</button>
+      <button data-value="c">覆盖全部部门业绩</button>
+      <button data-value="d">反映公司营收表现</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="累计注册数只增不减、不反映价值,是典型的虚荣指标。">
+    <div class="qtext">以下哪个是虚荣指标?</div>
+    <div class="opts">
+      <button data-value="a">累计用户注册数</button>
+      <button data-value="b">用户次周留存率</button>
+      <button data-value="c">核心任务成功率</button>
+      <button data-value="d">用户邀请转化率</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="成功标准必须可判定:「4 周内次周留存 ≥ 40%」,时间窗 + 数值。">
+    <div class="qtext">设定成功指标时需要什么?</div>
+    <div class="opts">
+      <button data-value="a">时间窗和数值目标</button>
+      <button data-value="b">越多越好便于汇报</button>
+      <button data-value="c">对齐行业标杆数值</button>
+      <button data-value="d">领导拍板确定即可</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>作业:给你的 PRD 补上指标</h2>
+
+<div class="homework">
+<span class="label">真实世界的五步</span>
+<ol>
+<li>打开 004 的 PRD,补上<strong>北极星指标</strong>:哪个单一指标代表「用户真的受益了」?</li>
+<li>再补一个阶段指标(从 AARRR 或 HEART 里选),各带<strong>时间窗 + 数值目标</strong>。</li>
+<li>把两个指标发给 AI,命令它:「请当指标审计员,找出我指标里的虚荣成分、不可判定的部分、以及指标和问题陈述对不上的地方。」</li>
+<li>按质询修订,并把「为什么是这个数值」的推理写下来(推理比数值重要)。</li>
+<li>把结果告诉老师。下一课:功能永远比时间多,学「先做什么」(优先级)。</li>
+</ol>
+</div>
+
+<h2>推荐阅读(主资源)</h2>
+
+<ul>
+<li><a href="https://library.gv.com/how-to-choose-the-right-ux-metrics-for-your-product-5f46359ab5be" target="_blank">How to choose the right UX metrics(Kerry Rodden,GV)</a> — HEART 框架与「目标-信号-指标」流程的作者原文。</li>
+<li><a href="https://melissaperri.com/book/" target="_blank">Melissa Perri, <em>Escaping the Build Trap</em></a> — Outcome vs Output 的完整论述。</li>
+<li><a href="../reference/0001-pm-glossary.html">术语表</a> · 查看 北极星 / AARRR / HEART / 虚荣指标 定义</li>
+</ul>
+
+<footer>
+  <div class="nav">
+    <span><a href="0004-prd-ai-ready.html">← 004 PRD</a></span>
+    <span>005 / 007</span>
+    <span><a href="0006-prioritization.html">006 优先级 →</a></span>
+  </div>
+  <p><strong>有任何不清楚的地方,直接问你的老师</strong>——比如:北极星选不出来怎么办?指标怎么埋点?或者把你选的指标发来一起挑毛病。</p>
+</footer>
+
+</div>
+</body>
+</html>

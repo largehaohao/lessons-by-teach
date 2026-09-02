@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 006 · 优先级:先做什么</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/interactive.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="kicker">Lesson 006 · 产品经理基础</div>
+  <h1>优先级:先做什么</h1>
+  <div class="meta">耗时约 10 分钟 · 关键词:<a href="../reference/0001-pm-glossary.html">RICE / MoSCoW</a> · <a href="0005-metrics.html">← 上一课</a></div>
+</header>
+
+<h2>为什么这一课接着上一课</h2>
+
+<p>功能永远比时间多。AI 的默认计划是「全部做完」——你作为 PM 的唯一武器是<strong>排序</strong>:</p>
+
+<blockquote>
+<p>优先级要回答两个问题:<strong>先做什么?</strong>和<strong>不做什么?</strong>非目标(004)定范围的边界,优先级定执行的顺序。</p>
+</blockquote>
+
+<h2>MoSCoW:一页粗排</h2>
+
+<table>
+<thead><tr><th>档位</th><th>含义</th><th>老周 App 示例</th></tr></thead>
+<tbody>
+<tr><td><strong>M</strong>ust</td><td>必须做,没有它产品不成立</td><td>今日工地清单、逾期置顶</td></tr>
+<tr><td><strong>S</strong>hould</td><td>应该做,重要但不致命</td><td>按路线排序</td></tr>
+<tr><td><strong>C</strong>ould</td><td>可以做,有精力再说</td><td>家属只读分享</td></tr>
+<tr><td><strong>W</strong>on't</td><td>本期明确不做</td><td>产值统计、打卡留痕</td></tr>
+</tbody>
+</table>
+
+<p>MoSCoW 够快,但「Should」和「Could」之间怎么分?需要更硬的工具——<strong>RICE</strong>。</p>
+
+<h2>RICE:给优先级打分</h2>
+
+<p>Intercom 的 Sean McBride 原版(<a href="https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/" target="_blank">原文</a>),把「这个功能值不值得做」拆成四个可估的量:</p>
+
+<table>
+<thead><tr><th>因子</th><th>问什么</th><th>打分尺度</th></tr></thead>
+<tbody>
+<tr><td><strong>R</strong>each 触达</td><td>一个周期内影响多少人?</td><td>估算人数/月</td></tr>
+<tr><td><strong>I</strong>mpact 影响</td><td>对单个人的影响多大?</td><td>3 巨大 / 2 高 / 1 中 / 0.5 低 / 0.25 微小</td></tr>
+<tr><td><strong>C</strong>onfidence 信心</td><td>上面的估算有多确定?</td><td>100% 高 / 80% 中 / 50% 低</td></tr>
+<tr><td><strong>E</strong>ffort 成本</td><td>要多少「人-月」?</td><td>整数人-月,别抠细节</td></tr>
+</tbody>
+</table>
+
+<p class="callout"><span class="label">公式</span>
+<code>RICE = (触达 × 影响 × 信心) ÷ 成本</code>
+分数 = 「单位时间投入的影响力」,越大越该先做。</p>
+
+<p>关键认知:分数是<strong>讨论工具不是真理</strong>。两个 PM 吵「高影响 vs 低影响」吵不出结果;拆成四个数字后,分歧会集中在具体某个估不准的因子上——然后你知道该去补什么数据。</p>
+
+<p class="callout warn"><span class="label">信心低怎么办</span>
+信心 ≤ 50% 的项目,<strong>先做验证再谈开发</strong>——一次访谈、一个假页面,把 50% 提到 80%,比直接开发划算得多。</p>
+
+<h2>练习:你来做排序</h2>
+
+<div class="classify">
+  <div class="c" data-answer="problem" data-explain="A = 1000×3×0.8÷2 = 1200;B = 200×1×0.9÷1 = 180。A 高 6 倍,先做 A。">
+    <div class="ctext">功能 A:触达 1000 人/月,影响 3,信心 80%,成本 2 周。
+功能 B:触达 200 人/月,影响 1,信心 90%,成本 1 周。
+先做哪个?</div>
+    <button data-value="problem">先做功能 A</button>
+    <button data-value="solution">先做功能 B</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="problem" data-explain="信心低说明估算没依据——先花小成本验证,把不确定性降下来再决定。">
+    <div class="ctext">一个项目信心只有 50%,该先做什么?</div>
+    <button data-value="problem">先做验证实验</button>
+    <button data-value="solution">直接开发上线</button>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>测验:检验你的存储强度</h2>
+
+<div class="quiz">
+  <div class="q" data-answer="a" data-explain="RICE = Reach(触达)× Impact(影响)× Confidence(信心)÷ Effort(成本)。">
+    <div class="qtext">RICE 的四个字母代表?</div>
+    <div class="opts">
+      <button data-value="a">触达影响信心成本</button>
+      <button data-value="b">需求范围成本时间</button>
+      <button data-value="c">用户反馈开发周期</button>
+      <button data-value="d">收入利润市场份额</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="MoSCoW 的 M = Must = 必须做,没有它产品不成立。">
+    <div class="qtext">MoSCoW 中的 M 代表?</div>
+    <div class="opts">
+      <button data-value="a">必须做的功能</button>
+      <button data-value="b">应该做的功能</button>
+      <button data-value="c">可以做的功能</button>
+      <button data-value="d">暂缓做的功能</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="信心低 = 估算没依据,先验证把不确定性降下来,再谈开发。">
+    <div class="qtext">RICE 里「信心」低说明什么?</div>
+    <div class="opts">
+      <button data-value="a">应该立即投入开发</button>
+      <button data-value="b">先做验证再做决定</button>
+      <button data-value="c">直接放弃这个功能</button>
+      <button data-value="d">提高它的影响分数</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="优先级最终产出不是文档,是「先做谁、跳过谁」的明确取舍。">
+    <div class="qtext">优先级排序的最终产物是?</div>
+    <div class="opts">
+      <button data-value="a">一份完整的排期表</button>
+      <button data-value="b">排出先后与取舍表</button>
+      <button data-value="c">一份详尽的预算案</button>
+      <button data-value="d">统一的需求清单表</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>作业:给你的 MVP 排个序</h2>
+
+<div class="homework">
+<span class="label">真实世界的五步</span>
+<ol>
+<li>把 003 砍完的 3-5 个功能列出来,<strong>先自己估</strong>每个的 RICE 四个分数。</li>
+<li>发给 AI,让它也估一遍(给它你的 Persona 和问题陈述),<strong>对比分歧最大的因子</strong>。</li>
+<li>把分歧当线索:AI 的 Reach 和你的不一样,说明「影响多少人」没数据——去补,而不是吵。</li>
+<li>按最终分数排序,砍掉垫底的那个(哪怕只是暂缓)。</li>
+<li>把排序结果和砍掉的理由告诉老师。下一课:收官——把整个课程串成「从想法到产品」的闭环。</li>
+</ol>
+</div>
+
+<h2>推荐阅读(主资源)</h2>
+
+<ul>
+<li><a href="https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/" target="_blank">RICE: Simple prioritization for product managers(Intercom)</a> — 原版文章,含打分尺度和真实案例。</li>
+<li><a href="../reference/0001-pm-glossary.html">术语表</a> · 查看 RICE / MoSCoW / KPI 定义</li>
+</ul>
+
+<footer>
+  <div class="nav">
+    <span><a href="0005-metrics.html">← 005 指标</a></span>
+    <span>006 / 007</span>
+    <span><a href="0007-iterate-loop.html">007 闭环 →</a></span>
+  </div>
+  <p><strong>有任何不清楚的地方,直接问你的老师</strong>——比如:分数排出来和直觉相反怎么办?RICE 对个人开发者适用吗?或者拿你的评分表来一起过。</p>
+</footer>
+
+</div>
+</body>
+</html>

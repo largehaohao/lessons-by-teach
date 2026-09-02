@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 002 · 用户画像与 JTBD</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/interactive.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <div class="kicker">Lesson 002 · 产品经理基础</div>
+  <h1>用户画像与 JTBD:把「用户」讲具体</h1>
+  <div class="meta">耗时约 10 分钟 · 关键词:<a href="../reference/0001-pm-glossary.html">Persona / JTBD</a> · <a href="0001-problem-space-first.html">← 上一课</a></div>
+</header>
+
+<h2>为什么这一课接着上一课</h2>
+
+<p>001 学了<strong>问题空间 = 目标用户 + 未满足需求 + 价值主张</strong>。现在把它讲具体——因为「AI 输出泛泛」还有第二个原因:</p>
+
+<blockquote>
+<p>你写 prompt 时说「用户」,AI 不知道是谁。<strong>「用户」= 没人;「某个具体的人」= 有人。</strong></p>
+</blockquote>
+
+<p>写「给用户做一款提高效率的工具」,AI 只能给通用模板;写「给 48 岁、只用微信和抖音的装修师傅做工具」,AI 的输出立刻被这位师傅的能力边界锚住了。</p>
+
+<h2>Persona:把目标用户具体成一个人</h2>
+
+<p>Persona(用户画像)就是把目标用户写成<strong>一个可以想象的真人</strong>,让所有决策(包括 AI 的输出)都能拿他来检验。常见字段:</p>
+
+<table>
+<thead><tr><th>字段</th><th>要写什么</th></tr></thead>
+<tbody>
+<tr><td>身份与场景</td><td>他是谁、在什么情境下用你的产品</td></tr>
+<tr><td>日常行为</td><td>现在怎么做这件事的(替代方案!)</td></tr>
+<tr><td>目标</td><td>他真正想达成的结果</td></tr>
+<tr><td>能力限制</td><td>会用/不会用什么技术——决定产品复杂度的上限</td></tr>
+<tr><td>痛点</td><td>现状里最痛、最频繁的时刻</td></tr>
+</tbody>
+</table>
+
+<p>示例:</p>
+
+<blockquote>
+<p><strong>老周</strong>,48 岁,装修师傅,带 3 个徒弟,同时管 30 多个工地。每天 6 点出门前用手机备忘录看当日安排,再抄到烟盒背面。只装微信和抖音,下载过两次工具类 App 都因为「太麻烦」删了。最怕的事:记混工地白跑一趟,被客户打电话骂。</p>
+</blockquote>
+
+<p>看到没?「太麻烦」三个字、烟盒、微信——这些细节就是约束。任何功能设计(和任何 AI 输出)都可以问一句:<em>老周会用吗?</em></p>
+
+<h2>JTBD:用户雇佣产品完成的任务</h2>
+
+<p>JTBD(Jobs to be Done,待办任务)是 Christensen 在 HBR 提出的经典框架:用户不是「想要产品」,而是<strong>「雇佣」产品去完成一个任务</strong>。<a href="https://hbr.org/2005/12/know-your-customers-jobs-to-be-done" target="_blank">原文</a>里那句著名的话:「人们不想买四分之一英寸的钻头,他们想要四分之一英寸的洞。」</p>
+
+<div class="callout"><span class="label">任务 ≠ 功能</span>
+「加个日历视图」是<strong>功能</strong>(解决方案空间)。
+「在 30 秒内确认今天先去哪个工地、哪家快超期」是<strong>任务</strong>(问题空间)。
+功能会过时,任务不会。老周要的不是日历,是「别跑错、别漏工」。
+</div>
+
+<p class="callout warn"><span class="label">反直觉警告</span>
+用户嘴里说的<strong>几乎都是方案</strong>——「加个日历」「做个红色按钮」。这是正常的,用户不负责定义问题。你的工作:把方案翻译回任务,再问「这个任务有多痛、多久发生一次」。</p>
+
+<h2>练习:翻译访谈原话</h2>
+
+<p>用户访谈原话(背景:装修师傅)。判断每句属于「任务(JTBD)」还是「方案(Solution)」:</p>
+
+<div class="classify">
+  <div class="c" data-answer="problem" data-explain="这是他要达成的结果——不跑错工地,是任务。">
+    <div class="ctext">「最怕时间记混,跑错工地白跑一趟。」</div>
+    <button data-value="problem">任务 (JTBD)</button>
+    <button data-value="solution">方案 (Solution)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="「加个地图」已经是具体功能,是方案;背后任务可能是「快速知道工地怎么去」。">
+    <div class="ctext">「能不能加个地图,把工地标上去。」</div>
+    <button data-value="problem">任务 (JTBD)</button>
+    <button data-value="solution">方案 (Solution)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="problem" data-explain="让家人帮盯进度是一个真实任务——一个人盯不过来,需要协作。">
+    <div class="ctext">「希望我媳妇也能帮我看着进度。」</div>
+    <button data-value="problem">任务 (JTBD)</button>
+    <button data-value="solution">方案 (Solution)</button>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="c" data-answer="solution" data-explain="「红色按钮」是交互设计,是方案;背后任务可能是「到工地了要留痕」。">
+    <div class="ctext">「做成红色按钮,一按就打卡。」</div>
+    <button data-value="problem">任务 (JTBD)</button>
+    <button data-value="solution">方案 (Solution)</button>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>测验:检验你的存储强度</h2>
+
+<div class="quiz">
+  <div class="q" data-answer="a" data-explain="画像的本质是把「所有人」收窄成一个可想象、可检验的具体真人。">
+    <div class="qtext">用户画像的本质是什么?</div>
+    <div class="opts">
+      <button data-value="a">把用户写具体</button>
+      <button data-value="b">添加更多功能</button>
+      <button data-value="c">美化产品界面</button>
+      <button data-value="d">收集用户数量</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="JTBD 的核心提问:用户雇产品做什么?而不是「想要什么功能」。">
+    <div class="qtext">JTBD 问的核心问题是?</div>
+    <div class="opts">
+      <button data-value="a">用户想要什么功能</button>
+      <button data-value="b">用户雇产品做什么</button>
+      <button data-value="c">产品应该怎么设计</button>
+      <button data-value="d">我们的竞品怎么样</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="b" data-explain="用户说的都是方案;你的任务是翻译回背后的任务再判断。">
+    <div class="qtext">用户说「加个日历」,你该怎么想?</div>
+    <div class="opts">
+      <button data-value="a">直接照做开发</button>
+      <button data-value="b">追问背后任务</button>
+      <button data-value="c">告诉用户不行</button>
+      <button data-value="d">加进长期规划</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="q" data-answer="a" data-explain="画像给 AI 提供了约束:人物的能力边界、行为习惯让输出有的放矢。">
+    <div class="qtext">Persona 对 AI 协作的价值是?</div>
+    <div class="opts">
+      <button data-value="a">输出更有针对性</button>
+      <button data-value="b">提示词更加精简</button>
+      <button data-value="c">界面设计更精美</button>
+      <button data-value="d">代码生成更快速</button>
+    </div>
+    <div class="feedback"></div>
+  </div>
+</div>
+
+<h2>作业:写你的第一个 Persona + JTBD</h2>
+
+<div class="homework">
+<span class="label">真实世界的五步</span>
+<ol>
+<li>用 5 行以内的字段(身份/行为/目标/能力限制/痛点)写一个 Persona,可以继续用老周,也可以换成你真实的兴趣方向。</li>
+<li>从 Persona 里提炼 1 条 JTBD:用「当[情境],我要[结果],以便[好处]」的句式。</li>
+<li>把 Persona + JTBD 塞进 001 的装修师傅 prompt,替换掉原来的一句话用户描述。</li>
+<li>对比新旧两次 AI 输出:新输出是不是更贴人物?(提示:试试让 AI 自己说「老周用起来会卡在哪」)</li>
+<li>把对比结果告诉老师,下一课用你的 Persona 学「怎么砍功能」(MVP)。</li>
+</ol>
+</div>
+
+<h2>推荐阅读(主资源)</h2>
+
+<ul>
+<li><a href="https://hbr.org/2005/12/know-your-customers-jobs-to-be-done" target="_blank">Know Your Customers' Jobs to Be Done(Clayton Christensen,HBR)</a> — JTBD 的权威出处,必读。</li>
+<li><a href="https://leanproductplaybook.com/" target="_blank">Dan Olsen, <em>The Lean Product Playbook</em> 第 3 章</a> — 目标用户细分的实战方法。</li>
+<li><a href="https://library.gv.com/how-to-choose-the-right-ux-metrics-for-your-product-5f46359ab5be" target="_blank">术语表</a> · <a href="../reference/0001-pm-glossary.html">查看 Persona / JTBD / Discovery 定义</a></li>
+</ul>
+
+<footer>
+  <div class="nav">
+    <span><a href="0001-problem-space-first.html">← 001 问题空间</a></span>
+    <span>002 / 007</span>
+    <span><a href="0003-mvp-cutting.html">003 MVP →</a></span>
+  </div>
+  <p><strong>有任何不清楚的地方,直接问你的老师</strong>——比如:Persona 写多细算够?怎么验证画像不是编的?或者拿你写的 Persona 来一起改。</p>
+</footer>
+
+</div>
+</body>
+</html>

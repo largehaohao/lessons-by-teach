@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>什么先发生，什么才算到站｜第 4 课</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="lesson-shell">
+    <a class="sr-only" href="#main">跳到主要内容</a>
+    <nav class="lesson-nav" aria-label="站内导航">
+      <span>项目管理六课 · 第 4 课（共 6 课）</span>
+      <span>
+        <a href="0003-decompose-deliverables.html">第 3 课：工作分解</a>
+        <a href="0005-estimate-and-manage-risk.html">第 5 课：估算与风险</a>
+        <a href="../reference/project-management-core.html">核心参考页</a>
+        <a href="../reference/project-management-tools.html">工具参考页</a>
+        <a href="../RESOURCES.md">RESOURCES.md</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main class="lesson-shell" data-progress-key="lesson-0004" id="main">
+  <p class="eyebrow">六课系列 · 第 4 课</p>
+  <h1>什么先发生，什么才算到站</h1>
+  <p class="lesson-copy">本课产物是依赖链和里程碑草图。第 3 课的交付物树把范围内的工作拆成了工作包；本课把这些工作包排成先后顺序，标出检查点——先知道谁挡着谁、哪个点算到站，再谈日期和估算。</p>
+  <blockquote>
+    <p>回顾第 3 课：依赖关系建立在第 3 课交付物树的工作包之上，而不是凭空排列待办——先把"要交付什么、怎么算做完"写清楚，才能谈"谁先谁后、哪里算到站"。</p>
+  </blockquote>
+
+  <section id="recall" aria-labelledby="recall-title">
+    <form class="quiz" data-quiz data-answer="d"
+      data-correct-feedback="对。“接口联调完成并验收通过”是可检查、可对齐的重要点或事件——联调完成与否可以被验收确认，这正是里程碑；“数据接口实现先行开始”说的是先后顺序（依赖），“发布版本包含多个功能包”说的是版本/发布集合，“每日更新需求文档内容”是日常活动，活动不是检查点。"
+      data-incorrect-feedback="不对。找那个描述“重要点或事件”的选项：里程碑能被检查、被对齐，不会自动完成；“先行开始”描述的是顺序（依赖），“多个功能包”描述的是发布集合（版本），“每日更新”描述的是重复活动。">
+      <h2 id="recall-title">开场回忆题</h2>
+      <fieldset>
+        <legend>下面哪个描述的是里程碑？</legend>
+        <label class="quiz-option"><input type="radio" name="recall4" value="d"><span>接口联调完成并验收通过</span></label>
+        <label class="quiz-option"><input type="radio" name="recall4" value="a"><span>数据接口实现先行开始</span></label>
+        <label class="quiz-option"><input type="radio" name="recall4" value="b"><span>发布版本包含多个功能包</span></label>
+        <label class="quiz-option"><input type="radio" name="recall4" value="c"><span>每日更新需求文档内容</span></label>
+      </fieldset>
+      <button type="button" data-check>检查答案</button>
+      <p class="quiz-feedback" data-feedback role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="concept" aria-labelledby="concept-title">
+    <h2 id="concept-title">知识卡：依赖、里程碑、路线图与进度表</h2>
+    <div class="panel">
+      <p class="lesson-copy">PMI 术语表（<a href="../RESOURCES.md">PMI-4：PMI Lexicon of Project Management Terms</a>，访问日期 2026-09-02）给出四个关键定义：<strong>milestone（里程碑）</strong>是组合、项目或项目阶段中的重要点或事件；<strong>milestone schedule（里程碑进度表）</strong>是展示里程碑计划日期的进度表类型；<strong>roadmap（路线图）</strong>是展示里程碑、重要事件、评审和决策点等内容的高层时间线；<strong>project schedule（项目进度表）</strong>是展示相互关联活动、计划日期、持续时间、里程碑和资源的进度模型输出。</p>
+      <p class="lesson-copy"><strong>dependency（依赖）</strong>是进度模型中活动之间的相互关联关系——进度模型可包含持续时间、依赖关系和其他计划信息，例如一个活动完成后另一个才能开始（<a href="../RESOURCES.md">PMI-3：Project Management Skills for Life®</a>，访问日期 2026-09-02）。PMI 的 Skills for Life 用生活化例子示范任务排序：先做的事是后做的事的前提，多个任务串成一条链后，链上每一步都不能跳——这是关键路径概念的基础示例，也是本课依赖链的由来。</p>
+      <table>
+        <thead>
+          <tr><th>术语</th><th>是什么</th><th>回答什么问题</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>dependency（依赖）</td><td>工作之间的先后/阻塞关系</td><td>谁必须先完成？谁被谁挡住？</td></tr>
+          <tr><td>milestone（里程碑）</td><td>重要点或事件，可检查、可对齐</td><td>哪个点算"到站"？</td></tr>
+          <tr><td>roadmap（路线图）</td><td>高层时间线：里程碑、重要事件、评审和决策点</td><td>整体方向怎么走？</td></tr>
+          <tr><td>schedule（进度表）</td><td>带日期和依赖的进度模型</td><td>什么时候做、持续多久？</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson-copy"><strong>明确边界：</strong>里程碑不是自动完成的工作项——它不产生工作，而是"工作到某处"的标记，需要真的被检查、被验收才算到站。工具里的 timeline 时间条、blocked 图标或 end-to-start 依赖关系，表示的只是工作项之间的关系，不等于关键路径分析（哪条链决定总工期）、资源可行性（人手够不够）或质量验收（有没有按完成定义验证）。</p>
+      <p class="source-note">来源：<a href="../RESOURCES.md">PMI-4（PMI Lexicon of Project Management Terms）</a>、<a href="https://www.pmi.org/-/media/pmi/documents/public/pdf/pmief/skills-for-life-english.pdf">PMI-3（Project Management Skills for Life®）</a>；访问日期均为 2026-09-02。术语表述与核心参考页一致。</p>
+    </div>
+  </section>
+
+  <section id="software-case" aria-labelledby="software-case-title">
+    <h2 id="software-case-title">软件案例：把工作包排成依赖链</h2>
+    <p class="lesson-copy">沿用第 2、3 课案例（虚构）："运营数据后台在 2026-12-15 前上线"。第 3 课把它拆成三个交付物和一批工作包；本课取其中一条主干依赖链来排顺序——不是全部工作，而是示范怎么排。链上每个环节都是一句"前者完成后，后者才可开始"的原因。</p>
+    <div class="panel wbs">
+      <p class="lesson-copy">下面这条链就是本课的依赖链草图（卡片之间的箭头是装饰性的，完整信息以卡片文字和下面的清单为准）：</p>
+      <div class="dependency-chain">
+        <span>需求确认</span>
+        <span>接口实现</span>
+        <span>客户端接入</span>
+        <span>上线验证</span>
+        <span>发布窗口</span>
+      </div>
+      <ol>
+        <li><strong>需求确认</strong>——先完成，因为接口要按确认后的需求设计；需求未定就做接口，返工概率高。</li>
+        <li><strong>接口实现</strong>——接口实现完成后，客户端才能按真实接口联调；先写死约定再在联调时改，成本更高。</li>
+        <li><strong>客户端接入</strong>——客户端接入完成后，才有可运行的产品形态去做上线验证；没有接入，验证没有对象。</li>
+        <li><strong>上线验证</strong>——验证通过即产出<strong>可验收版本候选</strong>，这是本条链上的检查点（里程碑）；验证不通过，候选版本不成立，要回到接口实现或客户端接入修复。</li>
+        <li><strong>发布窗口</strong>——发布窗口只接收已验收的候选版本；未验收的版本进发布窗口，等于把验收挪到了线上。</li>
+      </ol>
+      <p class="lesson-copy"><span class="status-badge">检查点（里程碑）</span>“可验收版本候选”是这条链的里程碑：它不是自动完成的工作项，而是“上线验证通过”这个事件发生时被检查、被验收的点。第 5 课会围绕这类检查点估算日期。</p>
+      <p class="source-note">依赖与里程碑定义依据 <a href="../RESOURCES.md">PMI-3</a>（dependency：活动完成后另一个才能开始）与 <a href="../RESOURCES.md">PMI-4</a>（milestone：重要点或事件）整理，访问日期 2026-09-02；案例内容为虚构。</p>
+    </div>
+  </section>
+
+  <section id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">实操：排依赖链，标里程碑</h2>
+    <p class="lesson-copy">先对照上面的案例依赖链完成前三题，再为“客户端接入”写一句原因；然后在你的当前项目中挑一条最明显的依赖链，按同样句式写下它。内容只保存在你的浏览器里。</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="predecessor">前置环节：客户端接入开始之前，哪个环节必须先完成？</label>
+        <select id="predecessor" name="predecessor" data-save-key="lesson-0004-predecessor">
+          <option value="">请选择</option>
+          <option value="requirements">需求确认</option>
+          <option value="api">接口实现</option>
+          <option value="client">客户端接入</option>
+          <option value="verify">上线验证</option>
+          <option value="release">发布窗口</option>
+        </select>
+        <small>提示：找链上“客户端接入”前面那个环节；依赖回答的是“谁必须先完成”。</small>
+      </div>
+      <div class="field">
+        <label for="blocked-work">阻塞环节：如果接口实现延期未完成，哪个环节会被阻塞？</label>
+        <select id="blocked-work" name="blocked-work" data-save-key="lesson-0004-blocked-work">
+          <option value="">请选择</option>
+          <option value="requirements">需求确认</option>
+          <option value="api">接口实现</option>
+          <option value="client">客户端接入</option>
+          <option value="verify">上线验证</option>
+          <option value="release">发布窗口</option>
+        </select>
+        <small>提示：被阻塞的是依赖接口实现的那个环节，而不是接口实现本身。</small>
+      </div>
+      <div class="field">
+        <label for="milestone-check">检查点：这条链上哪个点可以作为里程碑？</label>
+        <select id="milestone-check" name="milestone-check" data-save-key="lesson-0004-milestone-check">
+          <option value="">请选择</option>
+          <option value="req-done">需求确认完成</option>
+          <option value="api-done">接口实现完成</option>
+          <option value="candidate">可验收版本候选产生</option>
+          <option value="window-open">发布窗口打开</option>
+        </select>
+        <small>提示：里程碑是可检查、可对齐的重要点或事件，不是自动完成的工作项。</small>
+      </div>
+      <div class="field">
+        <label for="reason">原因：写下“接口实现完成后，客户端接入才可以开始”的原因</label>
+        <textarea id="reason" name="reason" data-save-key="lesson-0004-reason"></textarea>
+        <small>提示：句式参考“前者完成后，后者才可开始，因为……”，一句话即可，写你自己的理解。</small>
+      </div>
+    </div>
+    <p class="lesson-copy"><strong>旁注：</strong>第 3 课的工作包是排序的对象，本课才谈谁先谁后——如果某个环节说不清“前者完成后才开始”的原因，先回第 3 课把工作包重写，而不是硬排。</p>
+  </section>
+
+  <section id="tool-boundaries" aria-labelledby="tool-boundaries-title">
+    <h2 id="tool-boundaries-title">工具边界卡：四家工具的“依赖”长什么样</h2>
+    <div class="panel">
+      <p class="lesson-copy">各工具都有自己的依赖/里程碑语义，先看清它们“是什么”，再决定是否拿来承载你的依赖链和检查点（能力细节见<a href="../reference/project-management-tools.html">工具参考页</a>，来源见 <a href="../RESOURCES.md">RESOURCES.md</a>，访问日期 2026-09-02）：</p>
+      <table>
+        <thead>
+          <tr><th>工具</th><th>产品语义</th><th>不等于</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Jira</td><td>timeline 用甘特图可视化并规划长期工作，父工作项下嵌套子工作项（<a href="../RESOURCES.md">JIRA-3</a>）；Blocks 依赖以工作项链接显示在 timeline 上，仅单一 space 内且需管理员启用（<a href="../RESOURCES.md">JIRA-4</a>）；version 是作为一次应用更新发布的一组功能/修复集合（<a href="../RESOURCES.md">JIRA-7</a>）</td><td>version 不是 PMI milestone；timeline 连线与 Blocked 图标不等于关键路径或质量验收</td></tr>
+          <tr><td>Linear</td><td>project 级 blocked/blocking 依赖显示在 timeline 上，当前确认只支持 end-to-start（<a href="../RESOURCES.md">LINEAR-3</a>）</td><td>只有一种依赖类型；project 依赖不等于 issue 级依赖网络或关键路径</td></tr>
+          <tr><td>GitHub Projects</td><td>issue 级 blocked-by/blocking 依赖，被阻塞 issue 显示 Blocked 图标（<a href="../RESOURCES.md">GITHUB-3</a>）</td><td>依赖只到 issue 层；图标不等于验收或关键路径</td></tr>
+          <tr><td>Notion</td><td>task dependency 可配置日期平移策略：重叠时平移、平移并保持间隔、或不平移，可避开周末（<a href="../RESOURCES.md">NOTION-2</a>）</td><td>日期平移是产品行为，不证明计划正确，也不等于关键路径或资源可行性</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson-copy"><strong>边界：</strong>这四家的“依赖”语义各不相同，且都不等于关键路径分析、资源可行性或质量验收。timeline 上的连线、blocked 图标、日期平移都只是工具表达；检查点和验收仍要回到里程碑与完成定义——先在本课的草图上排清楚，再谈工具承载。</p>
+      <p class="source-note">来源：<a href="../RESOURCES.md">JIRA-3、JIRA-4、JIRA-7、LINEAR-3、GITHUB-3、NOTION-2</a>；访问日期均为 2026-09-02。能力边界与<a href="../reference/project-management-tools.html">工具参考页</a>一致。</p>
+    </div>
+  </section>
+
+  <nav class="lesson-actions" aria-label="课后导航">
+    <a href="0005-estimate-and-manage-risk.html">继续下一课：估算与风险</a>
+    <a href="../reference/project-management-core.html">核心参考页</a>
+    <a href="../reference/project-management-tools.html">工具参考页</a>
+  </nav>
+  <aside data-ask-teacher>
+    <p>如果“依赖和里程碑怎么落到你的项目上”，或某个工作包该排在哪一步不清楚，直接问老师。</p>
+  </aside>
+</main>
+
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</body>
+</html>

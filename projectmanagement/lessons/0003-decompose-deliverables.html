@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先拆交付物，再列任务｜第 3 课</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="lesson-shell">
+    <a class="sr-only" href="#main">跳到主要内容</a>
+    <nav class="lesson-nav" aria-label="站内导航">
+      <span>项目管理六课 · 第 3 课（共 6 课）</span>
+      <span>
+        <a href="0002-write-the-project-brief.html">第 2 课：项目简报</a>
+        <a href="0004-map-dependencies-milestones.html">第 4 课：依赖与里程碑</a>
+        <a href="../reference/project-management-core.html">核心参考页</a>
+        <a href="../reference/project-management-tools.html">工具参考页</a>
+        <a href="../RESOURCES.md">RESOURCES.md</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main class="lesson-shell" data-progress-key="lesson-0003" id="main">
+  <p class="eyebrow">六课系列 · 第 3 课</p>
+  <h1>先拆交付物，再列任务</h1>
+  <p class="lesson-copy">本课产物是一棵交付物树和一份完成定义。第 2 课的简报划定了范围；本课把范围内的工作拆成 3–5 个可验收交付物，每个交付物再拆成带完成定义的工作包——先想清楚"要交付什么"，再谈"做什么任务"。</p>
+  <blockquote>
+    <p>回顾第 2 课：你写下的 <code>in-scope</code>（范围内）字段是本节拆解的起点——范围里的每一项工作都要落在某个交付物或工作包里，一条也不能少（100% rule）；范围外的工作不混进来。</p>
+  </blockquote>
+
+  <section id="recall" aria-labelledby="recall-title">
+    <form class="quiz" data-quiz data-answer="b"
+      data-correct-feedback="对。“登录页完成可验收改版”是可验收的结果——改版是否完成可以被检查、被验收；另外三项（开会、修报错、整理文档）都是团队在做的活动，活动本身不是交付物。"
+      data-incorrect-feedback="不对。找那个描述“可验收结果”的选项：交付物是一个能被检查、被验收的结果；开会、修报错、整理文档都是活动，活动做完不产生可验收的交付物。">
+      <h2 id="recall-title">开场回忆题</h2>
+      <fieldset>
+        <legend>下面哪个条目更接近交付物，而不是活动？</legend>
+        <label class="quiz-option"><input type="radio" name="recall3" value="b"><span>登录页完成可验收改版</span></label>
+        <label class="quiz-option"><input type="radio" name="recall3" value="a"><span>召集一场需求评审会议</span></label>
+        <label class="quiz-option"><input type="radio" name="recall3" value="c"><span>持续修复登录报错问题</span></label>
+        <label class="quiz-option"><input type="radio" name="recall3" value="d"><span>整理技术方案相关文档</span></label>
+      </fieldset>
+      <button type="button" data-check>检查答案</button>
+      <p class="quiz-feedback" data-feedback role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="concept" aria-labelledby="concept-title">
+    <h2 id="concept-title">知识卡：分解、交付物、WBS 与工作包</h2>
+    <div class="panel">
+      <p class="lesson-copy">PMI 术语表（<a href="../RESOURCES.md">PMI-4：PMI Lexicon of Project Management Terms</a>，访问日期 2026-09-02）给出四个关键定义：<strong>分解（decomposition）</strong>是把项目范围和项目交付物划分为更小、更易管理部分的技术；<strong>交付物（deliverable）</strong>是为完成过程、阶段或项目而必须产生的独特且可验证的产品、结果或执行服务的能力；<strong>WBS（工作分解结构）</strong>是为实现项目目标和创建所需交付物，由项目团队执行的总工作范围的层级分解；<strong>工作包（work package）</strong>是 WBS 最低层、会估算和管理成本、工作量、持续时间和资源的工作，可由一个责任方估算、执行和衡量。</p>
+      <p class="lesson-copy">PMI 博客文章《What Is a Work Breakdown Structure?》（<a href="https://www.pmi.org/blog/work-breakdown-structure">PMI-6</a>，访问日期 2026-09-02）补充两条规则。<strong>100% rule：</strong>WBS 父元素的子元素合计完整覆盖该父元素代表的工作，整个 WBS 合计覆盖项目全部范围，不混入范围外工作。<strong>WBS ≠ 进度表：</strong>WBS 说明要交付什么，进度表才说明工作的顺序和时间——不要把分解层级当成时间线。</p>
+      <p class="lesson-copy"><strong>三层教学边界：</strong>PMI 没有规定 WBS 必须分几层，3–5 层只是常见做法，不是硬性要求。本课采用"结果 → 交付物 → 工作包"三层：顶层是你的一句话结果，中层是 3–5 个可验收交付物，底层是每个交付物下 2–4 个可验收工作包。不必每层同深——某个交付物拆两层就够，另一个拆三层，都合法。</p>
+      <p class="source-note">来源：<a href="../RESOURCES.md">PMI-4（PMI Lexicon of Project Management Terms）</a>、<a href="https://www.pmi.org/blog/work-breakdown-structure">PMI-6（What Is a Work Breakdown Structure?）</a>；访问日期均为 2026-09-02。</p>
+    </div>
+  </section>
+
+  <section id="software-case" aria-labelledby="software-case-title">
+    <h2 id="software-case-title">软件案例：把"范围内"拆成交付物树</h2>
+    <p class="lesson-copy">沿用第 2 课案例（虚构）："运营数据后台在 2026-12-15 前上线，客服团队可自助查看并导出月度关键指标"。第 2 课简报的范围内是：数据接入、仪表盘页面、权限、导出。下面把范围内的工作拆成一棵三层树：结果 → 三个交付物 → 每个交付物下 2–4 个工作包。展开每个交付物，查看它的工作包和完成定义。</p>
+    <div class="panel wbs">
+      <p><strong>结果（顶层）</strong>：运营数据后台上线，客服团队可自助查看并导出月度关键指标。</p>
+      <details open>
+        <summary><strong>交付物 1｜数据接入与权限</strong>（覆盖"数据接入、权限"）</summary>
+        <ul>
+          <li><strong>数据源接入</strong>——完成定义：三个数据源接口连通，月度数据定时入库，最近一次抽取结果可查。</li>
+          <li><strong>数据校验</strong>——完成定义：非法数据被标记并跳过，校验日志可查询，不影响其余数据入库。</li>
+          <li><strong>权限模型</strong>——完成定义：客服成员只能查看本团队数据，权限变更 10 分钟内生效并记录日志。</li>
+        </ul>
+      </details>
+      <details open>
+        <summary><strong>交付物 2｜仪表盘页面</strong>（覆盖"仪表盘页面"）</summary>
+        <ul>
+          <li><strong>指标卡片</strong>——完成定义：月度关键指标按简报中的公式计算，抽样与 Excel 核对一致。</li>
+          <li><strong>筛选与图表</strong>——完成定义：按月份和团队筛选后图表正确更新，无空白页或错位。</li>
+        </ul>
+      </details>
+      <details open>
+        <summary><strong>交付物 3｜导出与校验</strong>（覆盖"导出"）</summary>
+        <ul>
+          <li><strong>报表导出</strong>——完成定义：导出的 Excel 可正常打开，列名与数据同页面一致。</li>
+          <li><strong>导出校验</strong>——完成定义：抽样导出数据与页面指标核对一致，无错行或漏行。</li>
+        </ul>
+      </details>
+      <p class="lesson-copy">注意这棵树的四点：交付物是可验收的结果（"数据接入"不是活动，而是"接入完成且可查"的结果）；每个工作包都有一句完成定义（怎么算做完）；范围内四项全部落在树里（100% rule）；范围外的移动端、旧数据迁移和第三方计费没有混进来。</p>
+      <p class="source-note">依据 <a href="../RESOURCES.md">PMI-4</a>（decomposition、WBS、work package、deliverable 定义）与 <a href="https://www.pmi.org/blog/work-breakdown-structure">PMI-6</a>（100% rule、WBS≠进度表）整理，访问日期 2026-09-02；案例内容为虚构。</p>
+    </div>
+  </section>
+
+  <section id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">实操：为你的当前项目拆交付物树</h2>
+    <p class="lesson-copy">请围绕你当前正在做的软件/IT 项目，把第 2 课简报中"范围内"的工作拆成 3–5 个可验收交付物（下面留了 4 个空位），并为每个交付物写完成定义；拆不动的地方记进"还没想好怎么拆"。内容只保存在你的浏览器里。</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="deliverable-1">交付物 1</label>
+        <textarea id="deliverable-1" name="deliverable-1" data-save-key="lesson-0003-deliverable-1"></textarea>
+        <small>提示：交付物是可验收的结果，例如"登录页可验收改版"；"写登录页代码"是活动，不是交付物。</small>
+      </div>
+      <div class="field">
+        <label for="deliverable-2">交付物 2</label>
+        <textarea id="deliverable-2" name="deliverable-2" data-save-key="lesson-0003-deliverable-2"></textarea>
+        <small>提示：对照第 2 课的"范围内"逐项核对，范围里每一项都要落在某个交付物里。</small>
+      </div>
+      <div class="field">
+        <label for="deliverable-3">交付物 3</label>
+        <textarea id="deliverable-3" name="deliverable-3" data-save-key="lesson-0003-deliverable-3"></textarea>
+        <small>提示：交付物之间最好互不重叠，便于分别验收和跟踪；重叠说明拆法还可以调整。</small>
+      </div>
+      <div class="field">
+        <label for="deliverable-4">交付物 4</label>
+        <textarea id="deliverable-4" name="deliverable-4" data-save-key="lesson-0003-deliverable-4"></textarea>
+        <small>提示：3–5 个都在范围内即可，写不满 4 个就留空，不要为凑数塞进范围外内容。</small>
+      </div>
+      <div class="field">
+        <label for="definition-of-done">完成定义（每个交付物怎么算做完）</label>
+        <textarea id="definition-of-done" name="definition-of-done" data-save-key="lesson-0003-definition-of-done"></textarea>
+        <small>提示：为每个交付物写一句可核验的完成定义，例如"按验收清单逐项通过、无已知缺陷"；回答不了"怎么算做完"的条目，回到交付物那步重写。</small>
+      </div>
+      <div class="field">
+        <label for="missing-work">还没想好怎么拆的部分</label>
+        <textarea id="missing-work" name="missing-work" data-save-key="lesson-0003-missing-work"></textarea>
+        <small>提示：写下第 2 课范围内、但暂时不知道怎么拆的工作。先承认拆不动，再带着它去找老师或队友一起拆。</small>
+      </div>
+    </div>
+    <p class="lesson-copy"><strong>旁注：</strong>交付物是可验收的结果，不是"开会 / 写码 / 测试一下"这类活动。如果一个条目回答不了"怎么算做完"，它就不是交付物。</p>
+  </section>
+
+  <section id="counter-example" aria-labelledby="counter-example-title">
+    <h2 id="counter-example-title">反例卡：把活动改写成工作包</h2>
+    <div class="panel">
+      <p class="lesson-copy">"开会""写代码""测试一下"是活动——它们没有结果，也回答不了"怎么算做完"。下面的改写示范：同一件事，写成带结果和完成定义的工作包。</p>
+      <table>
+        <thead>
+          <tr><th>反例（活动表述）</th><th>改写（带结果的工作包）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>开个会讨论接口方案</td><td>接口方案决策记录——完成定义：记录含方案对比、选定结论与理由，参会者确认无遗留问题。</td></tr>
+          <tr><td>写登录页的代码</td><td>登录页功能改版——完成定义：注册、登录、退出全流程按验收清单通过，无已知缺陷。</td></tr>
+          <tr><td>把功能测试一下</td><td>登录功能测试报告——完成定义：测试用例全部执行，报告列出通过率与未通过用例及其责任人。</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson-copy">改写的差别不在用词，而在两点：每个工作包对应一个可以核验的结果；每句完成定义回答了"怎么算做完"。活动当然可以进任务列表——但任务列表应该从工作包展开，而不是反过来。</p>
+      <p class="source-note">工作包定义依据 <a href="../RESOURCES.md">PMI-4</a>（work package：可由一个责任方估算、执行和衡量）整理，访问日期 2026-09-02。</p>
+    </div>
+  </section>
+
+  <section id="reminder" aria-labelledby="reminder-title">
+    <h2 id="reminder-title">额外提醒：Scrum 的 Definition of Done</h2>
+    <p class="source-note">Scrum 的 Definition of Done 属于 Scrum 框架语境——2020 Scrum Guide（<a href="https://scrumguides.org/scrum-guide.html">SCRUM-1</a>，访问日期 2026-09-02）把它定义为"增量满足完成定义时，才是产品增量"的正式约定。本课的"完成定义"是通用教学表述：它帮助你写清楚一个工作包"怎么算做完"，不等同于客户验收或发布批准——那由简报中的验收条件与治理流程决定。</p>
+  </section>
+
+  <nav class="lesson-actions" aria-label="课后导航">
+    <a href="0004-map-dependencies-milestones.html">继续下一课：依赖与里程碑</a>
+    <a href="../reference/project-management-core.html">核心参考页</a>
+    <a href="../reference/project-management-tools.html">工具参考页</a>
+  </nav>
+  <aside data-ask-teacher>
+    <p>如果"交付物和活动怎么区分"，或某个交付物该怎么拆不清楚，直接问老师。</p>
+  </aside>
+</main>
+
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</body>
+</html>

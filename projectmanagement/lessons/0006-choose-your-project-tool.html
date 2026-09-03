@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工具承载方法，不替你定义工作｜第 6 课</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="lesson-shell">
+    <a class="sr-only" href="#main">跳到主要内容</a>
+    <nav class="lesson-nav" aria-label="站内导航">
+      <span>项目管理六课 · 第 6 课（最后一课）</span>
+      <span>
+        <a href="0005-estimate-and-manage-risk.html">第 5 课：估算与风险</a>
+        <a href="../reference/project-management-core.html">核心参考页</a>
+        <a href="../reference/project-management-tools.html">工具参考页</a>
+        <a href="../RESOURCES.md">RESOURCES.md</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main class="lesson-shell" data-progress-key="lesson-0006" id="main">
+  <p class="eyebrow">六课系列 · 第 6 课（最后一课）</p>
+  <h1>工具承载方法，不替你定义工作</h1>
+  <p class="lesson-copy">本课产物是工具选择和适配理由，以及最终项目蓝图检查清单。工具承载方法，不替你定义工作——先把团队约束想清楚，再选工具；最后把六课的产物收拢成一张最终蓝图，逐条勾选落实。</p>
+  <blockquote>
+    <p>回顾第 1–5 课：最终蓝图由前五课产物汇总——第 1 课确认项目对象（独特结果、结束点、可判断完成），第 2 课写下结果、成功指标与范围内外，第 3 课拆出带完成定义的交付物，第 4 课排好依赖链与里程碑，第 5 课补上估算、假设与风险。哪一步还没落实，先回对应课程补全，再谈工具。</p>
+  </blockquote>
+
+  <section id="recall" aria-labelledby="recall-title">
+    <form class="quiz" data-quiz data-answer="b"
+      data-correct-feedback="对。工具承载方法，不替你定义工作——先想清楚“团队的工作方式和约束”，再谈工具；功能、界面和流行度都是工具的卖点，不是选择的第一依据。"
+      data-incorrect-feedback="不对。选工具前，应该先想清楚的是“团队的工作方式和约束”——先知道团队怎么工作、有什么约束，工具才有比较的意义；功能多少、界面好坏、别人用什么，都不是第一依据。">
+      <h2 id="recall-title">开场回忆题</h2>
+      <fieldset>
+        <legend>选工具前，哪个应该先想清楚？</legend>
+        <label class="quiz-option"><input type="radio" name="recall6" value="b"><span>团队的工作方式和约束</span></label>
+        <label class="quiz-option"><input type="radio" name="recall6" value="a"><span>哪款软件的功能最齐全</span></label>
+        <label class="quiz-option"><input type="radio" name="recall6" value="c"><span>哪个工具的界面更好看</span></label>
+        <label class="quiz-option"><input type="radio" name="recall6" value="d"><span>别人都在用的热门工具</span></label>
+      </fieldset>
+      <button type="button" data-check>检查答案</button>
+      <p class="quiz-feedback" data-feedback role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="concept" aria-labelledby="concept-title">
+    <h2 id="concept-title">知识卡：方法先于工具，工具承载方法</h2>
+    <div class="panel">
+      <p class="lesson-copy">PMI 的 What Is Project Management（<a href="../RESOURCES.md">PMI-2</a>，访问日期 2026-09-02）说明项目管理方式按项目独特需要选择：<strong>预测型</strong>适合起始时要求较稳定的项目；<strong>适应型</strong>适合不确定性和变化较高、需要迭代和增量交付的项目；<strong>混合型</strong>组合两者。先判断项目工作特征，再决定方法，最后才轮到工具。</p>
+      <p class="lesson-copy">敏捷宣言（<a href="https://agilemanifesto.org/">AGILE-1</a>，访问日期 2026-09-02）列出四组<strong>价值取舍</strong>：个体与互动高于流程与工具；可工作的软件高于全面的文档；客户协作高于合同谈判；响应变化高于遵循计划。原文同时说明<strong>右侧仍有价值</strong>——宣言不是“不要计划、不要文档、不要工具”的命令，只是说左侧更受重视。十二条原则（<a href="https://agilemanifesto.org/principles">AGILE-2</a>，访问日期 2026-09-02）把“通过早期、持续交付有价值的软件满足客户”列为最高优先级，欢迎变化的需求，并要求定期反思——这些是团队工作方式的取向，不是某款工具的特性。</p>
+      <p class="lesson-copy">2020 Scrum Guide（<a href="https://scrumguides.org/scrum-guide.html">SCRUM-1</a>，访问日期 2026-09-02）把 Scrum 定义为帮助人们在复杂问题上创造价值的<strong>轻量级框架</strong>，以经验主义为基础，三个支柱是<strong>透明、检查、适应</strong>；Sprint 是<strong>不超过一个月</strong>的固定长度事件；Definition of Done（完成定义）是 Increment 达到产品质量要求时的正式状态描述——它属于 Scrum 语境，不等同于客户验收（与核心参考页一致）。Scrum 是有边界的轻量框架，不是所有软件项目的默认答案，也不等于所有适应型项目。</p>
+      <p class="lesson-copy"><strong>明确边界：</strong>没有“最流行/最佳”的排名——工具选择基于团队约束而非流行度；敏捷宣言不等于不要工具，Scrum 不等于所有适应型项目，某款工具也不等于某种方法（推断边界见 <a href="../RESOURCES.md">RESOURCES.md</a>，访问日期 2026-09-02）。</p>
+      <p class="source-note">来源：<a href="../RESOURCES.md">PMI-2</a>、<a href="https://agilemanifesto.org/">AGILE-1</a>、<a href="https://agilemanifesto.org/principles">AGILE-2</a>、<a href="https://scrumguides.org/scrum-guide.html">SCRUM-1</a>；访问日期均为 2026-09-02。术语表述与<a href="../reference/project-management-core.html">核心参考页</a>一致。</p>
+    </div>
+  </section>
+
+  <section id="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">四张工具卡：适配约束，不排名次</h2>
+    <p class="lesson-copy">能力以 2026-09-02 快照为准，细节见<a href="../reference/project-management-tools.html">工具参考页</a>，来源见 <a href="../RESOURCES.md">RESOURCES.md</a>；每张卡只写“适合什么约束、要核对什么限制”，不排“第一名/最佳”。</p>
+    <div class="tool-grid">
+
+      <article class="tool-card">
+        <h3>Jira</h3>
+        <h4>适合什么约束</h4>
+        <p>团队已有明确工作项 workflow 和状态列需求，需要 board、单一 space 内的 timeline 依赖、估算与版本发布，且已有 Confluence 页面或开发工具关联（JIRA-1、JIRA-2、JIRA-3、JIRA-8、JIRA-9）。</p>
+        <h4>要核对什么限制</h4>
+        <p>依赖仅限单一 space 内且需管理员启用 work item linking；version 是发布集合，不等于里程碑；story point 不是官方定义的小时数；未核验跨 space 依赖、关键路径、完整 WBS 与风险登记（JIRA-4、JIRA-7、JIRA-5、JIRA-6）。</p>
+        <p class="source-note">细节与来源：<a href="../reference/project-management-tools.html">工具参考页</a>、<a href="../RESOURCES.md">JIRA-1 至 JIRA-9</a>，访问日期 2026-09-02。</p>
+      </article>
+
+      <article class="tool-card">
+        <h3>Linear</h3>
+        <h4>适合什么约束</h4>
+        <p>以 issue 为日常工作单元，需要 project、milestone 与 cycle 计划周期，需要 project 级 end-to-start 依赖和 On track / At risk / Off track 健康汇报，并希望关联 GitHub 与 Slack（LINEAR-1、LINEAR-2、LINEAR-3、LINEAR-5、LINEAR-6）。</p>
+        <h4>要核对什么限制</h4>
+        <p>issue 一次只能关联一个 project；project 依赖目前确认只支持 end-to-start，不等于 issue 级依赖网络或关键路径；issue 级依赖关系未在本次来源确认（LINEAR-2、LINEAR-3）。</p>
+        <p class="source-note">细节与来源：<a href="../reference/project-management-tools.html">工具参考页</a>、<a href="../RESOURCES.md">LINEAR-1 至 LINEAR-6</a>，访问日期 2026-09-02。</p>
+      </article>
+
+      <article class="tool-card">
+        <h3>GitHub Projects</h3>
+        <h4>适合什么约束</h4>
+        <p>工作主要存在于 GitHub issues 与 pull requests，需要与代码上下文相邻的 table / board / roadmap、自定义字段、自动化、issue 级 blocked-by/blocking 依赖，以及父项/子项进度（GITHUB-1、GITHUB-2、GITHUB-3、GITHUB-4）。</p>
+        <h4>要核对什么限制</h4>
+        <p>issue 层依赖不等于完整项目网络计划或关键路径；父子字段不等于交付物导向的 WBS 或验收标准；本次来源未确认统一估算语义（GITHUB-3、GITHUB-4）。</p>
+        <p class="source-note">细节与来源：<a href="../reference/project-management-tools.html">工具参考页</a>、<a href="../RESOURCES.md">GITHUB-1 至 GITHUB-4</a>，访问日期 2026-09-02。</p>
+      </article>
+
+      <article class="tool-card">
+        <h3>Notion</h3>
+        <h4>适合什么约束</h4>
+        <p>需要项目数据与简报、会议记录、需求文档、PRD 在同一工作区，能自行设计字段与治理，需要 timeline 视图、sub-item 拆解和任务依赖的日期平移策略（NOTION-1、NOTION-2、NOTION-3、NOTION-4）。</p>
+        <h4>要核对什么限制</h4>
+        <p>自定义数据库不自动提供范围治理、关键路径或风险登记；sub-item 不是自动生成的 WBS；日期平移是产品行为，不证明计划正确（NOTION-1、NOTION-2、NOTION-3）。</p>
+        <p class="source-note">细节与来源：<a href="../reference/project-management-tools.html">工具参考页</a>、<a href="../RESOURCES.md">NOTION-1 至 NOTION-4</a>，访问日期 2026-09-02。</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">实操：条件式选型——先答四个约束问题</h2>
+    <p class="lesson-copy">先描述团队工作方式、约束和已有生态，再选工具。这四个字段覆盖<a href="../reference/project-management-tools.html">工具参考页</a>五问选型流程的第 1、3、4 问；“需要哪些状态和粒度”可以在选中工具后的配置阶段继续明确；选完后写至少两条理由和一条未确认风险。内容只保存在你的浏览器里，不预填。</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="work-home">工作项目前主要在哪里？</label>
+        <select id="work-home" name="work-home" data-save-key="lesson-0006-work-home">
+          <option value="">请选择</option>
+          <option value="github-issues">GitHub Issues</option>
+          <option value="jira">Jira</option>
+          <option value="linear">Linear</option>
+          <option value="notion">Notion</option>
+          <option value="other">其它</option>
+        </select>
+        <small>提示：工作项将存在于哪个系统——五问选型第 1 问（JIRA-1、LINEAR-1、GITHUB-1、NOTION-1）。</small>
+      </div>
+      <div class="field">
+        <label for="code-context">代码与任务是否需要强关联？</label>
+        <select id="code-context" name="code-context" data-save-key="lesson-0006-code-context">
+          <option value="">请选择</option>
+          <option value="yes">需要</option>
+          <option value="no">不需要</option>
+          <option value="unsure">不确定</option>
+        </select>
+        <small>提示：需要时，Jira 靠开发工具关联（JIRA-8）、Linear 靠 GitHub 集成（LINEAR-6）、GitHub Projects 与仓库原生相邻（GITHUB-1）。</small>
+      </div>
+      <div class="field">
+        <label for="dependency-level">依赖是 issue 级还是 project 级？</label>
+        <select id="dependency-level" name="dependency-level" data-save-key="lesson-0006-dependency-level">
+          <option value="">请选择</option>
+          <option value="issue-level">issue 级</option>
+          <option value="project-level">project 级</option>
+          <option value="none">不需要</option>
+        </select>
+        <small>提示：GitHub 确认 issue 级依赖（GITHUB-3）；Linear 确认 project 级 end-to-start 依赖（LINEAR-3）；Jira 依赖仅单一 space 内（JIRA-4）。</small>
+      </div>
+      <div class="field">
+        <label for="docs-need">文档（简报、会议记录、PRD）是否需要和任务放一起？</label>
+        <select id="docs-need" name="docs-need" data-save-key="lesson-0006-docs-need">
+          <option value="">请选择</option>
+          <option value="yes">需要</option>
+          <option value="no">不需要</option>
+          <option value="unsure">不确定</option>
+        </select>
+        <small>提示：需要时，Jira 可关联 Confluence 页面（JIRA-9），Notion 把文档与任务放同一工作区（NOTION-4），Linear project 可带描述与文档（LINEAR-2）。</small>
+      </div>
+      <div class="field">
+        <label for="selected-tool">选择工具：综合上面的约束，你选哪款？</label>
+        <select id="selected-tool" name="selected-tool" data-save-key="lesson-0006-selected-tool">
+          <option value="">请选择</option>
+          <option value="jira">Jira</option>
+          <option value="linear">Linear</option>
+          <option value="github-projects">GitHub Projects</option>
+          <option value="notion">Notion</option>
+          <option value="undecided">暂不选择</option>
+        </select>
+        <small>提示：没有“最佳”选项——对照上面四个约束，看哪张工具卡的限制你能接受；拿不准就先选“暂不选择”。</small>
+      </div>
+      <div class="field">
+        <label for="selection-reason">选择理由：写至少两条理由和一条未确认风险</label>
+        <textarea id="selection-reason" name="selection-reason" data-save-key="lesson-0006-selection-reason"></textarea>
+        <small>提示：理由要引用团队约束和工具卡能力，例如“代码与任务需要强关联，GitHub Projects 与仓库原生相邻”；风险例如“未确认管理员能否启用依赖链接”。</small>
+      </div>
+    </div>
+  </section>
+
+  <section id="blueprint" aria-labelledby="blueprint-title">
+    <h2 id="blueprint-title">最终蓝图检查清单</h2>
+    <p class="lesson-copy">这是六课的总检查清单：前五课产物加上本课的工具选择，逐条勾选；任何一条不满足，回到对应课程补全，而不是跳到下一项。</p>
+    <ul class="checklist">
+      <li><input type="checkbox" id="blueprint-1" data-complete-key="lesson-0006-blueprint-1"><label for="blueprint-1">结果与成功指标：项目要交付什么独特结果、怎么算成功（<a href="0001-project-is-a-temporary-result.html">第 1 课</a>与<a href="0002-write-the-project-brief.html">第 2 课</a>）</label></li>
+      <li><input type="checkbox" id="blueprint-2" data-complete-key="lesson-0006-blueprint-2"><label for="blueprint-2">范围内与范围外：哪些做、哪些明确不做（<a href="0002-write-the-project-brief.html">第 2 课</a>）</label></li>
+      <li><input type="checkbox" id="blueprint-3" data-complete-key="lesson-0006-blueprint-3"><label for="blueprint-3">交付物与完成定义：工作包拆到可估算、可分配，每项有完成定义（<a href="0003-decompose-deliverables.html">第 3 课</a>）</label></li>
+      <li><input type="checkbox" id="blueprint-4" data-complete-key="lesson-0006-blueprint-4"><label for="blueprint-4">依赖与里程碑：依赖链排顺，检查点（里程碑）挂上日期（<a href="0004-map-dependencies-milestones.html">第 4 课</a>）</label></li>
+      <li><input type="checkbox" id="blueprint-5" data-complete-key="lesson-0006-blueprint-5"><label for="blueprint-5">估算、假设与风险：工作包有粗略估算，假设与风险已记录并有下一步动作（<a href="0005-estimate-and-manage-risk.html">第 5 课</a>）</label></li>
+      <li><input type="checkbox" id="blueprint-6" data-complete-key="lesson-0006-blueprint-6"><label for="blueprint-6">工具选择与理由：工具适配团队约束，理由与未确认风险已写下（<a href="0006-choose-your-project-tool.html">本课</a>）</label></li>
+    </ul>
+    <p class="source-note">检查清单汇总第 1–5 课来源（PMI-1 至 PMI-7）与本课来源（PMI-2、AGILE-1、AGILE-2、SCRUM-1 及工具来源），完整 URL 见 <a href="../RESOURCES.md">RESOURCES.md</a>，访问日期均为 2026-09-02。</p>
+  </section>
+
+  <section id="snapshot" aria-labelledby="snapshot-title">
+    <h2 id="snapshot-title">工具能力快照与推断边界</h2>
+    <div class="panel">
+      <p class="lesson-copy">本课四张工具卡的能力快照访问日期为 <strong>2026-09-02</strong>，只引用官方文档已核验的能力，细节见<a href="../reference/project-management-tools.html">工具参考页</a>；<strong>价格、权限、免费层、迁移成本和市场份额未由当前一手资料核验</strong>（推断边界见 <a href="../RESOURCES.md">RESOURCES.md</a>），需要按计划和地区单独核验。本课不提供任何“最流行/最佳”排名，也不把任何工具等同于某种方法或项目成功。</p>
+    </div>
+  </section>
+
+  <nav class="lesson-actions" aria-label="课后导航">
+    <a href="0001-project-is-a-temporary-result.html">回顾第 1 课：项目管理的对象</a>
+    <a href="0002-write-the-project-brief.html">回顾第 2 课：项目简报</a>
+    <a href="0003-decompose-deliverables.html">回顾第 3 课：工作分解</a>
+    <a href="0004-map-dependencies-milestones.html">回顾第 4 课：依赖与里程碑</a>
+    <a href="0005-estimate-and-manage-risk.html">回顾第 5 课：估算与风险</a>
+    <a href="../reference/project-management-core.html">核心参考页</a>
+    <a href="../reference/project-management-tools.html">工具参考页</a>
+  </nav>
+  <aside data-ask-teacher>
+    <p>如果“四个约束问题怎么答”“工具卡的限制怎么核对”，或最终蓝图某一条还没落实不清楚，直接问老师。</p>
+  </aside>
+</main>
+
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</body>
+</html>

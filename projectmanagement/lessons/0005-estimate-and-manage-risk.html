@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计划不是承诺，是当前证据的模型｜第 5 课</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="lesson-shell">
+    <a class="sr-only" href="#main">跳到主要内容</a>
+    <nav class="lesson-nav" aria-label="站内导航">
+      <span>项目管理六课 · 第 5 课（共 6 课）</span>
+      <span>
+        <a href="0004-map-dependencies-milestones.html">第 4 课：依赖与里程碑</a>
+        <a href="0006-choose-your-project-tool.html">第 6 课：工具选择</a>
+        <a href="../reference/project-management-core.html">核心参考页</a>
+        <a href="../reference/project-management-tools.html">工具参考页</a>
+        <a href="../RESOURCES.md">RESOURCES.md</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main class="lesson-shell" data-progress-key="lesson-0005" id="main">
+  <p class="eyebrow">六课系列 · 第 5 课</p>
+  <h1>计划不是承诺，是当前证据的模型</h1>
+  <p class="lesson-copy">本课产物是粗略估算和最小风险记录。第 3 课的交付物树把工作拆成了带完成定义的工作包，第 4 课把这些工作包排成了依赖链并标出检查点；本课为工作包写估算依据，并把假设与风险记下来——先承认"计划是当前证据的模型，不是承诺"，再谈日期。</p>
+  <blockquote>
+    <p>回顾第 3、4 课：本课的估算对象是第 3 课交付物树里的工作包，风险记录挂到第 4 课依赖链的检查点（里程碑）上——哪个检查点被风险影响，哪条链上的日期就要重估。拆不清的工作包先回第 3 课，排不顺的依赖先回第 4 课。</p>
+  </blockquote>
+
+  <section id="recall" aria-labelledby="recall-title">
+    <form class="quiz" data-quiz data-answer="c"
+      data-correct-feedback="对。“相似功能上次用两周完成”携带可核对的证据——它来自实际执行过的相似工作，是估算依据；“保证交付”是承诺，“感觉很快”是感受，“随便先写”是拍脑袋，它们都不说明这个数从哪来。"
+      data-incorrect-feedback="不对。找那个“有出处、可对照”的选项：可靠的估算依据来自实际执行过的相似工作；“保证”“感觉”“随便”都是没有来源的主观说法，不能当作估算依据。">
+      <h2 id="recall-title">开场回忆题</h2>
+      <fieldset>
+        <legend>下面哪个更像可靠的估算依据？</legend>
+        <label class="quiz-option"><input type="radio" name="recall5" value="c"><span>相似功能上次用两周完成</span></label>
+        <label class="quiz-option"><input type="radio" name="recall5" value="a"><span>我保证三天之内准时交付</span></label>
+        <label class="quiz-option"><input type="radio" name="recall5" value="b"><span>感觉很快就能把它做完了</span></label>
+        <label class="quiz-option"><input type="radio" name="recall5" value="d"><span>随便先写个两周时长再说</span></label>
+      </fieldset>
+      <button type="button" data-check>检查答案</button>
+      <p class="quiz-feedback" data-feedback role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="concept" aria-labelledby="concept-title">
+    <h2 id="concept-title">知识卡：估算、假设与风险</h2>
+    <div class="panel">
+      <p class="lesson-copy">PMI 的 Skills for Life（<a href="../RESOURCES.md">PMI-3</a>，访问日期 2026-09-02）给出两条贴近现实的建议：<strong>现实的任务估算尽量由实际执行工作的人提供</strong>——做这件事的人最清楚它可能有多难；<strong>计划可能随新要求或问题返工</strong>——计划不是承诺，而是当前证据的模型。PMI 的《Practice Standard for Project Estimating》（<a href="https://www.pmi.org/pmbok-guide-standards/framework/practice-standard-for-estimating">PMI-7</a>，访问日期 2026-09-02）进一步说明：<strong>估算会随新信息的出现持续细化</strong>——随着需求澄清、设计落地和实际进展，估算逐步收敛，而不是一次定死。</p>
+      <p class="lesson-copy">PMI 术语表（<a href="../RESOURCES.md">PMI-4：PMI Lexicon of Project Management Terms</a>，访问日期 2026-09-02）给出本课另两个关键定义（与核心参考页一致）：<strong>assumption（假设）</strong>是在没有证明或演示的情况下，在计划过程中被当作真实、确定或成立的因素；<strong>risk（风险）</strong>是发生后会对一个或多个目标产生正面或负面影响的不确定事件或条件。估算建立在假设之上，风险则可能推翻假设——所以三者要一起记录。</p>
+      <table>
+        <thead>
+          <tr><th>术语</th><th>是什么</th><th>回答什么问题</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>estimate（估算）</td><td>基于当前证据的近似数量判断，随新信息持续细化</td><td>大概要多少工作量、多久？</td></tr>
+          <tr><td>assumption（假设）</td><td>计划中当作成立但未被证明的因素</td><td>我默认了什么？</td></tr>
+          <tr><td>risk（风险）</td><td>发生后影响目标的不确定事件或条件</td><td>什么可能让它偏离？</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson-copy"><strong>明确边界：</strong>story point、T-shirt size 这类相对大小，以及 velocity（团队平均完成量），不自动等于小时、成本或跨团队产能——它们衡量相对复杂度，换算成天数还需要你自己的历史数据；工具自动预测的日期也不能代替风险判断——预测只反映工具里的输入，不回答"什么会让我偏离"。</p>
+      <p class="source-note">来源：<a href="../RESOURCES.md">PMI-3（Project Management Skills for Life®）</a>、<a href="https://www.pmi.org/pmbok-guide-standards/framework/practice-standard-for-estimating">PMI-7（Practice Standard for Project Estimating）</a>、<a href="../RESOURCES.md">PMI-4（PMI Lexicon of Project Management Terms）</a>；访问日期均为 2026-09-02。术语表述与<a href="../reference/project-management-core.html">核心参考页</a>一致。</p>
+    </div>
+  </section>
+
+  <section id="software-case" aria-labelledby="software-case-title">
+    <h2 id="software-case-title">软件案例：同一个工作包的四种并列写法</h2>
+    <p class="lesson-copy">沿用第 2、3、4 课案例（虚构）："运营数据后台在 2026-12-15 前上线"。第 3 课拆出了工作包"报表导出"，第 4 课把它排进了依赖链；下面只给这一个工作包写估算——不是全部工作，而是示范写法。</p>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th>维度</th><th>写法</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>相对大小</td><td>中等</td><td>相对同项目其他工作包的粗略分级，不承诺具体天数</td></tr>
+          <tr><td>时间范围</td><td>5–8 人日</td><td>给范围而不是单点，宽度表示当前的不确定程度</td></tr>
+          <tr><td>依据</td><td>上次报表导出类似工时</td><td>这个数从哪来：实际执行过的相似工作，可对照</td></tr>
+          <tr><td>信心</td><td>中</td><td>依据越充分、越接近，信心越高，范围可以越窄</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson-copy">为什么"3 天整"这种伪精确写法不可靠？因为单点数字暗示"就是 3 天"，却不说依据、不说假设——万一新信息来了，改动没有可对照的基线；而"中等 / 5–8 人日 / 上次报表导出类似工时 / 中"把不确定明说出来了：范围给宽度，依据给出处，信心给可信度。依据越弱，范围越宽，这本身就是诚实的估算。</p>
+      <p class="source-note">估算写法依据 <a href="../RESOURCES.md">PMI-7</a>（估算随新信息持续细化）与 <a href="../RESOURCES.md">PMI-3</a>（估算尽量由实际执行工作的人提供）整理，访问日期 2026-09-02；案例内容为虚构。</p>
+    </div>
+  </section>
+
+  <section id="practice" aria-labelledby="practice-title">
+    <h2 id="practice-title">实操：为你的工作包写估算依据</h2>
+    <p class="lesson-copy">从第 3 课交付物树里挑一个工作包，按上面的四列写法为它填写估算；范围与依据都留给你写，不预填。内容只保存在你的浏览器里。</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="estimate-size">相对大小：这个工作包相对同项目其他工作包有多大？</label>
+        <select id="estimate-size" name="estimate-size" data-save-key="lesson-0005-estimate-size">
+          <option value="">请选择</option>
+          <option value="small">小</option>
+          <option value="medium">中</option>
+          <option value="large">大</option>
+          <option value="xlarge">特大</option>
+        </select>
+        <small>提示：相对分级只排大小，不承诺天数；大到"特大"的条目往往该回第 3 课再拆一层。</small>
+      </div>
+      <div class="field">
+        <label for="estimate-unit">估算单位：你打算用什么单位表达这个工作包？</label>
+        <select id="estimate-unit" name="estimate-unit" data-save-key="lesson-0005-estimate-unit">
+          <option value="">请选择</option>
+          <option value="person-day">人日</option>
+          <option value="person-hour">人时</option>
+          <option value="story-point">故事点</option>
+          <option value="t-shirt">T 恤尺码</option>
+        </select>
+        <small>提示：故事点和 T 恤尺码是相对大小，不自动等于小时；要换算成日期还需要你的历史数据。</small>
+      </div>
+      <div class="field">
+        <label for="estimate-range">时间范围：这个工作包大概需要多少工作量？</label>
+        <textarea id="estimate-range" name="estimate-range" data-save-key="lesson-0005-estimate-range"></textarea>
+        <small>提示：写范围而不是单点，例如"5–8 人日"；依据越弱，范围越宽。</small>
+      </div>
+      <div class="field">
+        <label for="estimate-basis">估算依据：这个范围是从哪里来的？</label>
+        <textarea id="estimate-basis" name="estimate-basis" data-save-key="lesson-0005-estimate-basis"></textarea>
+        <small>提示：写下可对照的来源，例如"上次报表导出类似工时"；想不出依据，就写下"没有直接依据"并把信心调低。</small>
+      </div>
+      <div class="field">
+        <label for="estimate-confidence">信心：你对这个范围的把握有多大？</label>
+        <select id="estimate-confidence" name="estimate-confidence" data-save-key="lesson-0005-estimate-confidence">
+          <option value="">请选择</option>
+          <option value="low">低</option>
+          <option value="medium">中</option>
+          <option value="high">高</option>
+        </select>
+        <small>提示：依据充分且接近时选高；依据弱、变数多时选低，并主动把范围写宽。</small>
+      </div>
+    </div>
+    <p class="lesson-copy"><strong>旁注：</strong>估算不是对执行者的承诺，而是当前证据的模型——做这件事的人自己给的依据，比管理层或工具推算的日期更可信（<a href="../RESOURCES.md">PMI-3</a>，访问日期 2026-09-02）。</p>
+  </section>
+
+  <section id="risk-log" aria-labelledby="risk-log-title">
+    <h2 id="risk-log-title">实操：记下风险与下一步动作</h2>
+    <p class="lesson-copy">对照第 4 课的依赖链，挑一个检查点（里程碑），为它记录风险；每条风险至少要有一个下一步动作——没有动作的风险记录只是清单，不是管理。内容只保存在你的浏览器里。</p>
+    <div class="field-grid">
+      <div class="field">
+        <label for="risk-event">风险事件：什么可能发生？</label>
+        <textarea id="risk-event" name="risk-event" data-save-key="lesson-0005-risk-event"></textarea>
+        <small>提示：一句不确定的事件或条件，例如"数据源接口在月底限流"；不确定的事件才是风险，确定要发生的不是。</small>
+      </div>
+      <div class="field">
+        <label for="risk-trigger">风险触发信号：什么迹象预示它要发生？</label>
+        <textarea id="risk-trigger" name="risk-trigger" data-save-key="lesson-0005-risk-trigger"></textarea>
+        <small>提示：写下可观察的信号，例如"抽取任务重试次数连续两天上升"；信号要在风险变成事实前就能看见。</small>
+      </div>
+      <div class="field">
+        <label for="risk-impact">影响：它会影响哪个检查点或目标？</label>
+        <textarea id="risk-impact" name="risk-impact" data-save-key="lesson-0005-risk-impact"></textarea>
+        <small>提示：挂到第 4 课依赖链的检查点上，例如"影响上线验证通过，进而推后发布窗口"。</small>
+      </div>
+      <div class="field">
+        <label for="risk-action">下一步动作：为应对它，接下来要做什么？</label>
+        <textarea id="risk-action" name="risk-action" data-save-key="lesson-0005-risk-action"></textarea>
+        <small>提示：至少写一个动作，例如"本周内联系数据源负责人确认限流配额"；写不出动作，就说明这条风险还没想清楚。</small>
+      </div>
+      <div class="field">
+        <label for="risk-owner">跟进人：谁来跟进这条风险？</label>
+        <textarea id="risk-owner" name="risk-owner" data-save-key="lesson-0005-risk-owner"></textarea>
+        <small>提示：写一个具体的人或角色；没有跟进人的风险最容易无声滑过。</small>
+      </div>
+    </div>
+    <p class="lesson-copy"><strong>计划更新提示：</strong>新信息出现后更新估算和计划是正常现象，不是失败——估算随新信息持续细化（<a href="https://www.pmi.org/pmbok-guide-standards/framework/practice-standard-for-estimating">PMI-7</a>），计划可能随新要求或问题返工（<a href="../RESOURCES.md">PMI-3</a>），访问日期均为 2026-09-02。把"更新计划"写进正常流程，比把计划当承诺硬守更能保护检查点。</p>
+  </section>
+
+  <section id="tool-boundaries" aria-labelledby="tool-boundaries-title">
+    <h2 id="tool-boundaries-title">工具边界卡：四家工具能记估算，不能替你判断风险</h2>
+    <div class="panel">
+      <p class="lesson-copy">Jira、Linear、Notion 都能记录估算或预测日期，但产品图表和日期预测不能代替风险判断（能力细节见<a href="../reference/project-management-tools.html">工具参考页</a>，来源见 <a href="../RESOURCES.md">RESOURCES.md</a>，访问日期 2026-09-02）：</p>
+      <table>
+        <thead>
+          <tr><th>工具</th><th>产品语义</th><th>不等于</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Jira</td><td>board 可配置 story points 或 time 估算，以团队每个 Sprint 平均完成量（velocity）推断合理截止日期（<a href="../RESOURCES.md">JIRA-5</a>、<a href="../RESOURCES.md">JIRA-6</a>）</td><td>story point 不自动等于小时、成本或跨团队产能；velocity 推断的日期不代替风险判断</td></tr>
+          <tr><td>Linear</td><td>team 级 estimates 提供 Exponential、Fibonacci、Linear、T-Shirt 等尺度，用于 cycle/project effort 统计（<a href="../RESOURCES.md">LINEAR-4</a>）</td><td>复杂度尺度不自动等于时长；effort 统计不回答"什么会让我偏离"</td></tr>
+          <tr><td>Notion</td><td>项目和任务可记录估算、日期并关联相关文档（<a href="../RESOURCES.md">NOTION-1</a>、<a href="../RESOURCES.md">NOTION-4</a>）</td><td>日期字段与预测视图是记录，不证明计划正确，也不代替风险判断</td></tr>
+        </tbody>
+      </table>
+      <p class="lesson-copy"><strong>边界：</strong>先在本课的表单里写清"范围 + 依据 + 信心"和风险记录，再决定工具怎么承载——工具的估算图表是展示层，风险判断始终是人的工作。</p>
+      <p class="source-note">来源：<a href="../RESOURCES.md">JIRA-5、JIRA-6、LINEAR-4、NOTION-1、NOTION-4</a>；访问日期均为 2026-09-02。能力边界与<a href="../reference/project-management-tools.html">工具参考页</a>一致。</p>
+    </div>
+  </section>
+
+  <nav class="lesson-actions" aria-label="课后导航">
+    <a href="0006-choose-your-project-tool.html">继续下一课：工具选择</a>
+    <a href="../reference/project-management-core.html">核心参考页</a>
+    <a href="../reference/project-management-tools.html">工具参考页</a>
+  </nav>
+  <aside data-ask-teacher>
+    <p>如果"估算依据怎么写、风险记录记多细"，或某个检查点的风险该由谁跟进不清楚，直接问老师。</p>
+  </aside>
+</main>
+
+<script src="../assets/lesson.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+</body>
+</html>

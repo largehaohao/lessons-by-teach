@@ -15,6 +15,9 @@ COURSES = [
     ("rust", "Rust 实战课", "从所有权到 AI 结对，看懂并 review AI 写的 Rust 代码。", "#f97316"),
     ("nextjs", "Next.js 实战课", "从建项目到部署上线，用 Next.js 打造带认证与数据库的全栈应用。", "#8b5cf6"),
     ("pm", "PM 基础", "从问题空间到迭代闭环，用 PM 思维 + AI 独立做出完整产品。", "#14b8a6"),
+    ("projectmanagement", "项目管理基础", "从项目蓝图到工具选型，把项目目标拆成可验证的交付物、依赖与里程碑。", "#eab308"),
+    ("SEO", "SEO 基础", "从搜索意图到技术诊断，学会看懂自然流量，用工具找到证据并提出可执行建议。", "#64748b"),
+    ("transformer", "Transformer 原理", "从 Attention 原理到最小实现，真正搞懂 Transformer 并能手写前向。", "#3b82f6"),
 ]
 
 
@@ -42,6 +45,12 @@ def course_html(name: str, label: str, blurb: str, color: str) -> str:
             f'<span class="num">{i:02d}</span>'
             f'<span class="text"><span class="title">{t}</span>{desc}</span>'
             f'<span class="arrow">→</span></a></li>'
+        )
+    if not items:
+        items.append(
+            '        <li class="empty"><span class="text">'
+            '<span class="title">课程筹备中</span>'
+            '<span class="desc">课程内容编写中，第一节即将上线。</span></span></li>'
         )
     dots = f'<span class="dot" style="background:{color}"></span>'
     slug = name.lower()
@@ -170,6 +179,9 @@ CSS = """    :root {
     .course-rust .num { --accent: #f97316; --accent-soft: #fef0e5; }
     .course-nextjs .num { --accent: #8b5cf6; --accent-soft: #f3effe; }
     .course-pm .num { --accent: #14b8a6; --accent-soft: #e6f7f4; }
+    .course-projectmanagement .num { --accent: #eab308; --accent-soft: #fdf8e6; }
+    .course-seo .num { --accent: #64748b; --accent-soft: #eef0f4; }
+    .course-transformer .num { --accent: #3b82f6; --accent-soft: #ebf2fe; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
       .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
@@ -179,6 +191,9 @@ CSS = """    :root {
       .course-rust .num { background: #33200f; color: #fb923c; }
       .course-nextjs .num { background: #221a38; color: #a78bfa; }
       .course-pm .num { background: #0f2e29; color: #2dd4bf; }
+      .course-projectmanagement .num { background: #332c06; color: #facc15; }
+      .course-seo .num { background: #232733; color: #a3adc2; }
+      .course-transformer .num { background: #101d33; color: #60a5fa; }
     }
     section.course.closed ol.list { display: none; }
     .prog {
@@ -241,6 +256,8 @@ CSS = """    :root {
       cursor: pointer;
     }
     .reset:hover { color: var(--ink); }
+    ol.list li.empty { cursor: default; opacity: 0.7; }
+    ol.list li.empty .arrow { display: none; }
     footer { margin-top: 56px; text-align: center; color: var(--ink-soft); font-size: 12px; }
     footer .reset { margin-bottom: 8px; }"""
 

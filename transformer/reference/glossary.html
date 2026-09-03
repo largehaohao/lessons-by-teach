@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语表 — Transformer</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<header class="course-kicker">Reference · 全课程通用 · 以此为准</header>
+<h1>Transformer 术语表</h1>
+<p>本表是全课程的 canonical 语言（用户已理解才收录，见课程测验）。课程中出现别名时以此为准。</p>
+<h2>Terms</h2>
+<p><strong>Self-attention（自注意力）</strong>：同一序列内 Q/K/V 同源、用 <code>softmax(QK<sup>T</sup>/√d<sub>k</sub>)V</code> 互相搬运上下文的机制。<br><em>Avoid</em>：自回归注意、自我映射</p>
+<p><strong>Query / Key / Value（查询/键/值）</strong>：Q 代表“当前位需要什么”，K 是“各位置的标签”，V 是“各位置的内容”。<br><em>Avoid</em>：QKV 缩写裸用（首次出现须展开）</p>
+<p><strong>Scaled dot-product（缩放点积）</strong>：除以 √d<sub>k</sub> 后再 softmax 的点积打分，防饱和。<br><em>Avoid</em>：点乘注意</p>
+<p><strong>Multi-head（多头）</strong>：h 组独立 QKV 投影并行 attention 后拼接再经 W<sup>O</sup> 投影。<br><em>Avoid</em>：多通道、多分支</p>
+<p><strong>Causal mask（因果遮罩）</strong>：softmax 前将未来位置置 −∞，保证只看过去。<br><em>Avoid</em>：未来屏蔽、上三角清零（0 不等价于 −∞）</p>
+<p><strong>Cross-attention（交叉注意力）</strong>：Q 来自 Decoder、K/V 来自 Encoder 的 attention。<br><em>Avoid</em>：编码解码混合注意</p>
+<p><strong>KV-cache</strong>：推理时缓存前文 K/V、每步只算新 token 的显存换时间技术。<br><em>Avoid</em>：键值缓冲（坚持英文）</p>
+<nav class="lesson-nav sans">
+<a href="../lessons/0001-attention-principle-and-value.html">← 0001</a>
+<a href="../lessons/0005-cost-and-optimization.html">0005 毕业课 →</a>
+</nav>
+</main>
+</body>
+</html>

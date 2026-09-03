@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工具证据链 | SEO 基础与工具</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <p class="eyebrow">Lesson 0006 / 7</p>
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="../index.html">SEO 基础与工具</a>
+        <span aria-hidden="true">/</span>
+        <span>工具证据链</span>
+      </nav>
+    </header>
+
+    <main class="content content-wide">
+      <section class="hero">
+        <p class="eyebrow">把猜测变成证据</p>
+        <h1>工具证据链：先问问题，再开工具</h1>
+        <p class="lede">工具不会告诉你“该改什么”。它只回答你问对了的问题。先写问题，再选工具。</p>
+      </section>
+
+      <section class="callout" aria-labelledby="outcome-title">
+        <h2 id="outcome-title">本课产物</h2>
+        <p><strong>一份证据日志：问题 → 工具 → 事实 → 结论 → 下一步。</strong></p>
+        <p>
+          <a href="0005-technical-seo.html">带着技术检查表来</a>
+          <span aria-hidden="true"> · </span>
+          <a href="../RESOURCES.md">资料索引</a>
+        </p>
+      </section>
+
+      <section aria-labelledby="chain-title">
+        <h2 id="chain-title">四类工具各答什么</h2>
+        <div class="grid">
+          <article class="panel"><h3>Trends：方向</h3><p class="muted">回答“兴趣在涨还是跌、有无季节”。给相对值，不给订单量。</p></article>
+          <article class="panel"><h3>搜索结果：意图</h3><p class="muted">回答“用户要什么页面”。免费、即时，但因人因地而异。</p></article>
+          <article class="panel"><h3>Search Console：表现</h3><p class="muted">回答“展现、点击、索引状态”。需站点验证，公开页看不到别人的。</p></article>
+          <article class="panel"><h3>GA4 + PageSpeed：结果</h3><p class="muted">GA4 答“进来后干了什么”；PageSpeed 答“体验卡在哪”。GA4 Demo 可练手。</p></article>
+        </div>
+        <div class="callout">
+          <p>顺序：意图 → 技术门槛 → 表现数据 → 体验验证。不要一上来就只看分数。</p>
+          <p><a href="https://developers.google.com/search/docs/monitor-debug/search-console-start" target="_blank" rel="noopener noreferrer">主来源：Search Console 入门（新标签页）</a> · <a href="https://support.google.com/analytics/answer/6367342" target="_blank" rel="noopener noreferrer">GA4 Demo Account（新标签页）</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="quiz-title">
+        <h2 id="quiz-title">回忆练习</h2>
+        <p>流量掉了，有人说“肯定是改版导致的”。最符合证据链的第一步是？</p>
+        <form class="quiz" id="lesson-quiz"
+          data-correct="split"
+          data-correct-feedback="正确。先拆段：哪页掉、哪查询掉、何时开始掉，再对照改版时间和季节趋势。"
+          data-incorrect-feedback="别急着定因。先拆分页面、查询和时间，再谈改版、算法或季节哪个更像。">
+          <fieldset>
+            <legend>流量下跌时，最稳妥的第一步是什么？</legend>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="rewrite">先把首页内容全部重写</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="split">先把下跌按页面拆分</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="buy">先去购买大量外链补救</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="wait">先等一个月再看数据</label>
+          </fieldset>
+          <button type="submit">检查答案</button>
+          <p data-feedback data-state="neutral" hidden role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="practice-title">
+        <h2 id="practice-title">公开页面练习</h2>
+        <div class="panel">
+          <p><strong>打开 GA4 Demo（ merchandise store ）。</strong>看流量获取报告，回答：</p>
+          <ol>
+            <li><strong>事实：</strong>Organic Search 占比排第几？</li>
+            <li><strong>事实：</strong>着陆页前三是哪些类型？</li>
+            <li><strong>缺口：</strong>没有 Search Console，你还缺哪块证据？</li>
+          </ol>
+          <p class="muted">记住边界：演示数据练的是读表能力，不是你的业务结论。别人的 Search Console 你看不到。</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="recall-title">
+        <h2 id="recall-title">离开页面前，回忆三件事</h2>
+        <ol class="reference-card">
+          <li>说出四类工具各自回答的一个问题。</li>
+          <li>解释为什么公开页不能替代 Search Console。</li>
+          <li>准备好就去实战：<a href="0007-final-audit.html">下一课综合实战 →</a></li>
+        </ol>
+      </section>
+
+      <nav class="lesson-nav" aria-label="课程导航">
+        <a href="0005-technical-seo.html">← 上一课：技术 SEO 入门</a>
+        <span><a href="0007-final-audit.html">下一课：综合实战 →</a></span>
+      </nav>
+
+      <script src="../assets/quiz.js" defer></script>
+      <script>
+        window.addEventListener('DOMContentLoaded', function () {
+          window.SEOQuiz.bind(document.querySelector('#lesson-quiz'));
+        });
+      </script>
+    </main>
+
+    <footer class="site-footer">
+      <nav aria-label="页脚导航">
+        <a href="../index.html">课程首页</a>
+        <span aria-hidden="true"> · </span>
+        <a href="../reference/0002-seo-diagnostic-checklist.html">诊断清单</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://developers.google.com/search/docs/monitor-debug/search-console-start" target="_blank" rel="noopener noreferrer">主来源：GSC 入门</a>
+      </nav>
+      <p>不清楚的地方可以直接问我，我会根据你的回答调整讲解。</p>
+    </footer>
+  </div>
+</body>
+</html>

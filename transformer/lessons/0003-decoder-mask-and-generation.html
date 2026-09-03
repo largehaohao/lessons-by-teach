@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0003 · Decoder、Mask 与生成 — Transformer 第三课</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<header class="course-kicker">Transformer · Lesson 0003 · 15–20 分钟</header>
+<h1>Decoder、Mask 与生成</h1>
+<p class="lede">学完这一课，你能讲清<strong>训练并行、推理串行</strong>这对核心矛盾。前置：<a href="./0002-multihead-positional-encoder.html">0002 Encoder 块</a>；总览回 <a href="./0001-attention-principle-and-value.html">0001 架构地图</a>。</p>
+
+<div class="callout sans"><p><strong>Single win：</strong>手画 causal mask 矩阵，并说出 cross-attention 的 Q/K/V 各来自哪里。</p></div>
+
+<h2>1 · Decoder 比 Encoder 多什么</h2>
+<p>每层 Decoder 有<strong>两次 attention</strong>（论文 §3.2.3 / Fig.1）：</p>
+<table class="sans">
+<tr><th></th><th>Q 来自</th><th>K,V 来自</th><th>作用</th></tr>
+<tr><td>Masked self-attn</td><td>译文前文</td><td>译文前文</td><td>学目标语言的流畅度</td></tr>
+<tr><td>Cross-attn</td><td>译文当前位</td><td>Encoder 输出</td><td>对齐源句子，该看谁看谁</td></tr>
+</table>
+<p>记忆钩：<strong>Q 永远代表“我现在要生成谁”，K/V 代表“我能查的信息源”</strong>。Cross 就是拿译文当查询，去查源文。</p>
+
+<h2>2 · Mask：训练时不许偷看未来</h2>
+<p>训练时整句译文一次性喂入（teacher forcing），若不遮挡，第 5 个词生成时就能“看到”第 6 个词——作弊。所以在 softmax 前把未来位置加 −∞：</p>
+<figure class="diagram sans">
+<pre style="background:#fff;color:#1a1a1a;border:1px solid #e5ddd2">4×4 causal mask（■可见 □被遮；softmax前□处加−∞）
+      t0  t1  t2  t3
+t0    ■   □   □   □
+t1    ■   ■   □   □
+t2    ■   ■   ■   □
+t3    ■   ■   ■   ■   ← 下三角=只能看过去+自己</pre>
+<figcaption>padding mask 同理：把补齐位设 −∞。两个 mask 可相加叠用。</figcaption>
+</figure>
+
+<h2>3 · 训练并行 vs 推理串行</h2>
+<ul>
+<li><strong>训练：</strong>整句已知 + causal mask → 所有位置一次前向，GPU 拉满。这是 Transformer 碾压 RNN 的工程根源。</li>
+<li><strong>推理：</strong>逐词生成——每步用已生成词算下一步，无法并行。代价见 <a href="./0005-cost-and-optimization.html">0005 KV-cache</a> 如何止血。</li>
+</ul>
+<pre><code># 推理伪代码：串行循环，训练时无此循环
+out = [BOS]
+while out[-1] != EOS and len(out) &lt; MAX:
+    nxt = decoder(out, enc_KV)   # 只用 causal 前文
+    out.append(nxt)</code></pre>
+
+<h2>4 · 自测</h2>
+<div class="quiz sans" data-answer="A">
+<h3>Q1 · Cross-attention 的 K/V 来自哪？</h3>
+<button data-opt="A">来自编码器输出的源文表示</button>
+<button data-opt="B">来自解码器前文的目标表示</button>
+<button data-opt="C">来自位置编码的正弦函数表</button>
+<button data-opt="D">来自前馈网络的中间激活值</button>
+<div class="feedback" data-for="A">对！Q 是译文当前位在提问，K/V 是源文的“可查资料”。</div>
+<div class="feedback" data-for="B">不对。那是 masked self-attn 的 K/V。答案是 A。</div>
+<div class="feedback" data-for="C">不对。位置编码加在 embedding 上，不当 K/V。答案是 A。</div>
+<div class="feedback" data-for="D">不对。FFN 输出不直接做 K/V。答案是 A。</div>
+</div>
+<div class="quiz sans" data-answer="D">
+<h3>Q2 · Causal mask 的本质操作是？</h3>
+<button data-opt="A">把未来词向量直接全部清零</button>
+<button data-opt="B">把未来位置梯度停止再回传</button>
+<button data-opt="C">把未来词从词表中彻底删去</button>
+<button data-opt="D">把未来打分置负无穷再归一</button>
+<div class="feedback" data-for="A">不对。清零仍会进 softmax 分母；必须 −∞。答案是 D。</div>
+<div class="feedback" data-for="B">不对。操作在前向打分上，不在梯度上。答案是 D。</div>
+<div class="feedback" data-for="C">不对。词表不动，动的是 attention 打分。答案是 D。</div>
+<div class="feedback" data-for="D">对！softmax 前未来位置加 −∞，权重归零且不影响归一化。</div>
+</div>
+
+<h2>5 · Primary source</h2>
+<p><a href="https://jalammar.github.io/illustrated-transformer/">Illustrated Transformer · Decoder 章</a>（8 分钟），对照论文 §3.2.3。动手党跳 <a href="./0004-minimal-attention-numpy.html">0004 手写 attention</a> 把 mask 跑起来。</p>
+
+<div class="callout sans">
+<p><strong>下一步：</strong><a href="./0004-minimal-attention-numpy.html">0004 手写 numpy attention</a>。</p>
+<p><strong>卡住了？直接问我</strong>——把你画的 mask 矩阵贴回来，我帮你检查上三角。</p>
+</div>
+<nav class="lesson-nav sans">
+<a href="./0002-multihead-positional-encoder.html">← 0002 Encoder 块</a>
+<a href="./0004-minimal-attention-numpy.html">0004 手写代码 →</a>
+</nav>
+<footer class="teacher sans"><p>证据链：Decoder 双 attention 与 mask 出自论文 §3.2.3 / Fig.1；teacher forcing 训练范式见论文 §3.1。</p></footer>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

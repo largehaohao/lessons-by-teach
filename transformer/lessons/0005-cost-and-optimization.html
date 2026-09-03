@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0005 · 代价与优化 + 毕业 — Transformer 第五课</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+<header class="course-kicker">Transformer · Lesson 0005 · 15–20 分钟 · 收官</header>
+<h1>代价与优化 + 毕业自测</h1>
+<p class="lede">Attention 不是免费午餐。这一课收拢 Mission 最后一项：<strong>说出 3 个局限及对策</strong>，然后毕业。全程回顾：<a href="./0001-attention-principle-and-value.html">0001</a> · <a href="./0002-multihead-positional-encoder.html">0002</a> · <a href="./0003-decoder-mask-and-generation.html">0003</a> · <a href="./0004-minimal-attention-numpy.html">0004</a>。</p>
+
+<div class="callout sans"><p><strong>Single win：</strong>面试/汇报时 2 分钟讲清“Attention 强在哪、贵在哪、工程上怎么止血”。</p></div>
+
+<h2>1 · 三个代价（每个都带止血法）</h2>
+<table class="sans">
+<tr><th>代价</th><th>数量级</th><th>对策（知道名字即可）</th></tr>
+<tr><td><strong>平方复杂度</strong><br>n×n 打分矩阵</td><td>时间/显存 O(n²)；n=32k 即 10 亿量级元素</td><td>FlashAttention（IO-aware 分块，不存全矩阵）；稀疏/滑动窗口；线性 attention</td></tr>
+<tr><td><strong>推理 KV 重复算</strong><br>逐词生成，每步重算前文 K/V</td><td>朴素推理 O(T²) 累计</td><td><strong>KV-cache</strong>：缓存前文 K/V，每步只算新 token（见 <a href="./0003-decoder-mask-and-generation.html">0003 推理循环</a>）；代价是显存换时间</td></tr>
+<tr><td><strong>无位置感 + 权重≠解释</strong><br>置换不变；高权重≠因果</td><td>概念性，非计算</td><td>位置编码/RoPE（<a href="./0002-multihead-positional-encoder.html">0002</a>）；把 attention 图当线索而非判决书</td></tr>
+</table>
+<p>一句话记忆：<strong>训练贵在平方，推理贵在重复，理解贵在别过度解读</strong>。</p>
+
+<h2>2 · 毕业自测（覆盖全课）</h2>
+<div class="quiz sans" data-answer="B">
+<h3>Q1 · n 从 4k 涨到 32k，attention 矩阵涨多少？</h3>
+<button data-opt="A">涨八倍因序列长度线性增长</button>
+<button data-opt="B">涨六十四倍因平方关系增长</button>
+<button data-opt="C">涨十六倍因多头均摊了开销</button>
+<button data-opt="D">基本不变因缓存复用了结果</button>
+<div class="feedback" data-for="A">不对。n×n 矩阵，8²=64。答案是 B。</div>
+<div class="feedback" data-for="B">对！(32k/4k)²=64。这就是长文贵的根源，也是 FlashAttention 的动机。</div>
+<div class="feedback" data-for="C">不对。多头不改变 n² 阶数。答案是 B。</div>
+<div class="feedback" data-for="D">不对。KV-cache 省的是推理重复算，不改变单次 n²。答案是 B。</div>
+</div>
+<div class="quiz sans" data-answer="D">
+<h3>Q2 · KV-cache 到底缓存了什么？</h3>
+<button data-opt="A">缓存词表向量加速查表过程</button>
+<button data-opt="B">缓存梯度信息加速反向传播</button>
+<button data-opt="C">缓存位置编码避免重复计算</button>
+<button data-opt="D">缓存前文键值避免重复计算</button>
+<div class="feedback" data-for="A">不对。词表查询本来就便宜。答案是 D。</div>
+<div class="feedback" data-for="B">不对。推理无反向。答案是 D。</div>
+<div class="feedback" data-for="C">不对。位置编码计算量可忽略。答案是 D。</div>
+<div class="feedback" data-for="D">对！每步只算新 token 的 Q，与缓存的 K/V 相乘——显存换时间。</div>
+</div>
+<div class="quiz sans" data-answer="A">
+<h3>Q3 · 哪句对 attention 权重的态度正确？</h3>
+<button data-opt="A">权重是线索而非因果判决书用</button>
+<button data-opt="B">权重最高词即模型决策主因定</button>
+<button data-opt="C">权重可微调至任意目标分布用</button>
+<button data-opt="D">权重无意义完全不可视化分析</button>
+<div class="feedback" data-for="A">对！毕业。权重有提示价值，但多层非线性后≠完整因果解释。</div>
+<div class="feedback" data-for="B">不对。这正是过度解读；反例很多。答案是 A。</div>
+<div class="feedback" data-for="C">不对。权重由 QK 决定，不能任意指定。答案是 A。</div>
+<div class="feedback" data-for="D">不对。走另一个极端；可视化仍是好调试工具。答案是 A。</div>
+</div>
+
+<h2>3 · 毕业清单（对照 Mission）</h2>
+<ul class="sans">
+<li>☐ 一句话讲清 Q/K/V + softmax + √d<sub>k</sub>（<a href="./0001-attention-principle-and-value.html">0001</a>）</li>
+<li>☐ 手画 Encoder/Decoder 数据流（<a href="./0002-multihead-positional-encoder.html">0002</a>、<a href="./0003-decoder-mask-and-generation.html">0003</a>）</li>
+<li>☐ 本地跑通 <a href="./0004-minimal-attention-numpy.html">0004</a> 代码并改过 mask 做对比</li>
+<li>☐ 说出平方复杂度 / KV-cache / 位置外加（本课）</li>
+</ul>
+<p>全勾 → 把答案贴给我，我记一条毕业学习记录；后续想加餐（nanoGPT 实训、RoPE、FlashAttention 精读）随时说。术语统一见 <a href="../reference/glossary.html">术语表</a>。</p>
+
+<h2>4 · Primary source</h2>
+<p>回读论文 <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need §7 Conclusion</a>（半页）——你会发现现在毫无障碍。工程加餐：HuggingFace <a href="https://huggingface.co/docs/transformers/main/en/main_classes/pipelines">KV-cache / 生成文档</a>。</p>
+
+<div class="callout sans"><p><strong>卡住了？直接问我</strong>——任何一课回头问都欢迎，我是你的老师。</p></div>
+<nav class="lesson-nav sans">
+<a href="./0004-minimal-attention-numpy.html">← 0004 手写代码</a>
+<a href="../reference/glossary.html">术语表 →</a>
+</nav>
+<footer class="teacher sans"><p>证据链：O(n²) 分析出自论文 §3.2 与复杂度讨论；KV-cache 为推理工程标准实践（HF 文档）；“attention≠解释”见 Jain &amp; Wallace 2019 等可解释性讨论，本课取保守共识表述。</p></footer>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

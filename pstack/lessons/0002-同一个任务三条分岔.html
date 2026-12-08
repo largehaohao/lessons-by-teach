@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 课 · 同一个任务，三条分岔</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 54rem; }
+  sup.cite { font-size: 0.72rem; vertical-align: super; line-height: 0; }
+  sup.cite a { border: none; color: var(--muted); margin-left: 0.15em; }
+  table.cmp td:first-child { width: 11rem; }
+  table.cmp { font-size: 0.88rem; }
+</style>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<p class="lesson-meta">第 2 课 · pstack 与三体系 · 约 12 分钟 · 承接第 1 课的任务记录</p>
+
+<h1>同一个任务，三条分岔</h1>
+
+<p>第 1 课你交给了它一个真实任务，并记下了它选的 playbook。<strong>那个选择就是分岔点的证据</strong>：同一个任务如果换一套体系，走的是另外一条链，产物落在别的地方，你要盯的环节也不一样。</p>
+
+<p>这一课要拿到的能力很具体：<strong>任务进来时，30 秒内决定交给谁，并且说得出理由。</strong></p>
+
+<h2>一、三家"谁先动手"的机制不同</h2>
+
+<ul>
+<li><strong>superpowers</strong> 先动手的是流程本身。任何动作之前先查技能，1% 可能相关就必须调用<sup class="cite"><a href="https://github.com/obra/superpowers">[1]</a></sup>，所以你还在描述需求，它已经在跑 brainstorming 了。</li>
+<li><strong>pstack</strong> 先动手的是路由。<code>poteto-mode</code> 读完你的三要素，才决定用哪套 playbook；没有匹配的流程时，它退到 <code>figure-it-out</code> 现场设计一条可审计的路径。</li>
+<li><strong>Matt 那套</strong> 先动手的是你。技能不抢跑，你点名才跑；它甚至把"接管流程"当成要避免的事——<em>拒绝拥有你的过程</em><sup class="cite"><a href="https://github.com/mattpocock/skills">[2]</a></sup>。</li>
+</ul>
+
+<h2>二、四个问题决定归属</h2>
+
+<p>别问"哪套更强"，问下面四件事。答案越靠右，越该交给 pstack；越靠左，越该先用另外两套把事情问清。</p>
+
+<table class="cmp">
+<thead><tr><th>问题</th><th>答案偏左 → 交给</th><th>答案偏右 → 交给</th></tr></thead>
+<tbody>
+<tr><td>① 我只想搞清现状吗？</td><td>只读调查：pstack <code>how</code> / <code>why</code></td><td>要动手：往下看</td></tr>
+<tr><td>② 我能写出可观察的验收条件吗？</td><td>写不出：先用 superpowers brainstorming 或 Matt grilling 问出来</td><td>写得出来：pstack 的输入已经够了</td></tr>
+<tr><td>③ 这是局部改动还是多 PR 工程？</td><td>局部：Matt 的 tdd / code-review / prototype 最轻</td><td>多 PR 或通宵：pstack 的 babysit / autopilot</td></tr>
+<tr><td>④ 我愿意让 agent 自己下判断吗？</td><td>不愿意：superpowers 的批准闸门更密</td><td>愿意：pstack 的 Never Block on the Human 正合</td></tr>
+</tbody>
+</table>
+
+<h2>三、三个真实任务，三家怎么走</h2>
+
+<table class="cmp">
+<thead><tr><th>任务</th><th>pstack</th><th>superpowers</th><th>Matt Pocock</th></tr></thead>
+<tbody>
+<tr>
+<td>"这个 PR 有不明显的 750ms 滚动漂移，先复现再修"</td>
+<td><code>bug-fix</code> 流程：复现 → 定位 → 修 → 真实产物验证；跨函数边界时调 <code>blast-radius</code> 查还会炸到谁</td>
+<td>systematic-debugging 先定位，再走 TDD 红绿，最后 verification-before-completion</td>
+<td>diagnosing-bugs 的分阶段纪律，配 tdd</td>
+</tr>
+<tr>
+<td>"给报表页加一个导出 CSV 按钮"</td>
+<td><code>feature</code> 或先 <code>prototype</code> 定设计；设计有争议就 <code>arena</code> 跑几个候选</td>
+<td>brainstorming → writing-plans → SDD 逐任务实现（每任务新 subagent + 两轮审查）</td>
+<td>grilling → to-prd → to-issues → implement-spec；或直接 tdd 小步做</td>
+</tr>
+<tr>
+<td>"通宵把这批 issue 都跑成可合并 PR"</td>
+<td><code>autopilot-full</code>：一个 PR 一个 owner，你只做判定，合并留给人</td>
+<td>dispatching-parallel-agents 能并行，但没有"判定层"和合并门</td>
+<td>不适合：它刻意不做编排层</td>
+</tr>
+</tbody>
+</table>
+
+<div class="card green">
+<p class="card-title">归属的一句话规则</p>
+<p><strong>说不清验收 → 先问清（superpowers / Matt）；说得清验收 → 交给 pstack；只改一处小地方 → 用 Matt 单点工具。</strong>三套不是互相替代，而是"问需求 / 执行 / 单点打磨"三段。</p>
+</div>
+
+<h2>四、检验：给任务判归属</h2>
+
+<div class="quiz" data-quiz>
+  <div class="quiz-question" data-answer="C">
+    <p class="q">1. "帮我看一下这个模块现在是怎么接线的"——最该交给？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l2q1" value="A"> superpowers 的 brainstorming</label></li>
+      <li><label><input type="radio" name="l2q1" value="B"> Matt 的 domain-modeling</label></li>
+      <li><label><input type="radio" name="l2q1" value="C"> pstack 的 how 调查技能</label></li>
+      <li><label><input type="radio" name="l2q1" value="D"> pstack 的 autopilot-full</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">2. "我想做个东西，但说不清要什么"——最该先交给？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l2q2" value="A"> superpowers 的 brainstorming</label></li>
+      <li><label><input type="radio" name="l2q2" value="B"> pstack 的 bug-fix 流程</label></li>
+      <li><label><input type="radio" name="l2q2" value="C"> pstack 的 shipping 流程</label></li>
+      <li><label><input type="radio" name="l2q2" value="D"> Matt 的 code-review 技能</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="D">
+    <p class="q">3. "验收条件写清楚了，但要拆成十几个 PR，我不想盯"——交给？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l2q3" value="A"> Matt 的 tdd 技能</label></li>
+      <li><label><input type="radio" name="l2q3" value="B"> Matt 的 grilling 技能</label></li>
+      <li><label><input type="radio" name="l2q3" value="C"> superpowers 的 writing-plans</label></li>
+      <li><label><input type="radio" name="l2q3" value="D"> pstack 的 autopilot-stack</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="B">
+    <p class="q">4. 三套体系里，刻意<em>不做</em>流程编排的是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l2q4" value="A"> pstack 与它的 22 套流程</label></li>
+      <li><label><input type="radio" name="l2q4" value="B"> Matt 那套小技能集合</label></li>
+      <li><label><input type="radio" name="l2q4" value="C"> superpowers 的 SDD 链路</label></li>
+      <li><label><input type="radio" name="l2q4" value="D"> 三家都刻意不做编排</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+</div>
+
+<div class="exercise">
+<h3>15 分钟练习：一条任务，三张路线图</h3>
+<p>拿第 1 课那个任务（或换一个你现在真正在做的），写出三行：</p>
+<pre><code>交给 pstack：它会选哪套 playbook，第一步做什么？
+交给 superpowers：它第一步会拉哪个技能，产物落在哪？
+交给 Matt：我该点哪个技能，它改动的范围有多大？</code></pre>
+<p>写完自己检查一件事：<strong>三条路线里，哪一条的"完成"最容易被我验证？</strong>把那一行标出来。下一课就从这个"最容易验证"的路径开始，跑 pstack 的最小闭环。</p>
+</div>
+
+<h2>想更深入</h2>
+<p>主源：<a href="https://johnny-zbb.github.io/inside-pstack-zh/">《深入 pstack》</a>里的"操作流程"一章，23 套流程逐条给了职责与步骤；对照读 <a href="https://github.com/obra/superpowers">superpowers README</a> 的 Basic Workflow 一节，就能看出两条链的分岔在哪一步。</p>
+
+<p>卡住了直接问我：比如"这个任务到底算 investigation 还是 bug-fix"，这种事一句话就能定，不用自己猜。</p>
+
+<div class="lesson-nav">
+<a href="0001-三套体系控制权在谁手里.html">← 第 1 课</a>
+<a href="0003-pstack-最小闭环.html">第 3 课 →</a>
+</div>
+
+</body>
+</html>

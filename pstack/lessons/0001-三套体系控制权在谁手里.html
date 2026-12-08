@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 课 · 三套体系，控制权在谁手里</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  sup.cite { font-size: 0.72rem; vertical-align: super; line-height: 0; }
+  sup.cite a { border: none; color: var(--muted); margin-left: 0.15em; }
+</style>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<p class="lesson-meta">第 1 课 · pstack 与三体系 · 约 12 分钟 · 2026-12-08</p>
+
+<h1>三套体系，控制权在谁手里</h1>
+
+<p>先摆一个事实：你这台机器上现在已经同时装着三套工程技能体系。</p>
+
+<ul>
+<li><strong>superpowers 7.0.2</strong>——你已经上完六课，会用它的 brainstorming、SDD、verification。</li>
+<li><strong>Matt Pocock skills</strong>——躺在 <code>~/.agents/skills</code>，tdd、grilling、code-review 你偶尔会点名用。</li>
+<li><strong>pstack 0.9.169</strong>——12 月 3 日刚装，还没真正跑过一次。</li>
+</ul>
+
+<p>所以这门课要解决的不是"哪个更强"，而是更麻烦的那个问题：<strong>同一个任务进来，谁决定它走哪条路？</strong>三套体系对这个问题的回答完全不同，而答案决定了你什么时候能放手、什么时候必须盯着。</p>
+
+<h2>一、pstack 的骨架：五步，每步都有主人</h2>
+
+<p>pstack 是 Lauren Tan（网名 poteto，React Compiler 核心成员）在 Cursor 时写的技能包，本机装的是移植到 Claude Code 的版本。它的野心写在 README 里：<em>少写代码，提高质量</em><sup class="cite"><a href="https://github.com/cursor/plugins/tree/main/pstack">[1]</a></sup>。落到结构上就是一条链：</p>
+
+<div class="card">
+<p class="card-title">一条链，五个决定</p>
+<p><strong>1 你给目标</strong>——顺带给出验收条件与证据形式。</p>
+<p><strong>2 路由选流程</strong>——<code>poteto-mode</code> 从 22 套 playbook 里挑一套，不是它自己现编步骤。</p>
+<p><strong>3 步骤变待办</strong>——把该 playbook 的步骤<em>原样</em>抄进待办清单；跳过的步骤也要留着，写 <code>skip: 原因</code>。</p>
+<p><strong>4 步骤触发末梢技能</strong>——该查现状就调 <code>how</code>，跨函数边界就调 <code>architect</code>，要文字就调 <code>unslop</code>；同时按角色把活派给不同模型的子代理。</p>
+<p><strong>5 在真实产物上验证</strong>——不认"编译通过"，要在真的应用里跑一遍、留下证据，最后才开 PR。<sup class="cite"><a href="https://johnny-zbb.github.io/inside-pstack-zh/">[1]</a> <a href="https://softlandia.com/articles/the-three-ai-agent-skills-every-engineer-should-be-using">[2]</a></sup></p>
+</div>
+
+<p>两个细节值得单独记住，它们是 pstack 的性格：</p>
+
+<ul>
+<li><strong>原则要"点名"。</strong>24 条原则各自是一个技能文件；引用之前必须读那一页，回复里必须写出"哪条原则改掉了哪个决定"。这让"经验"变成可审计的东西，而不是一句"我会注意的"。</li>
+<li><strong>能跑的分歧不问你。</strong>"Never Block on the Human" 原则：可撤回的事直接做，把结果摆出来让你纠正；只有不可逆的写入（强推共享分支、部署、删数据、给客户发消息）才停下来等人。</li>
+</ul>
+
+<h2>二、三家的差别，其实只有三行</h2>
+
+<table>
+<thead><tr><th></th><th>谁决定跑什么</th><th>"完成"怎么定义</th><th>知识留在哪</th></th></tr></thead>
+<tbody>
+<tr>
+<td><strong>pstack</strong></td>
+<td>显式路由，你来点</td>
+<td>真实产物上的证据</td>
+<td>24 条原则 + 决策日志</td>
+</tr>
+<tr>
+<td><strong>superpowers</strong></td>
+<td>技能自己抢，1% 规则</td>
+<td>验证通过才算完</td>
+<td>技能本身即方法论</td>
+</tr>
+<tr>
+<td><strong>Matt Pocock</strong></td>
+<td>你点名，或用命令链</td>
+<td>测试先红后绿</td>
+<td>术语表 + ADR</td>
+</tr>
+</tbody>
+</table>
+
+<p>把这三行读成一句话：<strong>superpowers 夺你的权，pstack 要你的账，Matt 给你工具。</strong>superpowers 用强制调用把流程焊死，代价是小任务也会被拉进大流程；pstack 把流程选择权留给你，但要你事先交出验收条件和证据；Matt 那套刻意"不接管你的流程"，把它自己的话讲就是<em>拒绝拥有你的过程</em><sup class="cite"><a href="https://github.com/mattpocock/skills">[1]</a></sup>，所以它更适合当你手里的一把好刀，而不是一条生产线。</p>
+
+<div class="card amber">
+<p class="card-title">这也解释了 pstack 对并行的态度</p>
+<p>她的定位是"想跑得快，先把事情弄透"——先让单个 agent 写得少、写得精、能自证，再谈多路并发；而不是"二十台垃圾制造机同时飙代码"的假吞吐。<sup class="cite"><a href="http://m.toutiao.com/group/7705993323474879018/">[1]</a></sup>所以你会在它里面看到 <code>blast-radius</code>（这次改动还可能炸到哪）、<code>interrogate</code>（换几个模型来找你这版 diff 的毛病）这类"先扎深"的技能。</p>
+</div>
+
+<h2>三、检验一下：你是不是已经抓住了控制权这条线</h2>
+
+<div class="quiz" data-quiz>
+  <div class="quiz-question" data-answer="B">
+    <p class="q">1. pstack 里负责"决定现在跑哪套流程"的是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l1q1" value="A"> using-superpowers 入口</label></li>
+      <li><label><input type="radio" name="l1q1" value="B"> poteto-mode 路由技能</label></li>
+      <li><label><input type="radio" name="l1q1" value="C"> grill-with-docs 逼问技能</label></li>
+      <li><label><input type="radio" name="l1q1" value="D"> poteto-agent 子代理定义</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="B">
+    <p class="q">2. playbook 被选中后，它的步骤先变成什么？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l1q2" value="A"> 一份验收条件清单</label></li>
+      <li><label><input type="radio" name="l1q2" value="B"> 一份待办事项清单</label></li>
+      <li><label><input type="radio" name="l1q2" value="C"> 一份架构决策记录</label></li>
+      <li><label><input type="radio" name="l1q2" value="D"> 一份盲评打分表格</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="C">
+    <p class="q">3. "每条断言都要注明实测、推断还是猜测"属于哪类约束？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l1q3" value="A"> 流程文件里的退出条件</label></li>
+      <li><label><input type="radio" name="l1q3" value="B"> 子代理里的模型档位</label></li>
+      <li><label><input type="radio" name="l1q3" value="C"> 路由技能里的举证要求</label></li>
+      <li><label><input type="radio" name="l1q3" value="D"> 脚本检查里的格式约定</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="B">
+    <p class="q">4. 与 pstack 相比，Matt Pocock 那套最明显的不同是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l1q4" value="A"> 用路由技能统一分发流程</label></li>
+      <li><label><input type="radio" name="l1q4" value="B"> 用小技能加领域文档资产</label></li>
+      <li><label><input type="radio" name="l1q4" value="C"> 用强制规则拦住所有编码</label></li>
+      <li><label><input type="radio" name="l1q4" value="D"> 用云端执行者批量跑 PR</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">5. "只想读一遍代码搞清楚现状"这种小任务，哪套最容易把你拽进完整流程？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l1q5" value="A"> superpowers 的强制触发</label></li>
+      <li><label><input type="radio" name="l1q5" value="B"> pstack 的取证型流程</label></li>
+      <li><label><input type="radio" name="l1q5" value="C"> Matt 那套的领域建模</label></li>
+      <li><label><input type="radio" name="l1q5" value="D"> 三套体系其实代价相同</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+</div>
+
+<h2>四、现在就动手：三行字，跑一次真任务</h2>
+
+<div class="exercise">
+<h3>10 分钟练习</h3>
+<p>挑一个<strong>你手头真实的小任务</strong>（不是练习任务），按 pstack 的输入格式写三行，然后交给它：</p>
+
+<pre><code>目标：      一句话，只写结果，不写手段。
+验收条件：  怎样算做完，要能被观察。
+证据：      用什么形式证明（录屏 / 日志 / 前后对比 / 测试输出）。</code></pre>
+
+<p>然后执行：</p>
+<pre><code>/pstack:poteto-mode &lt;把你的三行贴进来&gt;</code></pre>
+
+<p>只看一件事：<strong>它选了哪套 playbook，为什么。</strong>把它的选择记下来——下一课我们拿这份记录做对比：同一任务若交给 superpowers 会走哪条链、交给 Matt 那套会走哪条，三条链在哪一步分岔。</p>
+</div>
+
+<div class="card green">
+<p class="card-title">今天要带走的一句话</p>
+<p>学 pstack 不是背 68 个技能名，而是记住它把<em>控制权、验收条件、证据</em>三样东西摆在桌面上——这三样恰好是另外两套各自替你拿走或替你保管的。</p>
+</div>
+
+<h2>想更深入，先读这一份</h2>
+
+<p>首选 <a href="https://johnny-zbb.github.io/inside-pstack-zh/">《深入 pstack》（中文研究报告）</a>：它逐文件拆了 pstack 的结构与文件约定，是我见到的中文材料里最扎实的一份。注意它写作时是 v0.15.25 口径，你本机是 0.9.169 的 port 版，数字对不上，结构思想是一致的。</p>
+
+<p>随时问我：卡在"这个任务该交给谁"、或想知道某条原则到底改了什么，直接说，我是你的老师，不用自己硬啃。</p>
+
+<div class="lesson-nav">
+<a href="../reference/pstack-对照表.html">参考：三体系对照表</a>
+<a href="0002-同一个任务三条分岔.html">第 2 课 →</a>
+</div>
+
+</body>
+</html>

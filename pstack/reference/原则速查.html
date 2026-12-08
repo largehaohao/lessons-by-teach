@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pstack 24 条原则速查卡</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 58rem; }
+  table.p { font-size: 0.84rem; }
+  table.p td:first-child { width: 9rem; font-weight: 600; }
+  table.p td:nth-child(2) { width: 14rem; color: #444; }
+  h2 { margin-top: 2rem; }
+  .note { font-size: 0.88rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>pstack 24 条原则速查卡</h1>
+<p class="lesson-meta">参考文档 · 可打印 · 口径：本机 pstack 0.9.169 · 每条原则都是一个独立技能文件</p>
+
+<blockquote>
+<p><strong>使用规则：</strong>引用前读叶文件（<code>skills/principle-&lt;name&gt;/SKILL.md</code>）；回复里点名；并说清它改掉了哪个决定。三条缺一条，这次引用就不成立。</p>
+</blockquote>
+
+<h2>核心（10）</h2>
+<table class="p">
+<thead><tr><th>原则</th><th>什么时候用</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>懒惰协议<br><span class="note">laziness-protocol</span></td><td>重构、评估 diff 大小、想加抽象层或把信号一路穿下去</td><td>倾向删减；最小改动；同一个选择收到唯一事实来源，行数少胜过"优雅"样板。</td></tr>
+<tr><td>先打好基础<br><span class="note">foundational-thinking</span></td><td>写逻辑之前</td><td>先定核心类型与数据结构；先搭骨架再做功能；想清并发方共享什么。</td></tr>
+<tr><td>从基本要求重新设计<br><span class="note">redesign-from-first-principles</span></td><td>把新需求塞进旧设计时</td><td>假设这个需求第一天就存在，重新设计；先想清整体，再分步交付。</td></tr>
+<tr><td>检验共同前提<br><span class="note">attack-the-premise</span></td><td>两个以上修复共享同一前提、又都挂同一道关</td><td>写下那个前提，先设计一个"若前提为假结果就会不同"的观察，再修。</td></tr>
+<tr><td>先删再加<br><span class="note">subtract-before-you-add</span></td><td>排序一次新增、重构或重写</td><td>先移除死重，再在更简单的基础上构建；没有独有内容的引用文件直接删。</td></tr>
+<tr><td>降低阅读负担<br><span class="note">minimize-reader-load</span></td><td>评审或改造难追踪的代码</td><td>数清层数与隐藏状态；合并只有一个调用方的包装；缩小可变作用域。</td></tr>
+<tr><td>围绕结果推进<br><span class="note">outcome-oriented-execution</span></td><td>有明确阶段边界的重写与迁移</td><td>直奔目标架构，不保留用完就丢的兼容状态；短暂不可用要事先规划、可撤回。</td></tr>
+<tr><td>体验优先<br><span class="note">experience-first</span></td><td>产品、UX、功能范围上的取舍</td><td>选用户的高兴，不选实现的方便。</td></tr>
+<tr><td>穷尽设计空间<br><span class="note">exhaust-the-design-space</span></td><td>没有先例的新交互或架构决定</td><td>做 2–3 个互相竞争的方案，比较后再定，别让第一次尝试锁死形状。</td></tr>
+<tr><td>造杠杆<br><span class="note">build-the-lever</span></td><td>任何非平凡的工作</td><td>造出能完成或能证明它的工具（codemod、脚本、生成器），工具本身就是评审者能重跑的产物。</td></tr>
+</tbody>
+</table>
+
+<h2>架构（6）</h2>
+<table class="p">
+<thead><tr><th>原则</th><th>什么时候用</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>把领域建模<br><span class="note">model-the-domain</span></td><td>写有状态的逻辑、分支很多、同一形状假设在多个文件里重复</td><td>把领域编码进结构：状态机、类型模型、表或注册表、reducer、边界。</td></tr>
+<tr><td>边界纪律<br><span class="note">boundary-discipline</span></td><td>接验证、错误处理、框架适配层</td><td>守卫放在系统边界；内部信任类型；业务逻辑保持纯。</td></tr>
+<tr><td>类型系统纪律<br><span class="note">type-system-discipline</span></td><td>设计类型或签名</td><td>让非法状态不可表示；外部数据在边界处解析；必要时给基础类型打标。</td></tr>
+<tr><td>让操作幂等<br><span class="note">make-operations-idempotent</span></td><td>命令、生命周期步骤、会在崩溃与重试中跑的循环</td><td>无论跑几次都收敛到同一终态。</td></tr>
+<tr><td>先迁调用方再删旧 API<br><span class="note">migrate-callers-then-delete-legacy-apis</span></td><td>引入新内部 API、旧调用方还在</td><td>迁移与删除在同一波完成，别留两套并行的入口。</td></tr>
+<tr><td>共享状态先隔离再序列化<br><span class="note">separate-before-serializing-shared-state</span></td><td>并发方可能写同一个文件、分支、键或对象</td><td>先消除共享，再谈串行化。</td></tr>
+</tbody>
+</table>
+
+<h2>验证（5）</h2>
+<table class="p">
+<thead><tr><th>原则</th><th>什么时候用</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>证明它真的能跑<br><span class="note">prove-it-works</span></td><td>任务做完、要说"完成"之前</td><td>对着真实产物验证：跑功能、读真实的值、看真 diff。代理指标不算。红是颜色不是测量。</td></tr>
+<tr><td>修根因<br><span class="note">fix-root-causes</span></td><td>调试时</td><td>把每个症状追到系统第一次出错的地方再修；守卫只有在它处理的状态合法时才算修复。</td></tr>
+<tr><td>切成可验证单元<br><span class="note">sequence-verifiable-units</span></td><td>多步工作：扫射式改动、迁移、一串相似编辑</td><td>每个单元以一个检查收尾，验完再进下一个；交付顺序本身要能自证。</td></tr>
+<tr><td>测行为不测实现<br><span class="note">test-behavior-not-implementation</span></td><td>写、改、留测试时</td><td>断言用户能观察到的东西，这样内部改动不会误报、行为坏了才报警。</td></tr>
+<tr><td>解释这个数字<br><span class="note">explain-the-number</span></td><td>测量前后，以及要相信、要报告、要据此行动时</td><td>找到是什么在限制它，并排除掉"它测到的其实不是你干的活"。</td></tr>
+</tbody>
+</table>
+
+<h2>委派（2）</h2>
+<table class="p">
+<thead><tr><th>原则</th><th>什么时候用</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>守住上下文窗口<br><span class="note">guard-the-context-window</span></td><td>上下文快满：大输出、长文件、反复读、扇出规划</td><td>把量大活派给子代理，主线程只留摘要，不留原始载荷。</td></tr>
+<tr><td>不要在可撤回的事上等人<br><span class="note">never-block-on-the-human</span></td><td>想为可撤回的工作问"要不要做 X"</td><td>直接做，把结果摆出来，让人来纠偏。</td></tr>
+</tbody>
+</table>
+
+<h2>元（1）</h2>
+<table class="p">
+<thead><tr><th>原则</th><th>什么时候用</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>把经验写成结构<br><span class="note">encode-lessons-in-structure</span></td><td>你发现自己在把同一条指令写第二遍</td><td>写成 lint、元数据标志、运行时检查或脚本；重复的指令只是症状。</td></tr>
+</tbody>
+</table>
+
+<div class="card">
+<p class="card-title">怎么用名字指路</p>
+<p>日常不必背。"应用 <em>prove-it-works</em>，给我看真实输出"、"按 <em>laziness-protocol</em> 重做，先告诉我删了什么"、"用 <em>attack-the-premise</em> 检查你三轮修复共用的前提"——三句话即可，剩下让它自己报账。</p>
+</div>
+
+<div class="lesson-nav">
+<a href="../lessons/0004-原则怎么用.html">← 第 4 课</a>
+<a href="任务归属决策表.html">任务归属决策表 →</a>
+</div>
+
+</body>
+</html>

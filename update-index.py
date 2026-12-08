@@ -10,6 +10,7 @@ COURSES = [
     ("agent", "Agent 原理课", "从受控循环到权限边界，理解工程化 Agent 的核心。", "#ef6c57"),
     ("matt-skills", "Matt Pocock Skills", "从生态地图到独立写作，学会自己写 skill。", "#0ea5e9"),
     ("superpowers", "Superpowers", "认识并高效使用 Superpowers 技能系统。", "#6366f1"),
+    ("pstack", "Pstack 实战课", "从三套体系到最小闭环，学会用 pstack 技能栈指挥 AI 干活。", "#0891b2"),
     ("frontend", "前端指挥课", "从网页三件套到结构化需求描述，看懂并指挥 AI 做前端。", "#10b981"),
     ("UI", "UI 设计基础", "学会设计的诊断语言，让 AI 产出的界面更好看。", "#ec4899"),
     ("rust", "Rust 实战课", "从所有权到 AI 结对，看懂并 review AI 写的 Rust 代码。", "#f97316"),

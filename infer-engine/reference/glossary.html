@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推理引擎术语表</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap wide">
+
+  <p class="eyebrow">Reference · 术语</p>
+  <h1>推理引擎术语表</h1>
+  <p class="deck">所有课程都用这一套词。遇到不认识的，先查这里。</p>
+  <div class="meta">
+    <span>随课程增补</span>
+    <span>中文解释 · 英文原词</span>
+    <span>最后更新：2026-12-08</span>
+  </div>
+
+  <h2>通用</h2>
+
+  <table>
+    <thead><tr><th>术语</th><th>一句话定义</th><th>容易搞混的地方</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>prefill</strong><br>预填充</td>
+        <td>把整段 prompt 一次性送进模型，为每个位置算出 K/V，并产出第一个 token。</td>
+        <td>它和 decode 用的是同一套权重，只是 batch 大小不同。</td>
+      </tr>
+      <tr>
+        <td><strong>decode</strong><br>解码</td>
+        <td>一次只处理一个新 token，逐字生成后续内容。</td>
+        <td>慢的原因是<strong>读权重</strong>，不是算不动。</td>
+      </tr>
+      <tr>
+        <td><strong>算术强度</strong><br>arithmetic intensity</td>
+        <td>每搬 1 个字节能做多少次乘加。强度高 → 算力受限；强度低 → 带宽受限。</td>
+        <td>不是"利用率"，它由 batch 大小和数据布局共同决定。</td>
+      </tr>
+      <tr>
+        <td><strong>roofline</strong><br>屋顶线 / 上界</td>
+        <td>用带宽 ÷ 每 token 字节数 估出的 tok/s 上限。</td>
+        <td>是上界不是预测：实测常只有它的 1/3 到 1/2。</td>
+      </tr>
+      <tr>
+        <td><strong>KV cache</strong></td>
+        <td>把历史 token 的 K/V 存下来，decode 时不再重算前缀。</td>
+        <td>它省的是<strong>算</strong>，代价是<strong>显存</strong>，而且随上下文线性增长。</td>
+      </tr>
+      <tr>
+        <td><strong>MoE</strong><br>混合专家</td>
+        <td>每层有很多组 FFN（"专家"），每个 token 只被路由到其中少数几个。</td>
+        <td>总参数量很大，但每 token 激活的参数量很小——这正是"千亿模型进小卡"的前提。</td>
+      </tr>
+      <tr>
+        <td><strong>router / top-k</strong><br>路由</td>
+        <td>一个小的线性层，为每个 token 打分，选出要激活的 k 个专家（Qwen3.8-Flash-Next 是 10 个）。</td>
+        <td>路由决定"要谁"，不决定"谁在显存里"；后者是缓存策略的事。</td>
+      </tr>
+      <tr>
+        <td><strong>pinned memory</strong><br>锁页内存</td>
+        <td>不会被操作系统换出到磁盘的主机内存，GPU 可以直接读写（DMA）。</td>
+        <td>它不是"更快的内存"，只是"可以不让 CPU 中转的内存"。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Strata 专属</h2>
+
+  <table>
+    <thead><tr><th>术语</th><th>一句话定义</th><th>容易搞混的地方</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>expert cache</strong><br>专家缓存</td>
+        <td>显存里除了"每步都用"的部分之外剩下的空间，用来装最近最常被路由到的专家；随对话内容自适应。</td>
+        <td>不是整个模型的缓存，只是<strong>专家</strong>的缓存；而且每张卡只缓存自己那几层的专家。</td>
+      </tr>
+      <tr>
+        <td><strong>expert arena</strong><br>专家竞技场</td>
+        <td>宿主 RAM 里 pin 住的那份完整专家集合（24,576 个），所有卡共享一份。</td>
+        <td>"arena" 是内存池的说法，不是某种算法。</td>
+      </tr>
+      <tr>
+        <td><strong>stage</strong><br>段</td>
+        <td>layer split 之后分给一张卡的那组连续层。</td>
+        <td>一张卡就是一个 stage；stage 数 = 参与切分的卡数。</td>
+      </tr>
+      <tr>
+        <td><strong>layer split</strong><br>层切分</td>
+        <td>把 48 层切成连续几段，一段一张卡，按顺序接力。</td>
+        <td>它是<strong>流水并行</strong>，不是 tensor 并行。配置里写的是"起始层号"，不是"每段几层"。</td>
+      </tr>
+      <tr>
+        <td><strong>tensor parallel</strong></td>
+        <td>把每一层的矩阵切开，两张卡各算一半，每层都要同步。</td>
+        <td>不是 Strata 双卡的主线；没有 NVLink 时通常不划算。</td>
+      </tr>
+      <tr>
+        <td><strong>hand-off</strong><br>交接</td>
+        <td>一个 stage 算完，把 hidden state 通过 pinned RAM 交给下一个 stage。</td>
+        <td>一个 verify window 只发生一次，不是每个 token 一次。</td>
+      </tr>
+      <tr>
+        <td><strong>verify window</strong><br>验证窗口</td>
+        <td>把 draft 猜出的 2–4 个 token 打包成一批，一次过完整条流水线去验证。</td>
+        <td>它是<strong>流水线的时间单位</strong>，也是跨卡的频率单位；不是"一段上下文"。</td>
+      </tr>
+      <tr>
+        <td><strong>MTP / draft layer</strong><br>多 token 预测</td>
+        <td>模型自带的轻量预测头，先猜出后面最多 3 个 token，再由主模型验证。</td>
+        <td>draft 只负责猜，最终每个词仍由主模型决定——所以输出质量不变。</td>
+      </tr>
+      <tr>
+        <td><strong>Main / Helper / Off</strong></td>
+        <td>每张卡的角色：Main 跑最后一段（含 head、draft、验证）；Helper 扛前段；Off 完全不参与。</td>
+        <td>有且只有一张 Main；推荐规则是"更快的卡当 Main"。</td>
+      </tr>
+      <tr>
+        <td><strong>auto split</strong></td>
+        <td><code>"layer_split": "auto"</code>，引擎枚举放置方案，按"cache 能装下多少热 (层,专家) 对"打分。</td>
+        <td>它不是按显存比例硬分，而是按专家热度加权；结果会打印在启动日志里。</td>
+      </tr>
+      <tr>
+        <td><strong>chunk</strong><br>块</td>
+        <td>prefill 时把 prompt 切成的一块（默认最大 8,192 token），块在两张卡之间接力。</td>
+        <td>chunk 是 prefill 的单位，window 是 decode 的单位，别混。</td>
+      </tr>
+      <tr>
+        <td><strong>Q2_0 / IQ3_XXS</strong></td>
+        <td>ISTA-DASLab 提供的一组量化档位名，数字表示大致位宽。</td>
+        <td>实际大小含 scale 与元数据，会比"参数量 × 位宽/8"略大。</td>
+      </tr>
+      <tr>
+        <td><strong>DeltaNet mixer / GDN layer</strong></td>
+        <td>Qwen3.8-Flash-Next 里与 attention 并列的一种混合层，维护固定大小的递归状态。</td>
+        <td>它的状态<strong>不随上下文增长</strong>，和 KV cache 是两回事；跨卡时也要跟着层走。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <p>术语卡的价值在"一致"：后面每课只用这里的说法。发现同一个东西有两种叫法，告诉我，我把它并掉。</p>
+    <p>来源：<a href="https://github.com/Niko1221/Strata/blob/main/docs/HOW_IT_WORKS.md">HOW_IT_WORKS</a> · <a href="https://github.com/Niko1221/Strata/blob/main/docs/MULTI_GPU.md">MULTI_GPU</a> · <a href="https://horace.io/brrr_intro.html">Horace He</a></p>
+  </div>
+
+</div>
+</body>
+</html>

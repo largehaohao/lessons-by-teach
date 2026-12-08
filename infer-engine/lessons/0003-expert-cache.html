@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 课 · 谁在用哪个专家</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">推理引擎 · 第 3 课</p>
+  <h1>谁在用<em>哪个专家</em></h1>
+  <p class="deck">24,576 个专家，一个 token 只走 10 个。选得对不对不重要，取不取得到才要命。</p>
+  <div class="meta">
+    <span>约 14 分钟</span>
+    <span>前置：第 2 课的双卡</span>
+    <span>配套：<a href="../reference/your-rig.html">你的机器</a></span>
+  </div>
+
+  <h2>先看清"专家"是什么</h2>
+
+  <p>MoE 不是"模型里有很多小模型"，而是<strong>每一层的 FFN 位置并排放了很多份</strong>，每份就是一个专家。Qwen3.8-Flash-Next 是 48 层、24,576 个专家——除一下就得到<strong>每层约 512 个</strong>（文档没逐层写明，这是除法，不是原文）。</p>
+
+  <p>关键在"并排"两个字：同一层的 512 个专家<strong>互不依赖</strong>，一个 token 只走其中 10 个。所以它们可以拆开放、按需取——这正是第 2 课"专家能上卡也能留在 RAM"的前提。</p>
+
+  <figure>
+    <svg class="diagram" id="grid-svg" viewBox="0 0 720 210" role="img" aria-label="一层 512 个专家，其中 10 个被路由选中">
+      <style>
+        .gl { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 11px; fill: #6c635a; }
+        .gt { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 12.5px; fill: #1a1815; font-weight: 600; }
+        .ga { stroke: #8a3324; stroke-width: 1.4; fill: none; }
+      </style>
+      <text class="gt" x="18" y="24">某一层：512 个专家并排</text>
+      <g id="grid-cells"></g>
+      <text class="gl" x="18" y="196">暗格 = 这个 token 没用到（502 个）　亮格 = top-10（10 个）</text>
+      <rect x="474" y="44" width="228" height="54" fill="#e4ebf1" stroke="#3c5a73"></rect>
+      <text class="gt" x="486" y="64">shared expert</text>
+      <text class="gl" x="486" y="82">每个 token 都算，所以常驻显存</text>
+      <path class="ga" d="M276 120 L474 120"></path>
+      <text class="gt" x="480" y="112">加权合并</text>
+      <text class="gl" x="480" y="132">10 个输出按路由权重相加</text>
+    </svg>
+    <figcaption>路由只做一件事：在这 512 个里挑 10 个并分配权重。挑完之后，引擎才知道这一步要读哪 10 份权重。</figcaption>
+  </figure>
+
+  <p>路由本身的算术很轻：一个小线性层给 512 个专家打分，取 top-10，加权求和。真正贵的不是"打分"，而是<strong>打完分之后那 10 个专家在不在卡上</strong>。</p>
+
+  <h2>三种情形，三种代价</h2>
+
+  <table>
+    <thead><tr><th>那 10 个专家在哪</th><th>谁算</th><th>代价</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pill gpu">expert cache</span>显存</td>
+        <td>GPU 就地算</td>
+        <td>最快。这就是"多 1 GB 多 700 个专家"值得追求的原因</td>
+      </tr>
+      <tr>
+        <td><span class="pill ram">pinned RAM</span></td>
+        <td>CPU 池用 AVX-512 <strong>同时</strong>算，GPU 不等它</td>
+        <td>慢，但可以并行；原来的瓶颈常常正是它</td>
+      </tr>
+      <tr>
+        <td><span class="pill">pack 文件</span>SSD（<code>--mmap-experts</code>）</td>
+        <td>靠操作系统页缓存；命中时接近 RAM，否则真读盘</td>
+        <td>最慢；只在你为了省内存才走这条</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>注意一个容易忽略的性质：一个 verify window 的耗时<strong>由最慢的那一路决定</strong>，不是平均值。10 个专家里 9 个在卡上、1 个要从盘上读，这一格就白等了。</p>
+
+  <h2>这其实是一个缓存问题</h2>
+
+  <p>既然装不下全部，就要挑"最值得放的"。挑的前提是<strong>访问不均匀</strong>：少数专家被反复路由，大多数长期闲着——否则"缓存"这个词根本不成立。</p>
+
+  <p>Strata 在这里做了两件事，文档里各占一句：</p>
+
+  <ul>
+    <li><strong>预置</strong>：有一份 <em>expert profile</em>（预先测出来的专家热度）。<code>auto</code> 切分就是按它打分——"各卡 cache 能装下多少 (层, 专家) 对，最热的对权重最高"。</li>
+    <li><strong>在线自适应</strong>：缓存随对话自己换人，"边用边学哪些专家最常被点到"。</li>
+  </ul>
+
+  <p>第 2 课里"两张卡 ≈ 两倍专家"那个算术能成立，靠的就是<strong>热度是长尾的</strong>。这个假设值多少，可以自己算：</p>
+
+  <div class="widget" id="zipf">
+    <div class="widget-head">试一试 · 缓存多少，才够用</div>
+  </div>
+
+  <p>默认参数（容量 80%、<code>s</code>=1.0）下命中率接近 <strong>98%</strong>：每层每 token 的 10 次路由里，只有约 0.2 次要等。也就是说，<strong>你根本不需要装下全部专家</strong>，最后那 20% 容量换来的边际收益极小。这是长尾分布的直接结果，不是营销话术。</p>
+
+  <p>把 <code>s</code> 拉高，命中率更高（热度越集中，缓存越划算）；拉低，命中率掉得很快。<strong>真实路由比这个模型更复杂</strong>：它有位置相关性（同一段文本反复用同一批专家）、层与层热度不同、一个 window 里几个 token 常共享专家。这些会让真实命中率<em>高于</em>这个模型，但也意味着"平均命中率"不能直接拿来预测速度——因为决定速度的是<strong>最慢的那一格</strong>。</p>
+
+  <h2>放到你这台机器上</h2>
+
+  <p>第 2 课算过：两张 7900 XTX 大约能装八成专家。配上刚才那个命中率模型，结论是<strong>每层每 token 的 miss 只有零点几次</strong>，CPU 池的压力很小。这是好消息，但它不等于"64 GB 内存无所谓"。</p>
+
+  <p>因为 <strong>arena 仍然要整份在 RAM 里</strong>（除非开低内存模式）。两个模式的分野在这里：</p>
+
+  <table>
+    <thead><tr><th></th><th>默认</th><th><code>--resident-experts</code>（低内存模式）</th></tr></thead>
+    <tbody>
+      <tr><td>RAM 里放什么</td><td>全部 24,576 个专家</td><td>只放"卡上没有的"</td></tr>
+      <tr><td>省下多少</td><td>—</td><td>省掉一大块 pin 内存，64 GB 机器会轻松很多</td></tr>
+      <tr><td>代价</td><td>—</td><td>被换出的专家要<strong>从拥有那一层的卡</strong>拷回 RAM，多一次搬运</td></tr>
+    </tbody>
+  </table>
+
+  <p>换句话说：<strong>缓存解决"算得快"，arena 解决"起得来"</strong>。两件事都成立才能跑；只解决一件，要不在等 CPU，要不开不了机。</p>
+
+  <h2>为什么命中率比带宽更能解释速度</h2>
+
+  <p>给你一个真实的拆解（<strong>Measured on:</strong> 一张 RX 6900 XT 16 GB、Linux、<code>STRATA_DECODE_TIMING=1</code>）：那个设置下 expert cache 只有 4,859 个槽位，于是一个 <strong>39.1 ms</strong> 的窗口里有 <strong>20.7 ms</strong> 纯粹在等"GPU 够不到的专家"——超过一半的时间在等，而不是在算。</p>
+
+  <p>第 2 课那个案例更直接：双卡把 CPU 池的活抢走一半，窗口里的 CPU 池时间从 9.52 ms 掉到 0.79 ms，decode 就从 35.2 涨到 51.0 tok/s。同一个模型、同样两张卡，<strong>变的只是"谁在算专家"</strong>。</p>
+
+  <div class="note">
+    <b>所以诊断顺序应该是这样</b>：先看 <code>STRATA_DECODE_TIMING=1</code> 里"等 CPU 池 / 等专家"占多少，再决定是加卡、加缓存、还是降精度。反过来先问"带宽够不够"通常问偏了——你的 960 GB/s 足够，问题是有些专家不在它读得到的地方。
+  </div>
+
+  <h2>小胜利</h2>
+
+  <p>合上这一页，能回答这三问就算过：</p>
+
+  <ol>
+    <li>为什么"专家"能被拆开放，而 dense 权重不能？（提示：看它们在同一层里是否互相依赖）</li>
+    <li>缓存只装 80%，为什么命中率能到 98%？这个结论在什么情况下会失效？</li>
+    <li>你的机器要不要开 <code>--resident-experts</code>？判断依据是哪两个数？</li>
+  </ol>
+
+  <h2>测一测</h2>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>这一课的主资源</h2>
+
+  <p><a href="https://github.com/Niko1221/Strata/blob/main/docs/HOW_IT_WORKS.md">HOW_IT_WORKS.md</a> 里"Who does what"那一段，是全篇最值钱的六行；再看 <a href="https://github.com/Niko1221/Strata/blob/main/docs/MULTI_GPU.md">MULTI_GPU.md</a> 的 <em>How the split works</em>，注意 <code>auto</code> 的打分对象是"（层, 专家）对"而不是"专家数"——这个区别说明热度是<strong>按层</strong>不同的。</p>
+
+  <h2>下一课</h2>
+
+  <p><a href="0002-strata-dual-gpu.html">第 2 课</a>里那个"猜 3 个、验一遍、留 2 个"的动作，这一课只当成黑箱用了。下一课可以拆开它：<strong>猜错的时候引擎怎么回滚</strong>——为什么"猜错"不贵，而"猜对的位置不对"很贵。或者你也可以让我直接读 <code>engine/src/split</code>，把这两课的图换成真实函数调用。</p>
+
+  <div class="footer">
+    <p>这一课有一处是我的推断，标出来了：<strong>每层 512 个专家</strong>是 24,576 ÷ 48 算的，文档没有逐层点名。如果哪天你从日志里读到别的数，告诉我，我改。</p>
+    <p>另外那个命中率小工具是<strong>通用 Zipf 模型</strong>，不是 Strata 的实测曲线——它解释机制，不预测你的机器。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/zipf-cache.js"></script>
+<script>
+  // 画 512 个格子，点亮 10 个
+  (function () {
+    var g = document.getElementById("grid-cells");
+    var NS = "http://www.w3.org/2000/svg";
+    var lit = { 11: 1, 38: 1, 72: 1, 109: 1, 147: 1, 201: 1, 288: 1, 341: 1, 407: 1, 468: 1 };
+    for (var i = 0; i < 512; i++) {
+      var col = i % 32, row = Math.floor(i / 32);
+      var r = document.createElementNS(NS, "rect");
+      r.setAttribute("x", 18 + col * 8);
+      r.setAttribute("y", 38 + row * 8);
+      r.setAttribute("width", 5.5);
+      r.setAttribute("height", 5.5);
+      r.setAttribute("fill", lit[i] ? "#8a3324" : "#e6ded2");
+      g.appendChild(r);
+    }
+  })();
+
+  TeachZipf.mount(document.getElementById("zipf"));
+
+  TeachQuiz.mount(document.getElementById("quiz"), [
+    {
+      q: "为什么专家可以拆开放，dense 权重不行？",
+      options: [
+        "同一层的专家互不依赖，只按需取用",
+        "专家的参数量比 dense 权重小得多",
+        "专家是可选的，精度要求更低",
+        "专家只影响风格，不影响正确性"
+      ],
+      answer: 0,
+      why: "512 个专家是 FFN 位置上的并排分支，一个 token 只走 10 个，互不依赖；dense 部分每步都要全部参与。"
+    },
+    {
+      q: "缓存只装 80% 的专家，命中率却能到 98%，靠的是？",
+      options: [
+        "访问热度是长尾的，少数专家被反复用",
+        "路由会偏向选择已经在卡上的专家",
+        "每层只用一个专家，所以很容易装下",
+        "专家之间有冗余，算错一点也看不出来"
+      ],
+      answer: 0,
+      why: "长尾分布下，最热的一批覆盖了绝大部分访问；剩下两成容量的边际收益很小。路由不会为了命中而改选。"
+    },
+    {
+      q: "专家没命中缓存时，最坏的后果是什么？",
+      options: [
+        "窗口要等 CPU 池或数据搬运，整体被拖慢",
+        "这一层直接跳过，输出质量下降",
+        "引擎回退到更小的模型继续生成",
+        "需要把整段上下文重新 prefill 一遍"
+      ],
+      answer: 0,
+      why: "不会算错也不会跳过，只是等——而窗口由最慢的一路决定，所以一格 miss 就能吃掉一半时间（6900 XT 那 20.7/39.1 ms 就是它）。"
+    }
+  ]);
+</script>
+</body>
+</html>

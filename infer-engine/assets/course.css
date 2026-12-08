@@ -1,0 +1,242 @@
+/* 共用样式：本工作区所有 lesson 与 reference 都链接这一份 */
+:root {
+  --ink: #1a1815;
+  --muted: #6c635a;
+  --faint: #9a9188;
+  --rule: #ddd6cb;
+  --paper: #fdfbf7;
+  --panel: #f5f0e6;
+  --accent: #8a3324;
+  --accent-soft: #f3e4de;
+  --good: #2f6b46;
+  --bad: #a03b31;
+  --gpu: #3c5a73;
+  --gpu-soft: #e4ebf1;
+  --ram: #7a6a3f;
+  --ram-soft: #f0e9d6;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC",
+    "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  font-size: 19px;
+  line-height: 1.72;
+  text-rendering: optimizeLegibility;
+}
+
+.wrap { max-width: 720px; margin: 0 auto; padding: 76px 28px 120px; }
+.wrap.wide { max-width: 900px; }
+
+.eyebrow {
+  font-family: -apple-system, "Helvetica Neue", "PingFang SC", sans-serif;
+  font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 18px;
+}
+
+h1 { font-size: 40px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 14px; }
+h1 em { font-style: italic; color: var(--accent); }
+
+.deck { font-size: 20px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+
+.meta {
+  font-family: -apple-system, "Helvetica Neue", "PingFang SC", sans-serif;
+  font-size: 12.5px; color: var(--faint); letter-spacing: 0.04em;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  padding: 12px 0; margin: 0 0 44px;
+  display: flex; flex-wrap: wrap; gap: 8px 26px;
+}
+
+h2 {
+  font-size: 15px; font-family: -apple-system, "Helvetica Neue", "PingFang SC", sans-serif;
+  letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin: 56px 0 18px;
+}
+h2::before { content: "—— "; color: var(--faint); }
+
+h3 { font-size: 20px; font-weight: 600; margin: 28px 0 10px; letter-spacing: 0.01em; }
+
+p { margin: 0 0 18px; }
+
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(138, 51, 36, 0.28); }
+a:hover { border-bottom-color: var(--accent); }
+
+strong { font-weight: 600; }
+
+.note {
+  font-size: 15.5px; line-height: 1.62; color: var(--muted);
+  border-left: 2px solid var(--rule); padding: 2px 0 2px 16px; margin: 24px 0 28px;
+}
+.note b { color: var(--ink); font-weight: 600; }
+
+.callout {
+  background: var(--panel); border: 1px solid var(--rule);
+  padding: 18px 22px; margin: 26px 0; font-size: 17px;
+}
+.callout .head {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 8px;
+}
+
+.quote-sentence {
+  font-size: 21px; line-height: 1.6; border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule); padding: 22px 4px; margin: 28px 0;
+}
+.quote-sentence span { border-bottom: 2px solid var(--accent); color: var(--accent); font-style: italic; }
+
+figure { margin: 30px 0 34px; }
+figcaption {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 13px; color: var(--faint); margin-top: 10px; line-height: 1.5;
+}
+.diagram { width: 100%; height: auto; display: block; }
+
+/* 公式 */
+.eq { text-align: center; font-size: 21px; margin: 30px 0; line-height: 2.1; }
+.frac { display: inline-block; vertical-align: middle; text-align: center; margin: 0 4px; }
+.frac .num { display: block; padding: 0 6px 2px; border-bottom: 1px solid var(--ink); }
+.frac .den { display: block; padding: 2px 6px 0; }
+
+table { width: 100%; border-collapse: collapse; font-size: 16px; margin: 26px 0 30px; line-height: 1.5; }
+th {
+  font-family: -apple-system, "Helvetica Neue", "PingFang SC", sans-serif;
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  text-align: left; font-weight: 600; border-bottom: 1px solid var(--ink); padding: 8px 10px;
+}
+td { padding: 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.code {
+  font-family: "SF Mono", "JetBrains Mono", Menlo, monospace;
+  font-size: 13.5px; line-height: 1.75; background: var(--panel);
+  border-radius: 2px; padding: 18px 20px; overflow-x: auto; white-space: pre;
+  margin: 24px 0; color: #38322c;
+}
+
+.kbd {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 12px; background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 3px; padding: 1px 6px;
+}
+
+/* 通用 widget 外框 */
+.widget { border: 1px solid var(--rule); background: #fffdf9; padding: 24px 24px 20px; margin: 32px 0; }
+.widget-head {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 12px; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 16px;
+}
+.widget-foot { font-size: 13.5px; color: var(--muted); margin-top: 16px; line-height: 1.6; }
+.controls { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+
+/* 通用行：label + 数值 */
+.ctl-row {
+  display: grid; grid-template-columns: 132px 1fr 86px; gap: 14px; align-items: center;
+  margin: 10px 0;
+}
+.ctl-label {
+  font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 13px; color: var(--muted);
+}
+.ctl-val {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 13.5px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+
+/* roofline 结果区 */
+.roof-out { border-top: 1px solid var(--rule); margin-top: 20px; padding-top: 18px; }
+.roof-big {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 34px; color: var(--accent); line-height: 1.2;
+}
+.roof-sub { font-size: 13.5px; color: var(--muted); font-family: -apple-system, "PingFang SC", sans-serif; }
+.roof-bar { height: 12px; background: var(--panel); margin: 12px 0 6px; position: relative; }
+.roof-bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); transition: width .2s ease; }
+
+/* 两层签 */
+.pill {
+  display: inline-block; font-family: -apple-system, "PingFang SC", sans-serif;
+  font-size: 11.5px; letter-spacing: .06em; padding: 2px 8px; border-radius: 2px;
+  border: 1px solid var(--rule); color: var(--muted); margin-right: 6px;
+}
+.pill.gpu { color: var(--gpu); border-color: #c3d2de; background: var(--gpu-soft); }
+.pill.ram { color: var(--ram); border-color: #ddd0ad; background: var(--ram-soft); }
+
+/* stepper：SVG 高亮 + 字幕 */
+.stepper { border: 1px solid var(--rule); background: #fffdf9; padding: 18px 18px 14px; margin: 32px 0; }
+.stepper svg { width: 100%; height: auto; display: block; }
+.st-caption {
+  font-size: 16.5px; line-height: 1.6; min-height: 3.2em;
+  border-left: 2px solid var(--accent); padding-left: 14px; margin: 14px 0 12px;
+}
+.st-controls {
+  display: flex; gap: 10px; align-items: center;
+  font-family: -apple-system, "PingFang SC", sans-serif; font-size: 13px; color: var(--muted);
+}
+.st-btn {
+  font: inherit; font-size: 13px; background: var(--panel); border: 1px solid var(--rule);
+  color: var(--ink); padding: 5px 14px; cursor: pointer;
+}
+.st-btn:hover { background: #efe8db; }
+.st-dots { display: flex; gap: 6px; margin-left: auto; }
+.st-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rule); }
+.st-dot.on { background: var(--accent); }
+
+/* 图画层的高亮状态 */
+.hl-on svg .dim { opacity: .28; }
+svg .hl { transition: opacity .2s ease, stroke .2s ease; }
+svg .spot { opacity: 0; transition: opacity .2s ease; }
+svg .spot.on { opacity: 1; }
+
+/* 测验 */
+.quiz { margin: 30px 0 10px; }
+.q { border-top: 1px solid var(--rule); padding: 22px 0 8px; }
+.q-num { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 11px; letter-spacing: 0.1em; color: var(--faint); }
+.q-text { font-size: 18.5px; margin: 6px 0 14px; }
+.opts { display: grid; gap: 8px; }
+.opt {
+  text-align: left; font: inherit; font-size: 16.5px; background: transparent;
+  border: 1px solid var(--rule); padding: 10px 14px; cursor: pointer; color: var(--ink);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.opt:hover { background: var(--panel); }
+.opt.correct { border-color: var(--good); background: #edf4ee; }
+.opt.wrong { border-color: var(--bad); background: #f8ebe9; }
+.opt:disabled { cursor: default; }
+.why {
+  font-size: 15px; color: var(--muted); border-left: 2px solid var(--good);
+  padding-left: 12px; margin: 12px 0 4px; display: none;
+}
+.why.show { display: block; }
+.score { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+details { margin: 26px 0; border: 1px solid var(--rule); padding: 16px 18px; background: #fffdf9; }
+summary { cursor: pointer; font-family: -apple-system, "PingFang SC", sans-serif; font-size: 13px; letter-spacing: 0.04em; color: var(--accent); }
+details p { margin: 14px 0 0; font-size: 17px; }
+
+.footer { margin-top: 64px; border-top: 1px solid var(--rule); padding-top: 22px; font-size: 15px; color: var(--muted); line-height: 1.7; }
+.footer a { border-bottom-color: rgba(138,51,36,.18); }
+
+.doclist { font-size: 16px; }
+.doclist li { margin-bottom: 8px; }
+
+@media (max-width: 620px) {
+  body { font-size: 17.5px; }
+  .wrap { padding: 48px 20px 80px; }
+  h1 { font-size: 30px; }
+  .deck { font-size: 17.5px; }
+  .ctl-row { grid-template-columns: 104px 1fr 70px; }
+}
+
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .wrap { padding: 0; max-width: none; }
+  .widget, details, .quiz, .stepper { break-inside: avoid; }
+  a { color: var(--ink); border: none; }
+  .st-controls { display: none; }
+}

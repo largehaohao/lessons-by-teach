@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>你的机器：两张 7900 XTX 的账</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap wide">
+
+  <p class="eyebrow">Reference · 你自己的硬件</p>
+  <h1>你的机器：两张 7900 XTX 的账</h1>
+  <p class="deck">把前两课的原理代入 2× RX 7900 XTX + 64 GB RAM：什么放得下、瓶颈在哪、哪些开关值得开。</p>
+  <div class="meta">
+    <span>RDNA3 · gfx1100</span>
+    <span>HIP 后端</span>
+    <span>2026-12-08</span>
+  </div>
+
+  <h2>参数</h2>
+
+  <table>
+    <thead><tr><th></th><th>数值</th><th>在 Strata 里的意义</th></tr></thead>
+    <tbody>
+      <tr><td>显卡</td><td>2 × RX 7900 XTX，各 24 GB GDDR6，384-bit，<strong>960 GB/s</strong></td><td>合计 48 GB 显存；官方状态是 maintainer-tested</td></tr>
+      <tr><td>架构</td><td>gfx1100（RDNA3），wave32</td><td>Linux 包 <code>rx7900</code>；Windows 包 <code>rdna3</code></td></tr>
+      <tr><td>主机内存</td><td>64 GB</td><td>要 pin 住整份 expert arena，这是这台机器真正的紧处</td></tr>
+      <tr><td>后端</td><td>HIP</td><td><code>./setup.sh --backend hip</code>；两卡同款，不需要额外的系统 ROCm 7</td></tr>
+    </tbody>
+  </table>
+
+  <h2>第一笔账：显存不是瓶颈</h2>
+
+  <p>125B 在 2 bit 下约 <strong>31 GB</strong>。直觉上两张 24 GB 刚好塞满——但这正是第 2 课要纠正的地方：<strong>专家权重平时不住在显存里</strong>。显存里放的是"每步都用"的 dense 部分（IQ3_S 口径约 <strong>3.5 GB/卡</strong>），剩下的全给 expert cache 和 KV。</p>
+
+  <table>
+    <thead><tr><th>每张卡 24 GB 的分配（估算）</th><th class="num">GB</th></tr></thead>
+    <tbody>
+      <tr><td>dense 权重（attention / router / shared expert 等，<code>--trim-stage-weights</code> 后只留自己那几层）</td><td class="num">≈ 3.5</td></tr>
+      <tr><td>留给桌面 / 驱动的 reserve（Linux 开桌面时建议 <code>--vram-reserve-mib 3072</code>）</td><td class="num">≈ 3</td></tr>
+      <tr><td>prompt 路径缓冲（默认 2048 chunk 为 1.5；<code>--prefill 1024</code> 减半）</td><td class="num">≈ 0.75</td></tr>
+      <tr><td>切分本身的额外缓冲</td><td class="num">≈ 2</td></tr>
+      <tr><td><strong>剩下给 expert cache + KV</strong></td><td class="num"><strong>≈ 14–15</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p>按文档的换算（每 1 GB 约 700 个专家），两张卡合计能装 <strong>约 1.9–2.1 万个专家</strong>，也就是 24,576 个里的大约 <strong>八成</strong>。剩下两成走 CPU 池或从 RAM 流式读。</p>
+
+  <div class="callout">
+    <div class="head">这意味什么</div>
+    你这台机器不是"勉强塞进去"，而是<strong>能把大部分专家请上卡</strong>。第 2 课里"双卡 +45%"那个案例的机制（CPU 池从 9.5 ms 掉到 0.8 ms）在这里有可能真的兑现——收益取决于你的 CPU 有多强：CPU 越慢，请上卡的收益越大。
+  </div>
+
+  <h2>第二笔账：64 GB 内存才是紧处</h2>
+
+  <p>expert arena 要<strong>整份 pin 在主机内存里</strong>。文档里"每 GB 约 700 专家"倒推是约 35 GB，而 125B@2bit 的总权重是 31 GB——两个数在同一个量级（换算本身是粗的），预算按 <strong>30 GB 上下</strong>取。</p>
+
+  <p>64 − 30 = 34 GB 留给系统、页缓存和引擎自己。够用，但没余量挥霍。三个办法按顺序试：</p>
+
+  <ol>
+    <li><strong><code>--mmap-experts</code></strong>：不一次性分配整块 pin 内存，按需从文件映射。文档明确提到"ROCm 上即使内存还空着，大的 pin 分配也可能失败"——你很可能用得上这个。</li>
+    <li><strong><code>--resident-experts</code></strong>（低内存模式）：RAM 里只留"卡上没放下的专家"，换出一大块。代价是换入换出的逻辑更多。</li>
+    <li><strong>降 <code>--prefill</code> 与上下文</strong>：先 4K 冒烟，确认能跑再往上加。</li>
+  </ol>
+
+  <h2>第三笔账：带宽</h2>
+
+  <p>960 GB/s，是 4060 Ti（288）的 3.3 倍。用第 1 课的公式自己算——不替你猜：</p>
+
+  <div class="eq">
+    上界 tok/s ≈ <span class="frac"><span class="num">960</span><span class="den">每 token 实际读的 GB</span></span>
+  </div>
+
+  <p>两个极端帮你框定范围：如果真把 31 GB 权重全读一遍（无视 MoE 稀疏），上界只有 <strong>31 tok/s</strong>；如果每步只读 dense 的 3.5 GB 再加一点点专家（5 GB 量级），上界就在 <strong>190 tok/s</strong> 量级。真实值大概率落在两者之间，而且只有你自己量了才知道。</p>
+
+  <p>同款卡的社区数字去 <a href="https://github.com/Niko1221/Strata/blob/main/docs/COMMUNITY_BENCHMARKS.md">COMMUNITY_BENCHMARKS.md</a> 找，不要拿别人的 2080 Ti 数据外推——那张卡的带宽只有你的三分之一。</p>
+
+  <h2>这台机器上值得开的开关</h2>
+
+  <table>
+    <thead><tr><th>你想解决什么</th><th>设置</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>先看会发生什么，不动任何东西</td><td><code>strata launch --plan</code></td><td>官方：打印计划，不执行</td></tr>
+      <tr><td>两卡一起跑</td><td><code>--gpus 1,0</code>（或 app 里选卡）</td><td>更快的卡放最后当 Main；同款时编号大的当 Main</td></tr>
+      <tr><td>桌面占着一张卡</td><td><code>--vram-reserve-mib 3072</code></td><td>否则 amdgpu 把显存挪去 RAM，OOM killer 可能干掉合成器</td></tr>
+      <tr><td>长上下文读得慢</td><td><code>STRATA_SCORES_THREAD=1</code></td><td>gfx1100 上是 opt-in；单张 7900 XTX 实测 131K +10~13%、240K +22%</td></tr>
+      <tr><td>RAM 装不下整份 arena</td><td><code>--mmap-experts</code> / <code>--resident-experts</code></td><td>见上一节</td></tr>
+      <tr><td>Windows 上想让 prompt 走矩阵核</td><td><code>STRATA_HIP_WMMA=1</code></td><td>gfx11 在 Windows 上是 opt-in，非 bit-exact</td></tr>
+      <tr><td>prompt 里的 GDN 递推更快</td><td><code>STRATA_GDN_CHUNKED=1</code></td><td>接受 gfx1100；但速度只在 gfx1151 上量过，且舍入不同</td></tr>
+      <tr><td>想自己校准</td><td><code>./setup.sh --calibrate</code></td><td>AMD 上 setup 不主动调优，手动跑会存进配置</td></tr>
+    </tbody>
+  </table>
+
+  <h2>建议的上手顺序</h2>
+
+  <ol>
+    <li><code>strata launch --plan</code>：先读它给出的切分与显存预算，别直接开跑。</li>
+    <li>单卡 + 小上下文冒烟（<code>--max-context 4096</code>）：确认后端、量化包、MTP 都对。</li>
+    <li>加第二张卡：看启动日志里 <code>layer split: layers 0-18 (…) 19-47 (…) </code> 和 cache 命中那一行。</li>
+    <li>量一次真数：<code>STRATA_DECODE_TIMING=1</code>，看 CPU 池占了多少毫秒——这决定了这台机器上双卡到底值不值。</li>
+  </ol>
+
+  <h2>AMD 专属的坑</h2>
+
+  <ul>
+    <li><strong>Windows 的显存预算</strong>：<code>hipMemGetInfo</code> 不会扣掉桌面和其它程序占的显存，引擎会自己修正；别在命令行手写 <code>--vram-reserve-mib</code> 把这条规则关掉。</li>
+    <li><strong>pin 住的 arena 有历史 bug</strong>（#3431）：到 0.1.54 为止，约十分之一的启动在 7900 XTX 上会踩到线程栈，表现是长 prompt 被读错却不报错。新版已通过保留低地址空间修掉；遇到可疑的长 prompt 结果，先重启再判断。</li>
+    <li><strong>混架构才需要系统 ROCm 7</strong>：两张都是 gfx1100 时，用 AMD 的 wheel 就够。</li>
+  </ul>
+
+  <div class="footer">
+    <p>所有机械细节出自 <a href="https://github.com/Niko1221/Strata/blob/main/docs/AMD_HIP.md">AMD_HIP.md</a> 与 <a href="https://github.com/Niko1221/Strata/blob/main/docs/MULTI_GPU.md">MULTI_GPU.md</a>；卡规格出自 <a href="https://www.amd.com/en/products/graphics/desktops/radeon/7000-series/amd-radeon-rx-7900xtx.html">AMD 官方页面</a>。</p>
+    <p>标"估算"的两笔账（显存分配、arena 大小）是我按文档口径推的，不是实测；你在启动日志里能读到真实数字，读到之后回来告诉我，我把这一页改成你的实测值。</p>
+  </div>
+
+</div>
+</body>
+</html>

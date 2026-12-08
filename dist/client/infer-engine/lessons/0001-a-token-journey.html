@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 课 · 一个 token 的旅程</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">推理引擎 · 第 1 课</p>
+  <h1>一个 token 的<em>旅程</em></h1>
+  <p class="deck">模型已经训练好了，权重就在硬盘上。为什么还需要一整个"引擎"专门伺候它出字？</p>
+  <div class="meta">
+    <span>约 12 分钟</span>
+    <span>前置：attention 的四个矩阵</span>
+    <span>下一课：两张卡</span>
+  </div>
+
+  <h2>先分清两件事</h2>
+
+  <p>很多人把"训练"和"推理"当成同一件事的两种规模。它们的瓶颈完全不一样，混在一起想，后面所有设计都会看不懂。</p>
+
+  <table>
+    <thead>
+      <tr><th></th><th>训练</th><th>推理 · prefill</th><th>推理 · decode</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>喂进去的东西</td><td>一整批样本</td><td>整段 prompt</td><td>上一个 token</td></tr>
+      <tr><td>主要算子</td><td>大矩阵乘 + 反向传播</td><td>大矩阵乘（N×d）</td><td>向量乘矩阵（1×d）</td></tr>
+      <tr><td>卡在哪儿</td><td>算力</td><td>算力</td><td><strong>显存带宽</strong></td></tr>
+      <tr><td>量级感受</td><td>几小时到几天</td><td>上千 token/秒</td><td>几十 token/秒</td></tr>
+    </tbody>
+  </table>
+
+  <p>训练是一次性的重活；推理是持续的轻活。麻烦在于：这活必须<strong>一个词一个词地干</strong>，而且用户就盯着屏幕等。</p>
+
+  <h2>读题与答题</h2>
+
+  <p><strong>Prefill（预填充）</strong>是把 prompt 一次性灌进去。假设 prompt 有 4,096 个 token，那么每一个矩阵乘的左边都是 4,096 行——GPU 的 Tensor Core 全被打满，算力是唯一的限制。</p>
+
+  <p><strong>Decode（解码）</strong>是一次只进来<em>一个</em> token。矩阵乘退化成"一个向量 × 一个大矩阵"：乘加的次数只少了 4,096 分之一，但要<strong>读的权重一个都没少</strong>。Tensor Core 大部分时间在等数据，算力基本闲着。</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 720 250" role="img" aria-label="prefill 与 decode 的算术强度对比">
+      <style>
+        .lb { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 12px; fill: #6c635a; }
+        .lv { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 13px; fill: #1a1815; font-weight: 600; }
+        .lw { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 11.5px; fill: #8a3324; }
+        .wbox { fill: #e4ebf1; stroke: #3c5a73; }
+        .tok { fill: #f5f0e6; stroke: #9a9188; }
+        .ar { stroke: #9a9188; stroke-width: 1.2; fill: none; }
+      </style>
+
+      <!-- 左：prefill -->
+      <text class="lv" x="10" y="22">prefill</text>
+      <text class="lb" x="72" y="22">一份权重，服务 4,096 个 token</text>
+      <rect class="wbox" x="196" y="40" width="132" height="62" rx="2"></rect>
+      <text class="lv" x="212" y="68">W</text>
+      <text class="lb" x="212" y="86">3.5 GB 权重</text>
+      <circle class="tok" cx="34" cy="134" r="11"></circle><text class="lb" x="30" y="139">t1</text>
+      <circle class="tok" cx="34" cy="168" r="11"></circle><text class="lb" x="30" y="173">t2</text>
+      <circle class="tok" cx="34" cy="202" r="11"></circle><text class="lb" x="30" y="207">t3</text>
+      <text class="lb" x="58" y="139">⋮ 4,096 行一起乘</text>
+      <path class="ar" d="M48 130 L190 78"></path>
+      <path class="ar" d="M48 166 L190 88"></path>
+      <path class="ar" d="M48 200 L190 96"></path>
+      <text class="lw" x="196" y="124">算力吃满 → compute-bound</text>
+
+      <!-- 右：decode -->
+      <text class="lv" x="380" y="22">decode</text>
+      <text class="lb" x="440" y="22">一份权重，只服务 1 个 token</text>
+      <rect class="wbox" x="566" y="40" width="132" height="62" rx="2"></rect>
+      <text class="lv" x="582" y="68">W</text>
+      <text class="lb" x="582" y="86">3.5 GB 权重</text>
+      <circle class="tok" cx="404" cy="168" r="11"></circle><text class="lb" x="397" y="173">t</text>
+      <path class="ar" d="M418 164 L560 88"></path>
+      <text class="lw" x="566" y="124">带宽吃满 → bandwidth-bound</text>
+    </svg>
+    <figcaption>同样的权重，同样的乘加运算。左边一次读进来伺候 4,096 个 token；右边读完只换来 1 个。这就是 decode 慢的全部原因。</figcaption>
+  </figure>
+
+  <p>一个具体的类比：厨师做菜。<strong>prefill</strong> 是一次办一百人的酒席，切菜备料都能批量来；<strong>decode</strong> 是一次上一道菜，但每道菜都要把整个冰箱重新打开一遍。灶没变慢，是取菜的路太远。</p>
+
+  <div class="note">
+    <b>类比的失效边界</b>：真实 decode 不只读权重——它还要读写 KV cache，还要跑路由、采样和一堆小算子。所以"纯读权重"只是主项，不是全部。
+  </div>
+
+  <h2>把直觉变成一个数</h2>
+
+  <p>工程上用一个量判断处在哪个区：<strong>算术强度</strong>（arithmetic intensity），也就是"每搬 1 个字节，能做多少次乘加"。</p>
+
+  <div class="eq">
+    算术强度 = <span class="frac"><span class="num">这一批做掉的 FLOPs</span><span class="den">这一批搬过的字节</span></span>
+  </div>
+
+  <p>prefill 的强度正比于这一批的 token 数；decode 的这一批只有 1。差距是三个数量级。</p>
+
+  <p>于是 decode 有了一个非常朴素的上界——<strong>带宽除以字节数</strong>：</p>
+
+  <div class="eq">
+    上界 tok/s ≈ <span class="frac"><span class="num">显存带宽（字节/秒）</span><span class="den">每个 token 必须读进来的字节</span></span>
+  </div>
+
+  <p>拿一个熟悉的例子：7B 模型、4 bit 量化，权重约 3.5 GB；一张 288 GB/s 的卡，上界就是 288 ÷ 3.5 ≈ <strong>82 token/s</strong>。而它在真实 decode 里往往跑出 60–70——非常接近上界。这说明这个模型没有猜错：<strong>时间就是花在搬权重上</strong>。</p>
+
+  <div class="widget" id="roof">
+    <div class="widget-head">试一试 · 你自己算上界</div>
+  </div>
+
+  <p>拨动这四个数，会看到三件事：</p>
+  <ul>
+    <li><strong>位宽每减半，速度上限就翻倍</strong>。量化不是"省点显存"，它是在直接买速度。</li>
+    <li><strong>激活比例是 MoE 的开关</strong>。125B 的模型如果把每 token 的激活比例压到 2%，上界会跳一个数量级——这就是为什么千亿模型能挤进 12 GB 的卡。</li>
+    <li><strong>带宽是唯一搬不动的天花板</strong>。换更好的卡，换的就是这个数。</li>
+  </ul>
+
+  <div class="note">
+    <b>别把这个上界当承诺</b>。它只算了权重读取：真实 decode 还要算路由、读 KV、等 CPU 池、跨卡同步。实测常常只有上界的 1/3 到 1/2。上界的作用是判断"还差多远"，不是预测帧率。
+  </div>
+
+  <h2>于是长出了整个推理引擎</h2>
+
+  <p>你回头看会觉得奇怪：一个"把权重乘上去"的过程，怎么会需要一个几万行的引擎？因为上面那条上界太紧，每一个能挤出来的字节和每一次能省掉的空转，都要靠专门的设计去拿。</p>
+
+  <table>
+    <thead><tr><th>卡住的地方</th><th>工程手段</th><th>Strata 里的对应</th></tr></thead>
+    <tbody>
+      <tr><td>字节太多</td><td>量化：16 bit → 2~4 bit</td><td>Q2_0、IQ3_XXS 等档位</td></tr>
+      <tr><td>每步都要重算前缀</td><td>KV cache：把 K/V 存下来复用</td><td>64K 以上只把最常读的一段留在显存</td></tr>
+      <tr><td>权重根本装不下</td><td>MoE 稀疏 + 分层存储</td><td>24,576 个专家，显存只留常用的几千个</td></tr>
+      <tr><td>一张卡容量不够</td><td>多卡切分</td><td>layer split（第 2 课）</td></tr>
+      <tr><td>每步只出一个词，卡在等</td><td>投机解码：先猜再验</td><td>MTP draft 猜 3 个，一次过 48 层验证</td></tr>
+    </tbody>
+  </table>
+
+  <p>这张表就是本课程的地图。第 2 课把最后一行和倒数第二行一起讲：<strong>两张卡，怎么把这条越走越窄的路铺开</strong>。</p>
+
+  <h2>小胜利</h2>
+
+  <p>合上这一页，试着用一句话回答下面三问。答得出来，这课就过了；答不出来，回去看对应段落，别急着往下走。</p>
+
+  <ol>
+    <li>decode 生成一个 token，至少要读进来什么？为什么 prefill 不用？</li>
+    <li>同一个模型，4 bit 换成 2 bit，decode 的速度上限大概变成几倍？为什么？</li>
+    <li>一张卡 288 GB/s，跑一个 4 bit 的 30B 模型，上界大约是多少 token/s？（先算字节，再除）</li>
+  </ol>
+
+  <details>
+    <summary>对答案</summary>
+    <p>① 要读完这个 token 会用到的全部权重（真正的重量在权重，不在 token 本身）。prefill 一次喂很多 token，同一份权重被复用很多次，所以摊销掉了。</p>
+    <p>② 约 2 倍。字节数减半，上界 = 带宽/字节，直接翻倍。</p>
+    <p>③ 30B × 4 bit = 15 GB；288 ÷ 15 ≈ 19 token/s。如果实测只有 10 出头，多半是 batch=1 之外的开销在咬人。</p>
+  </details>
+
+  <h2>测一测</h2>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>这一课的主资源</h2>
+
+  <p><a href="https://horace.io/brrr_intro.html">Horace He, <em>Making Deep Learning Go Brrrr From First Principles</em></a>。读前三节就够（Compute / Bandwidth / Overhead）。它讲的是训练和通用算子，但"你把时间花在算力还是搬数据上"这套判断方法，是同一个东西。看完你会发现自己开始用"这操作算术强度多少"来看代码了。</p>
+
+  <p>术语卡在这里：<a href="../reference/glossary.html">推理引擎术语表</a>。后面每课都会用它，遇到不认识的词先查这张表。</p>
+
+  <h2>下一课</h2>
+
+  <p><a href="0002-strata-dual-gpu.html">第 2 课 · 两张卡，一条流水线</a>——把这条"读完 3.5 GB 才出一个词"的路，拆到两张卡上跑。你会看到 Strata 为什么选 layer split 而不是 tensor parallel，以及一个 token 到底在哪一步跨过卡间那条线。</p>
+
+  <div class="footer">
+    <p>这是我给你写的课，不是抄来的讲义。<strong>任何一处没看懂、或者你觉得我讲错了，直接问我</strong>——我会去翻文档和代码，而不是糊过去。</p>
+    <p>下一课的难度会明显抬一档（两个 GPU、四个并行路径）。如果这一课的 roofline 还没顺手，先说，我们把地基补牢再走。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/roofline.js"></script>
+<script>
+  TeachRoofline.mount(document.getElementById("roof"));
+
+  TeachQuiz.mount(document.getElementById("quiz"), [
+    {
+      q: "decode 阶段真正限制速度的是什么？",
+      options: [
+        "显存带宽，每步都要重读权重",
+        "张量算力，乘加次数太多了",
+        "调度开销，内核启动太频繁",
+        "主机内存，权重放不进显存"
+      ],
+      answer: 0,
+      why: "decode 每步只处理一个 token，算力大量闲置，时间几乎全花在把权重从显存搬进计算单元。"
+    },
+    {
+      q: "同一模型把权重从 4 bit 换成 2 bit，其它条件不变，decode 速度上限大约变成？",
+      options: [
+        "两倍左右，字节数减半",
+        "四倍左右，位宽除以四",
+        "基本不变，算力没有变化",
+        "一半左右，精度下降要补偿"
+      ],
+      answer: 0,
+      why: "上界 = 带宽 / 字节数。位宽减半意味着字节数减半，所以上界翻倍——不是四倍，也不是不变。"
+    },
+    {
+      q: "为什么 prefill 能吃满算力，decode 不能？",
+      options: [
+        "prefill 一次乘很多 token，同一份权重被复用",
+        "prefill 不需要读权重，只读 prompt",
+        "prefill 用半精度，decode 用整型",
+        "prefill 跑在 CPU，decode 跑在 GPU"
+      ],
+      answer: 0,
+      why: "算术强度由“这一批有多少 token”决定。prefill 的 batch 是整段 prompt，decode 的 batch 是 1，差三个数量级。"
+    }
+  ]);
+</script>
+</body>
+</html>

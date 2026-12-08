@@ -19,6 +19,7 @@ COURSES = [
     ("projectmanagement", "项目管理基础", "从项目蓝图到工具选型，把项目目标拆成可验证的交付物、依赖与里程碑。", "#eab308"),
     ("SEO", "SEO 基础", "从搜索意图到技术诊断，学会看懂自然流量，用工具找到证据并提出可执行建议。", "#64748b"),
     ("transformer", "Transformer 原理", "从 Attention 原理到最小实现，真正搞懂 Transformer 并能手写前向。", "#3b82f6"),
+    ("infer-engine", "推理引擎原理", "从一个 token 的旅程到双卡流水线，看懂推理引擎怎么把权重变成持续的 token 输出。", "#a855f7"),
 ]
 
 

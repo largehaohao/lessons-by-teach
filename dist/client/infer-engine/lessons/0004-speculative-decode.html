@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 猜错了怎么办</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">推理引擎 · 第 4 课</p>
+  <h1>猜错了<em>怎么办</em></h1>
+  <p class="deck">引擎先猜几个词，再一次性验证。这一课讲清验证的规则——尤其是"猜对了却还得丢掉"的那种浪费。</p>
+  <div class="meta">
+    <span>约 13 分钟</span>
+    <span>前置：第 3 课的 window</span>
+    <span>下一课：读代码</span>
+  </div>
+
+  <h2>为什么"一次验多个"能赢</h2>
+
+  <p>第 1 课说过：decode 一个 token 要把权重读一遍，<strong>读的量和 batch 大小几乎无关</strong>。那么一次喂进去 4 个 token，权重还是读一遍，等于<strong>把这次读取摊销给了 4 个位置</strong>。</p>
+
+  <p>这和 prefill 是同一个技巧，只是方向相反：prefill 是"反正要读权重，那就多算点 token"；投机解码是"反正要读权重，那就顺便把<em>还没确定的</em> token 也算一遍"。差别在于——猜的那些位可能白算。</p>
+
+  <div class="note">
+    <b>所以"猜错"从一开始就不贵</b>：一次前向已经把所有权重读完了，错的那几位只是让你少收几个 token，<strong>不会让你多付一次读取</strong>。真正贵的浪费在下一节。
+  </div>
+
+  <h2>谁在猜</h2>
+
+  <ul>
+    <li><strong>MTP 层</strong>（模型自带的轻量预测头）：一次猜出后面最多 3 个 token。官方口径是平均<strong>每次验证能收下 2.4–3.2 个</strong>，整体快 <strong>1.6–1.8 倍</strong>。</li>
+    <li><strong>prompt lookup</strong>：从你给过的文本里"抄"最多 5 个 token——代码编辑、引用的段落最吃这一口，实测代码类任务快 6–11%，其它文本基本不变。只有在它自己的实测说"划算"时才启用。</li>
+  </ul>
+
+  <p>两种猜法的共同点：<strong>猜的人不负责正确，只负责便宜</strong>。最终每个词都由主模型点头才算数——所以文档敢写"输出是一样的"。</p>
+
+  <h2>一次验证怎么走</h2>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 720 236" role="img" aria-label="一次验证：4 个位置并行，接受形成前缀">
+      <style>
+        .sl { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 10.5px; fill: #6c635a; }
+        .st2 { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 12px; fill: #1a1815; font-weight: 600; }
+        .bx { fill: #f5f0e6; stroke: #9a9188; }
+        .ok { fill: #edf4ee; stroke: #2f6b46; }
+        .no { fill: #f8ebe9; stroke: #a03b31; }
+        .ar { stroke: #8a3324; stroke-width: 1.4; fill: none; }
+      </style>
+
+      <text class="st2" x="18" y="22">一次前向，48 层，4 个位置同时算</text>
+
+      <rect class="bx" x="18" y="40" width="80" height="34"></rect>
+      <text class="sl" x="34" y="61">已确认 t</text>
+
+      <rect class="ok" x="118" y="40" width="80" height="34"></rect>
+      <text class="sl" x="134" y="61">draft d1</text>
+
+      <rect class="no" x="218" y="40" width="80" height="34"></rect>
+      <text class="sl" x="234" y="61">draft d2</text>
+
+      <rect class="bx" x="318" y="40" width="80" height="34"></rect>
+      <text class="sl" x="334" y="61">draft d3</text>
+
+      <text class="sl" x="118" y="92">模型说：下一个是 d1 ✓</text>
+      <text class="sl" x="218" y="110">模型说：下一个是 z ✗</text>
+      <text class="sl" x="318" y="128">这格白算了（且必须丢）</text>
+
+      <path class="ar" d="M108 57 L116 57"></path>
+      <path class="ar" d="M208 57 L216 57"></path>
+      <path class="ar" d="M308 57 L316 57"></path>
+
+      <line x1="208" y1="30" x2="208" y2="150" stroke="#a03b31" stroke-width="1.6" stroke-dasharray="5 4"></line>
+      <text class="st2" x="214" y="150">接受在这里断掉</text>
+
+      <text class="st2" x="18" y="182">结果：收下 d1，把 z 作为这一位真正的 token 补上，d2 / d3 全部作废</text>
+      <text class="sl" x="18" y="204">KV：写到 z 为止，后面的格子直接截断；不是"删掉重算"，是把指针退回去</text>
+      <text class="sl" x="18" y="224">混合模型的 recurrent state 也要退回去（GDN 层每层约 3 MiB，双卡时还要多存一份）</text>
+    </svg>
+    <figcaption>四个位置在同一个前向里都算出了"我认为下一个是什么"。但接受是一条<strong>前缀</strong>：一旦某位对不上，它后面的全部作废——哪怕 d3 恰好猜对了。</figcaption>
+  </figure>
+
+  <h2>最关键的一条：接受是前缀，不是逐票表决</h2>
+
+  <p>很多人第一次看会以为"每个 draft 独立判断对错"。不是。规则是：<strong>从第一个位置开始逐位比，对上就继续，对不上就停</strong>。</p>
+
+  <p>所以真正贵的浪费不是"猜错"，而是<strong>猜对了、但它的前缀被否了</strong>。d3 可能真的是"对的下一个词"，但 d2 已经错了，d3 的上下文就不成立了——它必须跟 d2 一起丢。这就是"位置不对"的代价：你付了计算，收不到收益。</p>
+
+  <p>这也解释了为什么 <strong>p 一旦下降，收益掉得比线性更快</strong>：不是少收一个，而是后面一串全废。</p>
+
+  <h2>回滚到底要做什么</h2>
+
+  <p>"回滚"这个词听着像撤销操作，实际很便宜，做两件事：</p>
+
+  <ol>
+    <li><strong>KV 截断</strong>：验证时给 4 个位置都写了 K/V；被拒的那些格子直接把长度指针退回去。不用清零、不用重算。</li>
+    <li><strong>恢复递归状态</strong>：Qwen3.8-Flash-Next 里 attention 与 DeltaNet 混着放，DeltaNet 那类层维护的不是 KV 而是一个固定大小的状态，被拒的 token 已经"污染"过它，必须换回验证前的副本。开销很小（每 GDN 层约 3 MiB），但必须有。</li>
+  </ol>
+
+  <p>双卡时这一步还要多一份：<strong>第一张卡要同时保存两份递归状态</strong>，才能让第二张卡验证这个窗口的同时、第一张卡先推进下一个窗口（<code>--pipeline-windows 2</code>）。猜对了，一半的活已经干完；猜错了，第一张卡把状态换回来，按真实 token 重建这个窗口。</p>
+
+  <h2>收益怎么算</h2>
+
+  <p>不要用"接受长度 = 加速倍数"。一次验证的开销比普通一步大（4 个位置都要过 48 层，只是权重读一遍），所以：</p>
+
+  <div class="eq">
+    净加速 ≈ <span class="frac"><span class="num">期望接受的 token 数</span><span class="den">一次验证的成本（以普通一步为单位）</span></span>
+  </div>
+
+  <p>期望接受长度有个简洁公式（k 个 draft）：<code>1 + p + p² + … + p^k</code>。自己拨一下：</p>
+
+  <div class="widget" id="spec">
+    <div class="widget-head">试一试 · p 决定一切</div>
+  </div>
+
+  <p>把 p 放在 0.70 附近，期望接受 2.5 个左右——正好落在文档的 2.4–3.2；再按"验证成本约 1.5 倍"折算，净加速 1.7 倍，也正好落在 1.6–1.8。<strong>两个独立来源对上了，说明这个模型的量级是对的。</strong></p>
+
+  <p>但注意它的假设：每位独立、同分布。<strong>真实的 draft 不是独立的</strong>——d2 是在 d1 的基础上猜的，一旦 d1 歪了，d2 多半跟着歪。所以真实曲线会比这条更陡：p 高的时候更好，p 低的时候更差。</p>
+
+  <h2>在双卡上，它还多送一样东西</h2>
+
+  <p>第 2 课说"跨卡频率降到每两三个 token 一次"，靠的就是这一课的东西：<strong>window 是验证的单位，也就是跨卡的单位</strong>。所以投机解码在 layer split 上不只是省算力，它还<strong>直接把卡间同步次数砍到 1/2.5</strong>。这是"为什么 layer split 在消费级机器上可行"的另一半答案。</p>
+
+  <div class="note">
+    <b>一个反直觉的推论</b>：如果你的 draft 接受率很高（比如让模型一直改代码、反复引用前文），<code>prompt lookup</code> 这类"抄上下文"的 draft 会比 MTP 更划算——这正是文档说它在代码编辑上能快 6–11%、其它文本不变的原因。同一个引擎，不同负载下最优的猜法不同。
+  </div>
+
+  <h2>小胜利</h2>
+
+  <ol>
+    <li>为什么"猜错"比"猜对但前缀不对"便宜？</li>
+    <li>回滚要动哪两样东西？为什么第二样在混合模型里必须有？</li>
+    <li>为什么加速倍数不等于接受长度？</li>
+  </ol>
+
+  <h2>测一测</h2>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>这一课的主资源</h2>
+
+  <p>短的：<a href="https://github.com/Niko1221/Strata/blob/main/docs/HOW_IT_WORKS.md">HOW_IT_WORKS.md</a> 的 <em>Guess, then check</em> 一节，五句话讲完机制。长的：<a href="https://arxiv.org/abs/2211.17192">Leviathan et al., <em>Fast Inference from Transformers via Speculative Decoding</em></a>，只看第 2 节的形式化（接受/拒绝判定与期望加速），别看后面的实验表——那些是 2022 年的模型和硬件。</p>
+
+  <h2>下一课</h2>
+
+  <p>四课之后，你手上已经有完整的图了：瓶颈 → 分层 → 切分 → 路由 → 验证。下一课我建议<strong>把图换成代码</strong>：打开 <code>engine/src/split</code> 和 <code>engine/src/spec</code>，找出"一个 window 被交接"和"一次验证后截断 KV"的真实函数。那会是你第一次在这个仓库里看到自己已经理解的形状。</p>
+
+  <div class="footer">
+    <p>这一课有一处是我的估算并已标注：<strong>验证成本约 1.5 倍</strong>。文档没有给这个数，它是从"2.4–3.2 个 token"和"1.6–1.8 倍"反推出来的——两个数一除就得到它，所以它能自洽，但不等于官方测量。</p>
+    <p>如果你哪天在自己机器上量到 p 和实际加速，把数给我，我把这个工具的默认值改成你的。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/spec-accept.js"></script>
+<script>
+  TeachSpec.mount(document.getElementById("spec"));
+
+  TeachQuiz.mount(document.getElementById("quiz"), [
+    {
+      q: "一次验证里第 2 个位置对不上，但第 3 个 draft 其实猜对了，会怎样？",
+      options: [
+        "第 3 个也一起丢，接受必须连续",
+        "第 3 个照收，跳过第 2 个就好",
+        "第 3 个留着，等下一轮再验",
+        "整个 window 作废，重新 prefill"
+      ],
+      answer: 0,
+      why: "接受是一条前缀：一旦某位不匹配，它后面所有位置都失去上下文，必须一起作废。"
+    },
+    {
+      q: "为什么“猜错”本身并不昂贵？",
+      options: [
+        "一次前向已经把权重读完了，只是少收几个",
+        "猜错的位置会被 GPU 直接跳过不计算",
+        "draft 很小，猜错的算力可以忽略",
+        "引擎会缓存猜错的结果，下次复用"
+      ],
+      answer: 0,
+      why: "权重读取被 4 个位置摊销，猜错只是让接受长度变短，不会多付一次读取；贵的是前缀被否带来的连环浪费。"
+    },
+    {
+      q: "为什么净加速不等于期望接受长度？",
+      options: [
+        "一次验证的开销高于普通一步，要打折",
+        "接受长度只能按整数算，有取整损失",
+        "KV 截断本身要花掉一半的时间",
+        "双卡时还要再扣掉一次 hand-off"
+      ],
+      answer: 0,
+      why: "验证要过 4 个位置，成本约 1.5 个普通步；2.5 除以 1.5 才是 1.7 倍这个净加速。"
+    }
+  ]);
+</script>
+</body>
+</html>

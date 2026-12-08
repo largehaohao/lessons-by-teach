@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata 双卡速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap wide">
+
+  <p class="eyebrow">Reference · 一页速查</p>
+  <h1>Strata 双卡速查</h1>
+  <p class="deck">Qwen3.8-Flash-Next（125B MoE / 48 层 / 24,576 专家）跑在两张卡上时，谁在干什么。</p>
+  <div class="meta">
+    <span>对应 0.2.x</span>
+    <span>依据 docs/MULTI_GPU.md</span>
+    <span>打印友好</span>
+  </div>
+
+  <h2>一份 window 的六站</h2>
+
+  <ol>
+    <li><strong>路由</strong>：层 0 的 router 选出这个 token 的 top-10 专家。</li>
+    <li><strong>前段</strong>：GPU 0 算层 0–K−1；命中的专家就地算，未命中的从 RAM arena 读或交给 CPU 池。</li>
+    <li><strong>hand-off</strong>：hidden state 经 pinned RAM 交给 GPU 1，几百 KB，一个 window 一次。</li>
+    <li><strong>后段</strong>：GPU 1 算层 K–47，同样按命中率借专家。</li>
+    <li><strong>出词</strong>：head 出 logits；MTP draft 层猜后面最多 3 个 token。</li>
+    <li><strong>验证</strong>：猜的 token 当输入，一次过完 48 层；接受 2.4–3.2 个，回到第 1 站。</li>
+  </ol>
+
+  <h2>三张表记住架构</h2>
+
+  <h3>角色</h3>
+  <table>
+    <thead><tr><th>角色</th><th>职责</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Main</strong></td><td>最后一段 + output head + draft 层 + 验证</td><td>全局唯一；推荐给更快的卡（同款卡取编号大的）</td></tr>
+      <tr><td><strong>Helper</strong></td><td>前段若干层 + 对应的 expert cache</td><td>默认给其余能跑的卡</td></tr>
+      <tr><td><strong>Off</strong></td><td>不参与</td><td>8 GB 及以下在大卡旁默认 Off</td></tr>
+    </tbody>
+  </table>
+
+  <h3>每张卡持有什么</h3>
+  <table>
+    <thead><tr><th></th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>dense 权重</td><td>attention / DeltaNet、router、shared expert、gated-residual——只加载自己那几层（默认 <code>--trim-stage-weights</code>）</td></tr>
+      <tr><td>KV cache</td><td>自己那几层的、对整段上下文</td></tr>
+      <tr><td>expert cache</td><td>自己那几层的热专家；显存每多 1 GB ≈ 多 700 个</td></tr>
+      <tr><td>缓冲</td><td>verify window、prompt 路径缓冲（默认 chunk 2048 时约 1.5 GB）</td></tr>
+      <tr><td>仅 Main 额外</td><td>output head + draft 层（约 0.8 GB）</td></tr>
+      <tr><td>宿主 RAM</td><td>expert arena 一份，全卡共享；CPU 池补算</td></tr>
+    </tbody>
+  </table>
+
+  <h3>三种双卡方案</h3>
+  <table>
+    <thead><tr><th>方案</th><th>切法</th><th>卡间通信</th><th>适用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>layer split</strong>（主线）</td><td>按层切连续段</td><td>每 window 一次，几百 KB</td><td>无 NVLink、插槽窄、旧机器</td></tr>
+      <tr><td>tensor parallel</td><td>每层矩阵切一半</td><td>每层 all-reduce</td><td>高带宽互联</td></tr>
+      <tr><td>expert-cache helper</td><td>第二卡只放专家</td><td>每 window 更频繁</td><td>弱卡可能反而拖慢</td></tr>
+    </tbody>
+  </table>
+
+  <h2>开关与诊断</h2>
+
+  <table>
+    <thead><tr><th>你想要</th><th>用这个</th><th>注意</th></tr></thead>
+    <tbody>
+      <tr><td>自动放置</td><td><code>"layer_split": "auto"</code></td><td>启动日志打印 <code>K=… / layers 0-18 (CUDA0)…</code></td></tr>
+      <tr><td>手写切点</td><td><code>"layer_split": "18"</code></td><td>写的是第二张卡的<strong>起始层号</strong></td></tr>
+      <tr><td>指定角色</td><td><code>--gpu-roles 1=main,0=helper</code></td><td>没点名的卡就是 Off</td></tr>
+      <tr><td>让等待的卡也干活</td><td><code>--pipeline-windows 2</code></td><td>猜下一个 window；猜错要回滚状态</td></tr>
+      <tr><td>重叠交接</td><td><code>STRATA_SPLIT_OVERLAP=1</code></td><td>NVIDIA 上收益不明显，AMD 上有</td></tr>
+      <tr><td>空转卡帮忙算专家</td><td><code>STRATA_PREFILL_HELP=1</code></td><td>只对 ~3.3K 以内的 prompt有效；非 bit-exact</td></tr>
+      <tr><td>回到"每卡一套副本"</td><td><code>STRATA_STAGE_TRIM=0</code></td><td>少缓存专家，输出可能微异</td></tr>
+      <tr><td>看窗口为什么慢</td><td><code>STRATA_DECODE_TIMING=1</code></td><td>重点看 CPU 池占了多少毫秒</td></tr>
+    </tbody>
+  </table>
+
+  <h3>两个诊断信号</h3>
+  <ul>
+    <li><strong>prompt 从 4K 到 16K，吞吐几乎不变</strong> → 有一张卡在空转（分层不均或链路太慢）。</li>
+    <li><strong>日志出现 <code>FEWER CARDS</code></strong> → 引擎的成本模型认为去掉前几张卡能快 20% 以上；它只提示，不会替你改。</li>
+  </ul>
+
+  <h2>两组实测（别当成你的机器）</h2>
+
+  <table>
+    <thead><tr><th>机器</th><th>单卡</th><th>双卡</th><th>为什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>2× 2080 Ti 22 GB + 双路 Xeon E5（AVX2）</td>
+        <td>decode 35.2 tok/s<br>11.6K prompt 672 tok/s</td>
+        <td>51.0（+45%）<br>908（+35%）</td>
+        <td>CPU 池 9.52 → 0.79 ms/window：一半层不再靠 CPU 兜底</td>
+      </tr>
+      <tr>
+        <td>5080 + 3090 + Ryzen 9 9950X3D</td>
+        <td>decode 83–87<br>16K prompt 1,726–2,017</td>
+        <td>84 / 110（按 prompt 类型）<br>2,039–2,357</td>
+        <td>CPU 本来就快，decode 换不到速度；prompt 有提升</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>代码入口</h2>
+
+  <table>
+    <thead><tr><th>目录</th><th>看什么</th></tr></thead>
+    <tbody>
+      <tr><td><code>engine/src/plan/</code></td><td>切分点与显存预算怎么算出来</td></tr>
+      <tr><td><code>engine/src/split/</code></td><td>段边界、hand-off、window 交接</td></tr>
+      <tr><td><code>engine/src/mgpu/</code></td><td>多卡运行时（设备、缓冲、同步）</td></tr>
+      <tr><td><code>engine/src/spec/</code></td><td>draft 与验证</td></tr>
+      <tr><td><code>engine/src/prefill/</code></td><td>分块与流水</td></tr>
+      <tr><td><code>engine/src/qwen35/q36_engine.cu</code></td><td>Qwen3.5/3.8 的层内实现</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <p>对应课程：<a href="../lessons/0001-a-token-journey.html">第 1 课 · 一个 token 的旅程</a> · <a href="../lessons/0002-strata-dual-gpu.html">第 2 课 · 两张卡，一条流水线</a>。术语见<a href="glossary.html">术语表</a>。</p>
+    <p>所有数字与机制均出自 <a href="https://github.com/Niko1221/Strata/blob/main/docs/MULTI_GPU.md">docs/MULTI_GPU.md</a>（版本 0.2.x）。文档随版本变化，以仓库当前内容为准。</p>
+  </div>
+
+</div>
+</body>
+</html>

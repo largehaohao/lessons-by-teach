@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · 引擎怎么认亲</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  .flow { display: flex; align-items: stretch; gap: 8px; margin: 18px 0 22px; flex-wrap: wrap; }
+  .fstep { flex: 1 1 0; min-width: 130px; background: #fff; border: 1px solid #ddd9d0; border-radius: 8px; padding: 10px 12px; }
+  .fstep b { display: block; font-size: .9rem; margin-bottom: 4px; }
+  .fstep span { font-size: .8rem; color: #5b6167; line-height: 1.5; }
+  .fstep .fnum { font-family: ui-monospace, Menlo, monospace; font-size: .72rem; color: #9aa0a6; }
+  .farrow { align-self: center; color: #b0aca2; font-size: 1.1rem; }
+  .filetag { font-family: ui-monospace, Menlo, monospace; font-size: .78rem; color: #6b7280; }
+  .verdict { font-family: ui-monospace, Menlo, monospace; font-size: .82rem; color: #2f6f5e; margin: 2px 0 6px; }
+  .modebox { font-family: ui-monospace, Menlo, monospace; font-size: 1.05rem; background: #f7f5f0; border-left: 3px solid #2f6f5e; padding: 8px 12px; margin: 10px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">推理引擎 · 第 6 课</p>
+  <h1>引擎怎么<em>认亲</em></h1>
+  <p class="deck">双卡跑起来之前，引擎要先回答三个问题：这张卡是什么、两张卡之间的路有多快、这条路该不该用。这一课讲它的四段式结构，以及一个差点毁掉显卡的事故。</p>
+  <div class="meta">
+    <span>约 16 分钟</span>
+    <span>前置：第 2、5 课</span>
+    <span>动手：拓扑选路器</span>
+  </div>
+
+  <h2>四段，各管一件事</h2>
+
+  <div class="flow">
+    <div class="fstep"><span class="fnum">1</span><b>probe</b><span>真机实测：带宽、延迟、每对卡的每条路。会跑 kernel，也会出错。</span></div>
+    <div class="farrow">→</div>
+    <div class="fstep"><span class="fnum">2</span><b>DeviceSet</b><span>一张纯数据表。没有 GPU 调用，只有测出来的数。</span></div>
+    <div class="farrow">→</div>
+    <div class="fstep"><span class="fnum">3</span><b>规划</b><span>placement / layer split：纯函数，给定表就算出谁放哪。</span></div>
+    <div class="farrow">→</div>
+    <div class="fstep"><span class="fnum">4</span><b>transport</b><span>执行：peer copy 还是主机中转，按表选择。</span></div>
+  </div>
+
+  <p>这个切法有一条硬边界：<strong>中间两层不碰 GPU</strong>。<code>device_set.hpp</code> 的注释写得很明确："This header and device_set.cpp contain no GPU header and no GPU call." 而规划层更狠——"Pure functions … No GPU call and no GPU header, so <strong>every rule here is unit-tested on a CPU runner with synthetic topologies</strong>"。</p>
+
+  <p>这意味着两件事：所有判断规则都能在普通 CPU 上跑测试；而且你可以<strong>对一台你没有的机器做规划</strong>（<code>make_synthetic</code> 造拓扑、<code>set_p2p</code> 改成 P2P、<code>set_host_link</code> 把某张卡的 PCIe 收窄）。反过来说，真机上跑出来的怪现象，先怀疑是探测那一段测错了。</p>
+
+  <h2>第一步：测，而不是查</h2>
+
+  <p>引擎不信标称值。它测的这些——每台机器一张表：</p>
+
+  <ul>
+    <li>显存带宽 <code>mem_bw_gbps</code>：<strong>实测的一次卡内拷贝</strong>；注意口径是"读 + 写的字节之和每秒"，所以它可以直接和厂商的数字对照，而不是像 <code>dd</code> 那样只有一半。</li>
+    <li>到 pinned 主机内存的 H2D / D2H 带宽（大拷贝取几次里最好的那个），外加 <strong>64 字节</strong>拷贝的延迟（多次取中位数）——小包延迟和大队列带宽是两件完全不同的事。</li>
+    <li>kernel 读写"映射到显卡的主机内存"能跑多快（零拷贝路径）。</li>
+    <li><strong>每一对有序的卡</strong>（i→j 和 j→i 各算一条）三条路：经主机中转的、直接 P2P 的、以及用一个映射到主机的 flag 做往返的（doorbell 那条路）。</li>
+  </ul>
+
+  <p>为什么要测"有序对"，而不是"一对"：一条传输要负责双向。代码里判断时用的是<strong>更差的那个方向</strong>——"the pair is judged by the worse direction: a transport carries both"。</p>
+
+  <div class="note">
+    <b>一个只顾好看的数字会骗你</b>：<code>pcie_gen</code> 和 <code>pcie_width</code> 记录的是<strong>探测那一刻</strong>的链路状态。注释原话："an idle card may sit below its maximum"。所以空闲时看到 x4，不代表满载跑不动——这也是为什么决策只看实测带宽，不看链路档位。
+  </div>
+
+  <h2>一个事故，改写了规则</h2>
+
+  <p class="filetag">engine/include/strata/mgpu/probe.hpp:8-11</p>
+
+  <div class="quote-sentence">#2666: on two RTX A4000 behind a host bridge, <strong>enabling peer access and copying made the peer's context fault</strong>. Peer access is enabled only for a pair that passes the topology rule (a shared PCIe bridge, or native P2P atomics), and is switched off again afterwards unless <code>keep_peer_access</code> is set.</div>
+
+  <p>翻译成人话：<strong>两张卡挂在一颗 PCIe 交换机/桥后面时，"能不能 P2P"和"P2P 安不安全"是两回事</strong>。驱动说可以（<code>can_access</code>），一拷就把对端的 context 打崩。所以 <code>Link</code> 里并存了两个字段：<code>can_access</code>（运行时说行不行）和 <code>data_ok</code>（<strong>真的拷了一遍、逐字节验过、双向都验过</strong>）。决策只认后者。</p>
+
+  <p>这就是为什么 <code>strata-topo</code> 的 flag 里有一个看起来吓人的 <code>--force-p2p</code>，帮助文本写的是"<strong>for machines you can lose</strong>"。这不是玩笑，是这个事故留下的疤。</p>
+
+  <h2>第二步：谁是Main</h2>
+
+  <p>这里有个我得先纠正自己的地方：第 2 课我说"更快的卡当 Main，同款取编号大者"，说得太顺了。真实情况是<strong>同一件事有两套实现</strong>，而且细节不一样。</p>
+
+  <ul>
+    <li><strong>给人看的那套</strong>（<code>terminal/strata_control/gpu_roles.py</code>，Python）：<code>SAME_SPEED = 1.05</code>，<strong>5% 以内算同一张卡</strong>；同速里显存大的赢；<strong>完全同款的两张卡，编号大的当 Main</strong>——注释解释了原因："so the engine order stays [0, 1] as it always was"，因为引擎按"Main 在最后"的顺序吃卡。另有一票反常识规则：显存明显更大的卡可以从更快的卡手里抢走 Main，<strong>前提是它至少有一半快</strong>（#1576）。</li>
+    <li><strong>引擎里的兜底</strong>（<code>DeviceSet::primary()</code>，C++）：判"同速"用的是 <strong>2%</strong>，并列时<strong>保留索引较小的那张</strong>。</li>
+  </ul>
+
+  <p>5% 对 2%，最高编号对最低索引——这不是笔误，是两层不同的入口：前者是启动器给的建议（总是在启动时显式传 <code>--gpu-roles</code>），后者是"人没指定时"的最后兜底。你给别人讲的时候，如果只讲一套，一定有人拿另一套来质疑你。<strong>讲清"规则在哪一层"比讲清规则本身更重要。</strong></p>
+
+  <p>还有两条阈值值得记，因为它们解释了你见过的那些"为什么不让我用"：</p>
+
+  <ul>
+    <li><strong>≤ 8 GB 的卡，旁边有大卡时默认 Off</strong>（<code>OFF_AT_OR_BELOW_GB = 8.0</code>）。但注释补了例外："two GTX 1080s are a working 16 GB pool"（#3655）——<strong>只有 8 GB 可用的机器，8 GB 卡是好帮手</strong>。</li>
+    <li>核显（和主机共享内存的）在有大卡时也默认 Off；跑不动的卡默认 Off。</li>
+  </ul>
+
+  <h2>第三步：三种路，怎么选</h2>
+
+  <p class="filetag">engine/include/strata/mgpu/transport.hpp:8-13</p>
+
+  <p>只有三种传输实现，名字就是答案：</p>
+
+  <ul>
+    <li><strong>PeerCopy</strong>：<code>hipMemcpyPeerAsync</code> 直接写进对端缓冲。<strong>只在 <code>data_ok</code> 为真的对上</strong>。</li>
+    <li><strong>HostStaged</strong>：显卡 → pinned 主机内存（发卡 stream 上），事件，然后主机 → 对端显卡。<strong>哪都能跑</strong>。</li>
+    <li><strong>Doorbell</strong>：一张卡写一个 flag，另一张卡的 kernel 自旋等它，主机不进循环。目前是<strong>桩</strong>，<code>open()</code> 直接返回"not implemented in P0"。</li>
+  </ul>
+
+  <p>自动选择的规则窄得可爱：NVLink 对<strong>无条件</strong> peer copy；非 NVLink 的 P2P 要同时满足"<strong>双向都被证明</strong>"和"<strong>实测带宽不低于 staged 的 80%、延迟不更差</strong>"。差一条就退回主机中转——<em>哪怕 P2P 是能用的</em>。</p>
+
+  <p>试试这个选择器（逻辑是 <code>choose_mode()</code> 的 Auto 分支）：</p>
+
+  <div class="widget" id="tp">
+    <div class="widget-head">传输方式选择器 · Auto</div>
+    <div class="ctl-row">
+      <span class="ctl-label">P2P 数据测试通过</span>
+      <input type="checkbox" id="tp-proven" checked>
+      <span class="ctl-val">双向逐字节验过</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">NVLink 对</span>
+      <input type="checkbox" id="tp-nvlink">
+      <span class="ctl-val">你的机器上不会勾</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">P2P 实测带宽</span>
+      <input type="range" id="tp-p2p" min="4" max="64" step="1" value="26">
+      <span class="ctl-val"><span id="tp-p2p-v">26</span> GB/s</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">staged 实测带宽</span>
+      <input type="range" id="tp-staged" min="4" max="64" step="1" value="24">
+      <span class="ctl-val"><span id="tp-staged-v">24</span> GB/s</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">P2P 64B 延迟</span>
+      <input type="range" id="tp-latp" min="0" max="40" step="0.5" value="8">
+      <span class="ctl-val"><span id="tp-latp-v">8</span> µs</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">staged 64B 延迟</span>
+      <input type="range" id="tp-lats" min="0" max="40" step="0.5" value="9">
+      <span class="ctl-val"><span id="tp-lats-v">9</span> µs</span>
+    </div>
+
+    <p class="verdict" id="tp-ok-bw">门槛</p>
+    <p class="verdict" id="tp-ok-lat">延迟</p>
+    <div class="modebox" id="tp-mode">peer_copy</div>
+    <p style="font-size:.86rem;color:#5b6167;margin:0" id="tp-why"></p>
+    <div class="widget-foot">把 P2P 带宽拖到 18 GB/s 以下试试：即使"数据测试通过"，引擎也会选主机中转——因为更快的路不一定是对的机制。<strong>勾掉"数据测试通过"</strong>，就是 #2666 那种"驱动说可以、一拷就崩"的情况。</div>
+  </div>
+
+  <div class="note">
+    <b>对你的两张 7900 XTX，这条规则意味着</b>：没有 NVLink，所以 P2P 要<em>先被证明</em>；证明不了（消费级 AMD 上很常见，取决于芯片组、IOMMU 与驱动），就走 pinned 主机内存。第 2 课我说"不需要 NVLink、x4 也能跑"，机制层面的原因就在这——<strong>HostStaged 是保底路径，它不是降级方案，它是被设计成默认可达的那条</strong>。想知道自己机器落在哪条路上，在 Linux 上跑 <code>strata-topo --json</code>，看每对卡的 <code>path</code>、<code>data_ok</code>、<code>gbps_p2p</code> 和 <code>gbps_staged</code>。它还会把原因写进 <code>why</code> 字段——那行字符串就是引擎对你这台机器的判词。
+  </div>
+
+  <h2>第四步：规划，一层等最慢的那个</h2>
+
+  <p>第 2 课我给过一个定性结论：一个 window 的时间取决于最慢的那个资源。代码里它是这个公式（<code>placement.hpp</code> 文件头）：</p>
+
+  <div class="eq">t<sub>l</sub> = max( t<sub>primary</sub>, max<sub>p</sub>( t<sub>peer</sub>(p) + t<sub>xfer</sub>(p) + 2·latency(p) ), t<sub>host</sub> )</div>
+
+  <p>三层含义，每个都能对上你之前学的：</p>
+
+  <ol>
+    <li><strong>取 max 而不是求和</strong>：主卡和帮手卡在<em>同一层内</em>是并行的，所以等最慢的那个；但层与层之间是串行的，所以窗口总时间是<strong>各层的 max 之和</strong>。</li>
+    <li><strong>跨卡要付三笔</strong>：对端读专家的时间 + 搬运时间 + <strong>两倍延迟</strong>（出去一趟、回来一趟）。这就是"一个 window 跨卡一次"在数学上的样子——一次是一个来回。</li>
+    <li><strong>命中率是个概率</strong>：一个专家在窗口里被碰到的概率是 <code>P = 1 − (1 − top_k × m)<sup>T</sup></code>，T 是窗口行数、m 是它分到该层路由份额的比例。这句话解释了第 4 课的一个副作用——<strong>投机窗口拉得越大，T 越大，碰到的专家并集越大，CPU 池的成本上限被抬高</strong>。所以"多猜几个"永远不是免费的。</li>
+</ol>
+
+  <p>而 <code>--layer-split auto</code> 用的代价模型也是一组实打实的数（<code>LayerCosts</code>）：每层 <strong>0.33 ms</strong>（在 84 SM × 2.617 GHz 上拟合出来的）、每单位"缓存接不住的路由质量" <strong>190 ms</strong>、缓存的覆盖率曲线 <strong>1 − (1 − f)<sup>3</sup></strong>、以及"当一个阶段的主机链路比最快的慢 4 倍以上，它的未命中项开始按比例放大"。</p>
+
+  <p>看到没：<strong>第 2 课那张"代价清单"里的定性说法，在这里是一条条可拟合的系数</strong>。而且这些系数是从 RTX 5080 + 3090 那台机器上拟合的，不是你机器上的。这就是为什么同一套 auto 在你的双 7900 XTX 上可能给出和文档示例不同的切法——它的"参考速度"是别人的显卡。</p>
+
+  <h2>这一课的小胜利</h2>
+
+  <p>你现在能讲清三件事：</p>
+
+  <ol>
+    <li><strong>引擎为什么要"测"而不是"查"</strong>：<code>can_access</code> 是驱动说的，<code>data_ok</code> 是真的拷过、双向逐字节验过。#2666 之后，只认后者。</li>
+    <li><strong>P2P 不是"能用就用"</strong>：要双向证明 + 带宽不低于中转的八成 + 延迟不更差，三条齐了才走直连。所以"没 NVLink 也能跑"不是一个妥协，是 HostStaged 这个设计。</li>
+    <li><strong>"Main 是谁"有两套规则</strong>：启动器那套 5%/最高编号，引擎兜底那套 2%/最低索引。讲架构时必须说清在哪一层。</li>
+  </ol>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>一手资源</h2>
+
+  <ul class="doclist">
+    <li><code>engine/include/strata/mgpu/device_set.hpp</code> — 只读 <code>Link</code> 那 12 个字段和注释，这一课的核心。</li>
+    <li><code>engine/src/mgpu/transport_choice.cpp</code> — 104 行，整个选路逻辑。<code>peer_copy_ok()</code> 是全部。</li>
+    <li><code>terminal/strata_control/gpu_roles.py</code> — <code>pick_main()</code> 四十行，把"谁是 Main"的所有例外写全了。</li>
+    <li>动手：在 Linux 上 <code>strata-topo --json</code>（或 <code>strata topo --json</code>），把输出贴给我，我们逐字段读一遍——那会是第一次<em>你的</em>机器出现在这门课里。</li>
+  </ul>
+
+  <div class="footer">
+    <p>本课已标注来源的数字：0.33 ms/层、190 ms、覆盖曲线指数 3、4 倍链路差、5%/2%、8 GB 阈值、80% 带宽门槛——全部出自源码或注释，不是我的估算。这个选择器的默认值（26 / 24 GB/s、8 / 9 µs）是我为了演示取的值，<strong>不代表 7900 XTX 的实测</strong>。</p>
+    <p>下一课两个方向：<strong>① 讲一次</strong>——我把前六课压成一份 20 分钟分享大纲（含每页该说哪句话）；<strong>② 读 <code>core/verify.cpp</code></strong>——真正把 draft 送进验证、把 KV 截断的那七千行，我们只挑三个函数读。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/transport-pick.js"></script>
+<script>
+  TransportPick.mount(document.getElementById("tp"));
+
+  (function () {
+    ["p2p", "staged", "latp", "lats"].forEach(function (k) {
+      var el = document.getElementById("tp-" + k);
+      var lbl = document.getElementById("tp-" + k + "-v");
+      el.addEventListener("input", function () { lbl.textContent = el.value; });
+    });
+  })();
+
+  TeachQuiz.mount(document.getElementById("quiz"), [
+    {
+      q: "驱动报告 can_access 为真，引擎为什么还不一定走 P2P？",
+      options: [
+        "还要 data_ok：真的拷一遍、双向逐字节验过",
+        "还要 pcie_gen 达到 4 以上才算数",
+        "还要两张卡的显存容量完全一致",
+        "还要用户显式同意启用 peer access"
+      ],
+      answer: 0,
+      why: "#2666：两块 A4000 在同一桥后，驱动说可以、一拷就把对端 context 打崩。之后只认实测过的 data_ok。"
+    },
+    {
+      q: "P2P 可用但带宽只有 staged 的一半，Auto 会怎么选？",
+      options: [
+        "host_staged：没过八成门槛，中转更快",
+        "peer_copy：能用 P2P 就一定用 P2P",
+        "doorbell：让主机退出循环更划算",
+        "报错退出，因为这配置不受支持"
+      ],
+      answer: 0,
+      why: "规则是带宽 ≥ staged 的八成且延迟不更差；差一条就退回 HostStaged，即使 P2P 完全能用。"
+    },
+    {
+      q: "为什么一个窗口的时间是各层 max 之和，而不是总和？",
+      options: [
+        "层内两卡并行，层间串行，所以每层只等最慢者",
+        "因为专家缓存会把同一层的读合并成一次",
+        "因为投机解码让每层的耗时趋于相同",
+        "因为跨卡只有一次 hand-off，可以忽略层数"
+      ],
+      answer: 0,
+      why: "t_l = max(主卡, 各帮手, 主机)，再对层求和：并行的取最大，串行的相加。"
+    }
+  ]);
+</script>
+</body>
+</html>

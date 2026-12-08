@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 把图换成代码</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  .filetag { font-family: ui-monospace, Menlo, monospace; font-size: .78rem; color: #6b7280; letter-spacing: .02em; }
+  .pc-bar-outer { height: 9px; background: #e8e6e0; border-radius: 5px; overflow: hidden; margin: 5px 0 14px; }
+  .pc-bar-inner { height: 100%; background: #2f6f5e; border-radius: 5px; transition: width .18s ease; }
+  .preset { font-size: .78rem; padding: 3px 10px; margin-right: 6px; border: 1px solid #cfccc4; background: #fff; border-radius: 12px; cursor: pointer; }
+  .preset:hover { background: #f3f1ec; }
+  .appendix { border-left: 3px solid #d8d4cb; padding-left: 16px; }
+  .appendix .filetag { display: block; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">推理引擎 · 第 5 课</p>
+  <h1>把图换成<em>代码</em></h1>
+  <p class="deck">前四课的每一张图，在这个仓库里都有一行代码对得上。这一课把六处对上，并且顺手把你那台机器的内存账用引擎<em>自己的</em>公式算一遍。</p>
+  <div class="meta">
+    <span>约 16 分钟</span>
+    <span>前置：第 2–4 课</span>
+    <span>动手：一条 git 命令 + 一个计算器</span>
+  </div>
+
+  <h2>先把代码拿到本地</h2>
+
+  <p>不用网页点着看，克隆一份稀疏副本就够了——只拉源码和文档，一百多兆：</p>
+
+  <div class="code">git clone --depth 1 --filter=blob:none --sparse https://github.com/Niko1221/Strata strata
+cd strata
+git sparse-checkout set engine/src engine/include docs</div>
+
+  <p>为什么要 <code>--sparse</code>：这个仓库的权重脚本、基准图表、历史实验数据占了大头，你只需要 <code>engine/</code> 和 <code>docs/</code>。后面想读别处，<code>git sparse-checkout add 路径</code> 随时补。</p>
+
+  <div class="note">
+    <b>读代码前的一条判断</b>：这个仓库把<strong>设计理由写在头文件注释里</strong>（<code>engine/include/strata/</code>），把<strong>规则写成了测试</strong>（<code>engine/src/core/*_test.cpp</code>）。所以别从 kernel 往里读——那是最吵的一层。<strong>从 <code>plan.hpp</code> 开始，从外往里走。</strong>
+  </div>
+
+  <h2>发现一：内存计划是算出来的，不是配出来的</h2>
+
+  <p class="filetag">engine/include/strata/plan/plan.hpp · 文件头</p>
+
+  <div class="quote-sentence">The engine has 33.97 GB of expert weights (has to live in DRAM and be streamed) and a fixed VRAM budget … <strong>the plan is an arithmetic result rather than a configuration choice, and it must REFUSE rather than silently overcommit.</strong></div>
+
+  <p>这句话把我第 2 课讲的三层存储压成了一句可执行的原则：<strong>装不下就报错，不许假装装得下</strong>。代码里对应一个异常类型 <code>DoesNotClose</code>，注释写得很直白——"a planner that returns a plan it cannot honour is worse than one that fails, because the failure then happens at token 4000 instead of at startup"。</p>
+
+  <p>而这一层的三个常数，互相闭合得让我有点意外：</p>
+
+  <ul>
+    <li>整个专家池 <strong>33.97 GB</strong>（文件头给的数）</li>
+    <li>一个专家槽 <strong>1,382,400 B</strong>（<code>Costs::expert_blob</code>）</li>
+    <li>专家总数 <strong>24,576</strong>（文档口径）</li>
+  </ul>
+
+  <p>24,576 × 1.3824 MB = <strong>33.974 GB</strong>。三个数不是各自标称的，是同一件事的三种说法。同理，"每 GB 显存装 700 个专家"这个我第 2 课用的估算，其实精确值是 <strong>1 GB 装 723 个</strong>——因为槽是定长的，不按"差不多"算。</p>
+
+  <h2>发现二：长上下文在这台机器上其实很便宜</h2>
+
+  <p>这是我这轮读代码最大的收获，也是要纠正直觉的地方。<code>Geometry</code> 里写死了模型形状：<strong>48 层，其中只有 12 层是全注意力（第 3、7、…、47 层），另外 36 层是 GDN</strong>。这两类层的"记忆"成本完全不同：</p>
+
+  <ul>
+    <li><strong>36 层 GDN</strong>：状态是固定大小的，<strong>上下文再长也不涨</strong>。每层 3,268,608 B，全模型 <strong>117.7 MB / 序列</strong>，而且不可回收。</li>
+    <li><strong>12 层全注意力</strong>：每 token 13,056 B。推导就在 <code>kv_bytes_per_token()</code> 里：<code>2×2×256</code> 个 K/V 元素（INT8，每 64 个元素一个 fp16 scale）→ 每层 1,056 B；再加 indexer 的一份共享 key <code>1×128/4 = 32 B</code> → 每层 1,088 B；乘 12 层 = <strong>13,056 B/token</strong>。</li>
+  </ul>
+
+  <div class="eq">1 GB 显存 ≈ 76,593 个 token 的 KV</div>
+
+  <p>所以：64K 上下文 <strong>0.86 GB</strong>，256K <strong>3.4 GB</strong>，1M <strong>13.7 GB</strong>。第 2 课我说过"从 64K 起 KV 只把最常读的部分放显存"——那句话没错，但<strong>贵的从来不是 KV</strong>：你 24 GB 的卡上真正被专家吃掉的，是十几 GB。这就是"混合线性注意力"这个架构选择的全部意义：<strong>用 36 层常数状态，把上下文成本只压在四分之一的层上</strong>。</p>
+
+  <div class="note">
+    <b>顺带一个坑，源码自己记着</b>：<code>plan.hpp</code> 里 indexer 的缓存宽度曾经被算错过两次，方向相反——一次按 <code>indexer_heads=4</code> 乘成 128 B/token/layer（大 4 倍），一次按原始写法的 64 B（大 2 倍）。注释的原话是"<strong>A head count in the metadata does not say WHICH tensor it counts.</strong>" 你要给别人讲这套架构，这句话可以直接搬：元数据里有个 head 数，不代表它数的是你要缓存的那个张量。
+  </div>
+
+  <h2>发现三：投机不是"固定猜 3 个"</h2>
+
+  <p class="filetag">engine/src/spec/controller.cpp:36-55 · engine/include/strata/spec/controller.hpp:23</p>
+
+  <p>第 4 课我把接受长度当成一个给定的 p。代码里它是一个<strong>每步重算的决策</strong>：</p>
+
+  <div class="quote-sentence">Each step the controller maximizes <strong>E[tokens committed] / T(step)</strong> over the choices none (k = 0) | suffix lookup with k ≤ its proposal | MTP with k ≤ K_MAX … It keeps k = 0 unless the best choice beats plain decoding by <code>min_gain</code> (plan: 5%).</div>
+
+  <p>三件事因此变得具体：</p>
+
+  <ul>
+    <li><strong>它比我第 4 课那个公式更细</strong>：<code>expected()</code> 里是 <code>e = 1 + p0 + p0·p1 + p0·p1·p2 + …</code>，逐位置连乘。MTP 的各位置 p 不同（<code>mtp_p_</code> 数组），lookup 的 p 按匹配长度分四档（<code>0.35 / 0.6 / 0.8 / 0.92</code>，对应 &lt;5、≥5、≥8、≥16 个 token 的匹配）。</li>
+    <li><strong>它是"每秒 token 数"的贪心，不是"接受长度"的贪心</strong>：每个候选都算一遍 <code>e / step_ms(k)</code>，取最大。所以更长的 draft 若把 CPU miss 拖长，会被自己否掉。</li>
+    <li><strong>p 是在线学的</strong>：<code>observe()</code> 用 EMA（0.05）把观测到的接受率喂回去。初始先验 MTP 每位置 0.86、lookup 0.35–0.92。还有一处很讲究的细节：如果整个窗口全被接受，后面没测过的位置会向已观测到的最深一档靠拢——否则窗口永远长不大。</li>
+  </ul>
+
+  <p>而成本模型的默认值，就是第 2 课那张"代价清单"的实测底稿：dense 一步 11.0 ms、<strong>跨卡 sync 2.4 ms</strong>、MTP 每个 draft token 1.2 ms、lookup 0.01 ms、CPU 上 480 个专家全 miss 15.8 ms、显存命中率先验 0.55。第 2 课我说"hand-off 贵"是定性的，这里是<strong>它的定价</strong>：2.4 ms。</p>
+
+  <p>还有一处和文档不一致的数字：<code>K_MAX = 8</code>，而文档说 MTP "最多 3 个"。8 是<strong>搜索空间的上限</strong>，实际收多少由 p 和成本模型决定，我不替它编一个解释——这正是该去 issue 里确认的那类问题。</p>
+
+  <h2>发现四：第 4 课的"截断"，是一句注释</h2>
+
+  <p class="filetag">engine/src/core/verify.cpp:6986</p>
+
+  <div class="quote-sentence">// One prefix per slot: rejected draft rows must not enter recurrent state.</div>
+
+  <p>就这么一句。第 4 课我花了一整节讲"接受是一条前缀、回滚只做截断和状态恢复"——在实现层，它就是"被拒的行不许进状态"这一条纪律，外加 <code>commit_slot_prefixes()</code> 这个函数名。<code>verify.cpp</code> 有七千多行，但你要找的那条规则只有一行。</p>
+
+  <div class="note">
+    <b>这就是读大仓库的方法</b>：先用关键词定位规则，再顺着函数名往上找调用者。七千行里你能读懂的永远是那一小撮，剩下的 95% 是 kernel 参数和错误字符串。<strong>别想着通读。</strong>
+  </div>
+
+  <h2>发现五：你的卡走的是一条<em>不同的</em>路径</h2>
+
+  <p class="filetag">engine/src/core/expert_cache.cpp:4-8</p>
+
+  <div class="quote-sentence">// #533's segmented cache uses CUDA's virtual memory management (cuMem*): not on HIP, neither the RDNA backend nor the gfx906 compat build … <code>#define STRATA_EC_NO_VMM 1</code></div>
+
+  <p>专家缓存有一个"分段"模式，靠 CUDA 的虚拟内存管理把不连续的显存拼成一段——<strong>在 HIP 上直接关掉</strong>。你的 7900 XTX 是 <code>gfx1100</code>，走的是没有分段的那条实现。这不是 bug，是平台差异，但含义很实际：<strong>你在 AMD 上看到缓存行为（尤其是碎片和驻留策略）跟 CUDA 教程里描述的可能不是一回事</strong>，排查时先确认读的那篇是不是 NVIDIA 视角。</p>
+
+  <p>另一处文档与代码的错位，值得单独记：<code>engine/src/split/src/card_split.hpp</code> 切的是<strong>层内的 head 和 FF 宽度</strong>（每张卡分到哪些 value head、哪段 FF 的 32 值块），而且注释里明说"the prompt path's attention exchange writes into every card"——<strong>prefill 的注意力确实跨卡写</strong>。所以 MULTI_GPU 说"这是 pipeline parallelism 不是 tensor parallelism"，指的是 decode 主路径；层内这层切分是存在的，只是它服务的是 prompt 路径。给别人讲的时候，这句区分比结论本身更值钱。</p>
+
+  <h2>用引擎的公式，算你的机器</h2>
+
+  <p>下面这个计算器用的就是 <code>plan.hpp</code> 里那三个真实常数（13,056 B/token、117.7 MB 状态、1,382,400 B 一槽），不是我的估算。改三个输入，看专家的覆盖率怎么变：</p>
+
+  <div class="widget" id="pc">
+    <div class="widget-head">内存计划计算器 · 单卡</div>
+    <div class="ctl-row">
+      <span class="ctl-label">每卡空闲显存</span>
+      <input type="range" id="pc-free" min="16" max="22" step="0.5" value="21">
+      <span class="ctl-val" id="pc-free-v">21 GB</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">dense + embedding</span>
+      <input type="range" id="pc-dense" min="2" max="7" step="0.1" value="4.1">
+      <span class="ctl-val" id="pc-dense-v">4.1 GB</span>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">上下文</span>
+      <input type="range" id="pc-ctx" min="16384" max="1048576" step="16384" value="65536">
+      <span class="ctl-val"><span id="pc-ctx-v">65,536</span> token</span>
+    </div>
+    <div style="margin:6px 0 14px">
+      <button class="preset" data-ctx="65536">64K</button>
+      <button class="preset" data-ctx="131072">128K</button>
+      <button class="preset" data-ctx="262144">256K</button>
+      <button class="preset" data-ctx="1048576">1M</button>
+    </div>
+
+    <p style="margin:.4rem 0 .2rem">KV 与 indexer key 占用：<strong id="pc-kv">0.86 GB</strong></p>
+    <p style="margin:0 0 .8rem">扣掉 KV 和 117.7 MB 状态后，留给专家缓存：<strong id="pc-rest">15.9 GB</strong></p>
+
+    <p style="margin:.4rem 0 .2rem">单卡槽位 <strong id="pc-slots">11,521 个</strong> · 覆盖 <strong id="pc-cov">46.9%</strong></p>
+    <div class="pc-bar-outer"><div class="pc-bar-inner" id="pc-bar1" style="width:46.9%"></div></div>
+
+    <p style="margin:.4rem 0 .2rem">两张相同的卡 <strong id="pc-cov2">93.8%</strong></p>
+    <div class="pc-bar-outer"><div class="pc-bar-inner" id="pc-bar2" style="width:93.8%"></div></div>
+
+    <div class="widget-foot">默认值：21 GB 空闲（24 GB 扣 3 GB 给桌面）、4.1 GB dense+embd（按文档 3.5 GiB dense 估）、64K 上下文。<strong>覆盖率高不等于命中率高</strong>——命中率还看路由有多长尾（第 3 课）。</div>
+  </div>
+
+  <p>三个结论，都是这台机器的：</p>
+
+  <ol>
+    <li><strong>64K 上双卡能装下九成多的专家</strong>，跨卡 hand-off 之外基本不会再往 CPU 池跑。这是这台机器最舒服的工作点。</li>
+    <li><strong>256K 掉到单卡 39% / 双卡 79%</strong>——KV 从 0.86 涨到 3.4 GB，挤掉的正是专家槽（约 1,850 个）。长上下文和专家驻留是<strong>同一个池子里的零和博弈</strong>。</li>
+    <li><strong>1M 上下文：单卡只剩 2,236 槽（9%）</strong>。也就是说"原生 1M"能跑，但每一层几乎每个专家都要从内存搬，decode 会退回到接近"权重流式"的速度。想讲清楚"1M 支持"到底是什么意思，这一行数字就够了。</li>
+  </ol>
+
+  <div class="appendix">
+    <span class="filetag">我卡住的地方，留给你确认</span>
+    <p style="margin-top:0"><code>plan_main.cpp:61</code> 先把 <code>pool = free_vram - dense - embd</code> 算出来传进去，而 <code>make_plan()</code> 里的 <code>fixed</code> 又把 <code>dense_bytes + embd_bytes</code> 减了一遍。看起来是<strong>重复扣减</strong>。我在这个仓库里没找到说明为什么这样是对的，也没有把握它是不是有意为之。<strong>这是本次读代码唯一没闭合的地方</strong>——你可以去 issue 里问，或者哪天自己 <code>strata-plan --help</code> 跑一遍对着数看。带一个没答案的问题回去，比多读三篇文档有用。</p>
+  </div>
+
+  <h2>这一课的小胜利</h2>
+
+  <p>你现在能做到三件具体的事：</p>
+
+  <ol>
+    <li>用引擎自己的公式算出<strong>任意上下文长度</strong>下的专家覆盖率，而不是靠"大概几千个"。</li>
+    <li>指出<strong>长上下文便宜的真正原因</strong>（36 层 GDN 是常数状态，只有 12 层付线性成本）。</li>
+    <li>说清<strong>投机窗口是谁定的</strong>——不是文档写的 3，是一个每步重算的贪心，外加在线学的 EMA。</li>
+  </ol>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>这一课的一手资源</h2>
+
+  <ul class="doclist">
+    <li><code>engine/include/strata/plan/plan.hpp</code> — 只读文件头和 <code>kv_bytes_per_token</code>，二十行，信息密度最高。</li>
+    <li><code>engine/src/spec/controller.cpp</code> — 73 行，把投机决策看完整。配 <code>include/strata/spec/controller.hpp</code> 的常数表。</li>
+    <li><code>engine/src/core/verify.cpp</code> — 别通读。<code>grep -n "commit_slot_prefixes"</code>，看那三四个函数。</li>
+  </ul>
+
+  <p>有任何一行读不懂，把行号发我，我们就那一行拆。</p>
+
+  <div class="footer">
+    <p>本课所有数字的来源已就地标注：33.97 GB / 1,382,400 B / 117.7 MB / 13,056 B / K_MAX=8 / 2.4 ms 均出自源码，非我估算。计算器的默认值（21 GB 空闲、4.1 GB dense+embd）是我的估算，已在面板里注明，可自行改。</p>
+    <p>下一课两个方向，你选：<strong>① 读 <code>engine/src/mgpu</code></strong>——placement / pcie_link / transport_choice / probe，讲清"引擎怎么探测两张卡并决定谁是 Main"；<strong>② 讲一次</strong>——我把前五课压成一份 20 分钟的技术分享大纲，你照着讲，我挑毛病。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/plan-calc.js"></script>
+<script>
+  PlanCalc.mount(document.getElementById("pc"));
+
+  (function () {
+    var free = document.getElementById("pc-free");
+    var dense = document.getElementById("pc-dense");
+    var ctx = document.getElementById("pc-ctx");
+    function label() {
+      document.getElementById("pc-free-v").textContent = parseFloat(free.value).toFixed(1) + " GB";
+      document.getElementById("pc-dense-v").textContent = parseFloat(dense.value).toFixed(1) + " GB";
+      document.getElementById("pc-ctx-v").textContent = parseInt(ctx.value, 10).toLocaleString("en-US");
+    }
+    [free, dense, ctx].forEach(function (el) { el.addEventListener("input", label); });
+    label();
+  })();
+
+  TeachQuiz.mount(document.getElementById("quiz"), [
+    {
+      q: "为什么 1M 上下文在这台机器上会让 decode 明显变慢？",
+      options: [
+        "KV 占到 13.7 GB，把专家槽挤到只剩两千多个",
+        "注意力计算量随上下文线性增长，算不过来",
+        "GDN 的状态随序列长度线性增长，装不下",
+        "跨卡 hand-off 的次数随上下文增加"
+      ],
+      answer: 0,
+      why: "池子是零和的：KV 每 token 13,056 B，1M 就是 13.7 GB；单卡只剩 2,236 个专家槽，等于几乎每个专家都要从内存搬。"
+    },
+    {
+      q: "36 层 GDN 对上下文成本的意义是什么？",
+      options: [
+        "状态大小固定，上下文再长也不涨",
+        "它的权重可以被完全省掉不加载",
+        "它让 KV 缓存的精度可以降到 INT4",
+        "它把注意力从 48 层减到 12 层，算力减四倍"
+      ],
+      answer: 0,
+      why: "每层 3,268,608 B 的循环状态是常数，全模型 117.7 MB/序列；只有 12 层全注意力才按 token 线性收费。"
+    },
+    {
+      q: "投机控制器每一步真正在最大化什么？",
+      options: [
+        "期望接受 token 数除以该步耗时的比值",
+        "单个位置的接受概率，越高越好",
+        "draft 长度，越长越能摊销权重读取",
+        "显存命中率，尽量不碰 CPU 池"
+      ],
+      answer: 0,
+      why: "它把每个候选的 e / step_ms(k) 算一遍取最大，并要求和朴素解码比至少赢 min_gain（5%），否则退回 k=0。"
+    }
+  ]);
+</script>
+</body>
+</html>

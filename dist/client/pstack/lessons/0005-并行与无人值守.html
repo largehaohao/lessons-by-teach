@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 并行与无人值守：出口条件先行</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  sup.cite { font-size: 0.72rem; vertical-align: super; line-height: 0; }
+  sup.cite a { border: none; color: var(--muted); margin-left: 0.15em; }
+  table.cmp td:first-child { width: 7rem; }
+  table.cmp { font-size: 0.87rem; }
+</style>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<p class="lesson-meta">第 5 课 · pstack 与三体系 · 约 14 分钟 · 涉及放手与风险</p>
+
+<h1>并行与无人值守：出口条件先行</h1>
+
+<p>第 3、4 课你都在"有人盯着"的前提下跑。这一课讲 pstack 最危险也最值钱的部分：<strong>把活儿交出去，人去睡觉。</strong>它的整个设计都在回答一个问题——凭什么敢放手。</p>
+
+<h2>一、敢放手的唯一前提：一个可检查的出口条件</h2>
+
+<p><code>autonomous-run</code> 的第一句就是"你拥有出口条件"：在第一次迭代之前，把"做完"写成一个可检查的谓词——测试全绿、复现消失、N 个 PR 全合、像素差为零<sup class="cite"><a href="https://github.com/cursor/plugins/tree/main/pstack">[1]</a></sup>。</p>
+
+<p>谓词定好之后，三条纪律跟着来：</p>
+
+<ul>
+<li><strong>每轮只做证据支持的最小改动</strong>，改完立刻对着谓词验证；没推进就丢弃，别留着"可能有帮助"。</li>
+<li><strong>平台期不是停止。</strong>连续几轮没进展，要换方法，而不是收工。</li>
+<li><strong>绝不放宽谓词来宣布胜利。</strong>这是它写得最重的一句，因为这是所有"自动完成"骗局的标准剧本。</li>
+</ul>
+
+<h2>二、三种并行，用途完全不同</h2>
+
+<table class="cmp">
+<thead><tr><th>技能</th><th>在干什么</th><th>什么时候用</th></tr></thead>
+<tbody>
+<tr>
+<td><code>swarm</code></td>
+<td>扇出 N 个执行者，切片或竞赛，最后只交<em>一份</em>报告。开工前必须先声明"取第一个通过 / 全排名 / 最优"。</td>
+<td>覆盖广、需要并行扫射，或同一任务多种跑法比快</td>
+</tr>
+<tr>
+<td><code>arena</code></td>
+<td>N 个候选做同一件事，先定 3–6 条可评分标准，跨模型盲评，选出基底，再把落选者的长处嫁接进来。</td>
+<td>非平凡产物，一次成型就会锁死错误形状</td>
+</tr>
+<tr>
+<td><code>interrogate</code></td>
+<td>多个"对手"尝试打穿你的改动，<em>只有被真实运行证明的发现才活下来</em>；只报不改。</td>
+<td>争议设计、你不信任的小 diff、需要盲区扫描</td>
+</tr>
+</tbody>
+</table>
+
+<p>三者共同的一条：<strong>判定必须能被跑出来。</strong>interrogate 的 brief 里写得很清楚——每个发现要附标题、确切命令、它打印的输出、以及按意图本该出现的输出；没跑过的一律不报，包括风格、命名、结构<sup class="cite"><a href="https://github.com/cursor/plugins/tree/main/pstack">[2]</a></sup>。</p>
+
+<h2>三、autopilot-full：你不写 PR，你只判定</h2>
+
+<p>这是 pstack 里最能说明"分工"的一套流程。它一开头就把角色切开：<strong>你拥有判定，永远不拥有 PR。</strong>每个 PR 有一个 owner，从实现一路推到"可合并"；代码合不合，由一个从没写过这段代码的 swarm 来证明；最后<em>由操作者点合并</em><sup class="cite"><a href="https://johnny-zbb.github.io/inside-pstack-zh/">[3]</a></sup>。</p>
+
+<p>几条硬规则，值得原样记住：</p>
+
+<ul>
+<li>一个 PR 一个 owner，各自开分支、互不堆叠，这样每个 PR 都能独立落地。</li>
+<li>阻塞只认"你能跑出来的问题"：head 上有失败的运行，或这份 PR 把某段文档写错了。它基线上本来就有的毛病不算。</li>
+<li>每个 PR 最多两轮 fix-forward；第二轮还挡住，就停下报"blocked"，让人决定是再来一轮、拆小 PR，还是关掉。</li>
+<li>CI 绿了不等于可以合；判定干净也不等于可以合——<strong>合并永远是人的动作。</strong></li>
+</ul>
+
+<div class="card amber">
+<p class="card-title">对照你已经会的 superpowers</p>
+<p>superpowers 的 SDD 是<em>实现级</em>并行：每个计划任务派一个全新 subagent，做两轮审查（规格符合 → 代码质量），最后再来一次整分支审查<sup class="cite"><a href="https://github.com/obra/superpowers">[4]</a></sup>。它的 dispatching-parallel-agents 则是"多个独立故障域同时查"。两者都很强，但都停在"我给你做完了"——<strong>没有判定层，也没有人的合并门。</strong>pstack 在它们之上多盖了一层：谁判、谁合、判到什么程度算干净。</p>
+</div>
+
+<h2>四、长跑要留痕：决策日志</h2>
+
+<p><code>show-me-your-work</code> 要求维护一份 TSV，一行一个决定，列是：时间戳、阶段、决定、为什么、证据、结果。关键在"证据"这一列：<strong>它必须是能点开的指针</strong>——commit SHA、PR 号、<code>file:line</code>、截图或 trace 路径；不能是一段话<sup class="cite"><a href="https://github.com/cursor/plugins/tree/main/pstack">[5]</a></sup>。</p>
+
+<p>你早上起来看的不是它的总结，而是这份表加上它标的每条"实测/推断/猜测"。这也回答了第 1 课那个问题：pstack 跟另外两套最根本的差别，是它要求<strong>把账留在地上</strong>。</p>
+
+<div class="exercise">
+<h3>20 分钟练习：写一张通宵任务卡</h3>
+<p>不一定真跑通宵。写出来，就等于把"敢不敢放手"这件事想清楚了：</p>
+<pre><code>出口条件（可检查的谓词）：例如 "全部 8 个 issue 各有一个 CI 绿的 PR，
+                          且每个 PR 的验收条件都有真实产物证据"
+暂停清单（不可逆就停）：1) 强推共享分支 2) 部署到线上 3) 删数据或改客户可见内容
+留痕位置：              .audit/&lt;task&gt;.tsv，一行一个决定
+判定者：                谁跑 swarm 证明，谁点合并</code></pre>
+<p>写完自查一句：<strong>如果我睡过去，靠什么判断它没在骗我？</strong>答不出来，就别无人值守。</p>
+</div>
+
+<h2>五、检验</h2>
+
+<div class="quiz" data-quiz>
+  <div class="quiz-question" data-answer="C">
+    <p class="q">1. autonomous-run 的第一件事是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l5q1" value="A"> 先挑一个最强的模型</label></li>
+      <li><label><input type="radio" name="l5q1" value="B"> 先把测试全部跑一遍</label></li>
+      <li><label><input type="radio" name="l5q1" value="C"> 先写可检查的出口条件</label></li>
+      <li><label><input type="radio" name="l5q1" value="D"> 先建好一堆子代理</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">2. 哪个技能的做法是"N 个候选 + 评分表 + 跨模型盲评 + 嫁接长处"？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l5q2" value="A"> arena</label></li>
+      <li><label><input type="radio" name="l5q2" value="B"> swarm</label></li>
+      <li><label><input type="radio" name="l5q2" value="C"> babysit</label></li>
+      <li><label><input type="radio" name="l5q2" value="D"> interrogate</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="D">
+    <p class="q">3. autopilot-full 里，"合并"这个动作归谁？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l5q3" value="A"> 每个 PR 的 owner</label></li>
+      <li><label><input type="radio" name="l5q3" value="B"> 跑验证的 swarm</label></li>
+      <li><label><input type="radio" name="l5q3" value="C"> 任何 CI 变绿的时刻</label></li>
+      <li><label><input type="radio" name="l5q3" value="D"> 操作者本人点击合并</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="B">
+    <p class="q">4. 决策日志里"证据"这一列，必须写成什么？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l5q4" value="A"> 一段完整的说明文字</label></li>
+      <li><label><input type="radio" name="l5q4" value="B"> 能点开的指针如 SHA 或路径</label></li>
+      <li><label><input type="radio" name="l5q4" value="C"> 模型对这次决定的打分</label></li>
+      <li><label><input type="radio" name="l5q4" value="D"> 你自己的主观判断摘要</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+</div>
+
+<h2>想更深入</h2>
+<p>主源：<code>playbooks/autonomous-run.md</code> 与 <code>playbooks/autopilot-full.md</code> 全文，各一千词左右，是这个体系里信息密度最高的两份文件。读的时候带一个问题：<strong>它在哪一句把权力交还给了人？</strong></p>
+
+<p>想真跑一次通宵任务，先来找我：我们把出口条件、暂停清单、判定者三件事定死，再开跑。</p>
+
+<div class="lesson-nav">
+<a href="0004-原则怎么用.html">← 第 4 课</a>
+<a href="0006-三套混用的边界.html">第 6 课 →</a>
+</div>
+
+</body>
+</html>

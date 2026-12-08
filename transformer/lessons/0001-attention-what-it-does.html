@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 课 · Attention：让每个词去看别的词</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Transformer · 第 1 课</p>
+  <h1>Attention：让每个词<em>去看</em>别的词</h1>
+  <p class="deck">不理解 attention，Transformer 就只剩一堆矩阵乘法。这一课只做一件事：把 Q、K、V、softmax 变成你能随口讲出来的东西。</p>
+
+  <div class="meta">
+    <span>约 12 分钟</span>
+    <span>前置：向量、点积、softmax 的大意</span>
+    <span>下一课：多头注意力</span>
+  </div>
+
+  <h2>1 · 一句话里的歧义</h2>
+
+  <p>先看这句英文，它是所有讲 attention 的材料都会用的例子：</p>
+
+  <div class="quote-sentence">The animal didn't cross the street because <span>it</span> was too tired.<br>
+  <span style="border:0;color:var(--muted);font-style:normal;font-size:15px">（那只动物没有过马路，因为它太累了。）</span></div>
+
+  <p>问一个五岁小孩，“it” 指什么？他会说：动物。但对模型来说这并不显然——<strong>“it” 一进到模型里，只是一个固定的向量</strong>，这个向量里没有“我指的是谁”这条信息。它和 “street” 的向量之间的关系，也不会自动浮出来。</p>
+
+  <p>所以需要一个机制，在处理 “it” 的时候，去句子里其他位置取信息回来。这个机制就是 <strong>self-attention（自注意力）</strong>：同一个序列内部的词，互相看。</p>
+
+  <p class="note">注意用词：attention 做的不是“把 it 替换成 animal”，而是把 animal 的内容<em>按比例掺</em>进 it 的表示里。掺多少，由相关性决定。这正是它比“查字典式替换”更强的地方。</p>
+
+  <h2>2 · 三个角色：查询、键、值</h2>
+
+  <p>实现这个“取信息”的过程，只需要让每个词同时扮演三个角色。这三个角色都由<strong>同一个输入向量 x</strong> 乘上三个不同的可学习矩阵得到——不是三份不同的输入。</p>
+
+  <table>
+    <thead>
+      <tr><th style="width:16%">角色</th><th style="width:44%">它回答的问题</th><th>怎么来的</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Q · 查询</strong></td><td>“我现在想找什么样的信息？”</td><td><span class="mono">q = x·W<sup>Q</sup></span></td></tr>
+      <tr><td><strong>K · 键</strong></td><td>“我有什么特征，值得被谁匹配？”</td><td><span class="mono">k = x·W<sup>K</sup></span></td></tr>
+      <tr><td><strong>V · 值</strong></td><td>“如果你选中我，我把什么内容交给你？”</td><td><span class="mono">v = x·W<sup>V</sup></span></td></tr>
+    </tbody>
+  </table>
+
+  <p>最贴近的类比是图书馆：你带着<strong>检索需求</strong>（Q）去查目录，每本书有一张<strong>索引卡</strong>（K），卡片对上之后，你拿走的是书里的<strong>正文</strong>（V）。对上的是卡片，拿走的是内容——这就是 K 和 V 必须分开的原因。</p>
+
+  <p class="note"><b>类比的边界：</b>图书馆检索是硬匹配，一本借走就是借走；attention 是软分配，一本书拿 57%，另一本拿 28%，还留一点给别的。softmax 输出的是一组和为 1 的权重，几乎不会给你干净的 1 和 0。</p>
+
+  <h2>3 · 四步算完</h2>
+
+  <div class="eq">
+    Attention(Q, K, V) = softmax<span style="font-size:1.1em">(</span>
+    <span class="frac"><span class="num">QK<sup>T</sup></span><span class="den">√d<sub>k</sub></span></span>
+    <span style="font-size:1.1em">)</span> V
+  </div>
+
+  <p>把一次 attention 拆开，就是四个动作。假设序列长度 n、向量维度 d：</p>
+
+  <ol>
+    <li><strong>打分。</strong>每个词的 Q 和所有词的 K 做点积，得到一个 n×n 的分数矩阵。第 i 行第 j 列，就是“第 i 个词觉得第 j 个词有多相关”。</li>
+    <li><strong>缩放。</strong>所有分数除以 √d<sub>k</sub>。为什么，下一节专门讲。</li>
+    <li><strong>归一化。</strong>对<em>每一行</em>做 softmax，得到非负、和为 1 的权重。第 i 行回答的是：第 i 个词把自己的注意力预算，按什么比例分给所有词。</li>
+    <li><strong>混合。</strong>用这组权重对所有 V 加权求和。输出第 i 行 = Σ<sub>j</sub> a<sub>ij</sub> v<sub>j</sub>。到这里，“it” 的向量里已经掺进了 “animal” 的内容。</li>
+  </ol>
+
+  <figure>
+    <svg class="diagram" width="720" height="250" viewBox="0 0 720 250" role="img" aria-label="attention 数据流：输入向量经三个线性投影得到 Q、K、V，打分缩放后逐行 softmax，再与 V 加权求和">
+      <g font-family="-apple-system, PingFang SC, sans-serif" font-size="12" fill="#6c635a">
+        <g>
+          <rect x="18" y="54" width="116" height="118" fill="#fff" stroke="#ddd6cb"/>
+          <text x="30" y="74" font-size="13.5" fill="#1a1815" font-weight="600">x　n×d</text>
+          <g stroke="#c9c1b4" fill="none">
+            <rect x="34" y="88" width="72" height="56"/>
+            <line x1="52" y1="88" x2="52" y2="144"/><line x1="70" y1="88" x2="70" y2="144"/><line x1="88" y1="88" x2="88" y2="144"/>
+            <line x1="34" y1="102" x2="106" y2="102"/><line x1="34" y1="116" x2="106" y2="116"/><line x1="34" y1="130" x2="106" y2="130"/>
+          </g>
+          <text x="34" y="162" font-size="10.5">每行一个 token</text>
+        </g>
+
+        <g>
+          <rect x="164" y="54" width="116" height="118" fill="#fff" stroke="#ddd6cb"/>
+          <text x="176" y="74" font-size="13.5" fill="#1a1815" font-weight="600">三个投影</text>
+          <g font-size="11">
+            <text x="176" y="96">q = x W<tspan baseline-shift="super" font-size="7">Q</tspan></text>
+            <text x="176" y="116">k = x W<tspan baseline-shift="super" font-size="7">K</tspan></text>
+            <text x="176" y="136">v = x W<tspan baseline-shift="super" font-size="7">V</tspan></text>
+          </g>
+          <text x="176" y="160" font-size="10.5">同一个 x，三组参数</text>
+        </g>
+
+        <g>
+          <rect x="310" y="54" width="116" height="118" fill="#fff" stroke="#ddd6cb"/>
+          <text x="322" y="74" font-size="13.5" fill="#1a1815" font-weight="600">打分 + 缩放</text>
+          <g stroke="#c9c1b4" fill="none">
+            <rect x="330" y="88" width="72" height="56"/>
+            <line x1="348" y1="88" x2="348" y2="144"/><line x1="366" y1="88" x2="366" y2="144"/><line x1="384" y1="88" x2="384" y2="144"/>
+            <line x1="330" y1="102" x2="402" y2="102"/><line x1="330" y1="116" x2="402" y2="116"/><line x1="330" y1="130" x2="402" y2="130"/>
+          </g>
+          <rect x="330" y="102" width="54" height="14" fill="#8a3324" opacity="0.18"/>
+          <text x="328" y="161" font-size="10" fill="#6c635a">S=QKᵀ/√dₖ</text>
+        </g>
+
+        <g>
+          <rect x="456" y="54" width="116" height="118" fill="#fff" stroke="#ddd6cb"/>
+          <text x="468" y="74" font-size="13.5" fill="#1a1815" font-weight="600">逐行 softmax</text>
+          <g stroke="#c9c1b4">
+            <rect x="476" y="88" width="72" height="14" fill="#f5f0e6" stroke="none"/>
+            <rect x="476" y="102" width="72" height="14" fill="#f5f0e6" stroke="none" stroke-width="0"/>
+            <rect x="476" y="116" width="72" height="14" fill="#f5f0e6" stroke="none"/>
+            <rect x="476" y="130" width="72" height="14" fill="#f5f0e6" stroke="none"/>
+            <rect x="476" y="88" width="36" height="14" fill="#8a3324" opacity="0.30" stroke="none"/>
+            <rect x="512" y="88" width="20" height="14" fill="#8a3324" opacity="0.18" stroke="none"/>
+            <rect x="532" y="88" width="10" height="14" fill="#8a3324" opacity="0.08" stroke="none"/>
+            <rect x="476" y="102" width="18" height="14" fill="#8a3324" opacity="0.30" stroke="none"/>
+            <rect x="494" y="102" width="34" height="14" fill="#8a3324" opacity="0.18" stroke="none"/>
+            <rect x="476" y="116" width="26" height="14" fill="#8a3324" opacity="0.30" stroke="none"/>
+            <rect x="502" y="116" width="22" height="14" fill="#8a3324" opacity="0.18" stroke="none"/>
+            <rect x="476" y="130" width="72" height="14" fill="none"/>
+          </g>
+          <text x="476" y="162" font-size="10.5">A：每行和 = 1</text>
+        </g>
+
+        <g>
+          <rect x="602" y="54" width="100" height="118" fill="#fffdf9" stroke="#8a3324"/>
+          <text x="614" y="74" font-size="13.5" fill="#8a3324" font-weight="600">混合</text>
+          <text x="614" y="98" font-size="12" fill="#1a1815">O = A V</text>
+          <g stroke="#c9c1b4" fill="none">
+            <rect x="614" y="110" width="16" height="36"/>
+            <line x1="614" y1="122" x2="630" y2="122"/><line x1="614" y1="134" x2="630" y2="134"/>
+          </g>
+          <text x="614" y="162" font-size="10.5">n×d<tspan baseline-shift="sub" font-size="7">v</tspan></text>
+        </g>
+      </g>
+
+      <g stroke="#b9ae9f" fill="none" stroke-width="1.2">
+        <line x1="136" y1="113" x2="158" y2="113"/><path d="M158 113 l-5 -3 v6 z" fill="#b9ae9f"/>
+        <line x1="282" y1="113" x2="304" y2="113"/><path d="M304 113 l-5 -3 v6 z" fill="#b9ae9f"/>
+        <line x1="428" y1="113" x2="450" y2="113"/><path d="M450 113 l-5 -3 v6 z" fill="#b9ae9f"/>
+        <line x1="574" y1="113" x2="596" y2="113"/><path d="M596 113 l-5 -3 v6 z" fill="#b9ae9f"/>
+      </g>
+
+      <g font-family="-apple-system, PingFang SC, sans-serif" font-size="12" fill="#9a9188">
+        <text x="18" y="212">输入</text>
+        <text x="164" y="212">换角色</text>
+        <text x="310" y="212">算相关性</text>
+        <text x="456" y="212">变成权重</text>
+        <text x="602" y="212">取回内容</text>
+        <text x="18" y="234" font-size="10.5">n 个 token，每个是 d 维向量；整个流程只有矩阵乘法和 softmax。</text>
+      </g>
+    </svg>
+    <figcaption>一次 attention 的数据流。形状是关键：分数矩阵是 n×n，权重矩阵也是 n×n，输出回到 n×d。图据 Vaswani et al. (2017) 与 Jay Alammar 的图解改写。</figcaption>
+  </figure>
+
+  <h3>用一个玩具例子走一遍</h3>
+
+  <p>把维度压到 2，三个词是 “it / animal / street”，我们算 <strong>it 这一行</strong>。假设 it 的查询是 q = [1, 0]，三个键和值分别是：</p>
+
+  <table>
+    <thead>
+      <tr><th>token</th><th class="num">k</th><th class="num">v</th><th class="num">q·k</th><th class="num">÷√2</th><th class="num">权重</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>animal</td><td class="num">[1.0, 0.0]</td><td class="num">[0.9, 0.3]</td><td class="num">1.00</td><td class="num">0.71</td><td class="num">0.58</td></tr>
+      <tr><td>street</td><td class="num">[0.0, 1.0]</td><td class="num">[0.2, 0.7]</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.28</td></tr>
+      <tr><td>it</td><td class="num">[−1.0, 0.2]</td><td class="num">[0.4, 0.4]</td><td class="num">−1.00</td><td class="num">−0.71</td><td class="num">0.14</td></tr>
+    </tbody>
+  </table>
+
+  <p>输出 = 0.58·v<sub>animal</sub> + 0.28·v<sub>street</sub> + 0.14·v<sub>it</sub> ≈ <strong>[0.63, 0.43]</strong>。这个新向量里，animal 的成分最多，但 street 和 it 自己也没被清零。</p>
+
+  <p>请盯住权重这一列几秒：最高分 0.58，不是 1.0。这正是 attention 的工作方式——<strong>它是一次加权平均，不是一次查表</strong>。所以一个词可以同时“注意”好几个位置，这也是它能处理 “it 指动物，但累的是它” 这种多重依赖的原因。</p>
+
+  <h2>4 · 为什么除以 √d<sub>k</sub></h2>
+
+  <p>点积是 d 个数相加。假设每个维度上的乘积大致独立、均值为 0、方差为 1，那么 d 维点积的方差大约是 d——<strong>维度越高，分数越容易飙到很大</strong>。</p>
+
+  <p>分数一大，softmax 就饱和：稍微领先的那一项被推到接近 1，其余接近 0。此时 softmax 的输出几乎不再随输入连续变化，反向传播的梯度趋近于零，模型学不动。除以 √d<sub>k</sub> 把方差拉回 1 附近，让分布保持“软”，梯度才活得下来。</p>
+
+  <div class="widget">
+    <div class="widget-head">实验 · 缩放对权重分布的影响</div>
+    <p style="font-size:15px;color:var(--muted);margin:0 0 14px">四个词在同一方向上的分数基底为 1.0 / 0.5 / 0.25 / 0。拖动维度，看同一组方向在“不缩放”与“除以 √d<sub>k</sub>”下分别变成什么分布。</p>
+
+    <div style="font-size:12px;color:var(--faint);margin:8px 0 4px">未缩放（分数随维度增长）</div>
+    <div class="bars" id="bars-un"></div>
+
+    <div style="font-size:12px;color:var(--faint);margin:16px 0 4px">已缩放（除以 √d<sub>k</sub>）</div>
+    <div class="bars" id="bars-sc"></div>
+
+    <div class="controls">
+      <span class="bar-label">d<sub>k</sub> =</span>
+      <input id="dim" type="range" min="1" max="128" step="1" value="64" aria-label="键向量维度 dₖ">
+      <span id="dim-out" style="font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);min-width:3em">64</span>
+    </div>
+
+    <div class="widget-foot" id="verdict"></div>
+  </div>
+
+  <p class="note">这里必须说清一个常见误解：除以 √d<sub>k</sub> <b>不是</b>把向量归一化成单位长度，也不是让权重和为 1（那是 softmax 干的）。它只调整分数的尺度。论文原文对此只有一句解释——“点积在维度较大时数值会变大，把 softmax 推到梯度极小的区域”。<a href="https://arxiv.org/abs/1706.03762">[Vaswani et al., 2017, §3.2.1]</a></p>
+
+  <h2>5 · 小测：现在能讲清了吗</h2>
+
+  <p>五道题，点选项立刻给反馈。答错比答对更有用——它精确指出你哪一步的理解还虚。</p>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>6 · 收尾</h2>
+
+  <p>合上页面前，做一次检索练习：<strong>不看上面，用三句话把 attention 讲给一个没学过的人听。</strong>说完再展开对照。</p>
+
+  <details>
+    <summary>展开参考答案（先自己说完再看）</summary>
+    <p>每个词先发出一个查询 Q，拿它和句子里所有词的键 K 做点积、除以 √d<sub>k</sub>，再用 softmax 变成一组和为 1 的权重；然后用这组权重把所有词的值 V 加权求和，作为这个位置的新向量。于是同一个词在不同上下文里会得到不同表示，而整个过程只有矩阵乘法和 softmax，可以并行计算。</p>
+  </details>
+
+  <p>如果这三句你能顺畅说出来，attention 的主干就已经在你手里了。下一课再处理多头——它解决的是“一次只能看一种关系”的问题。</p>
+
+  <div class="footer">
+    <p style="margin-bottom:10px"><strong>本课主资源</strong>（约 15 分钟，强烈建议这一课之后看）：<a href="https://www.3blue1brown.com/lessons/attention/">3Blue1Brown：Attention in transformers, step-by-step</a>，官方双语版在 <a href="https://www.bilibili.com/video/BV1TZ421j7Ke/">B 站</a>。它用 “mole / Tower” 的例子讲“词向量如何被上下文改写”，是本文第 1、2 节最好的视觉补充。</p>
+    <p style="margin-bottom:10px"><strong>随手查</strong>：<a href="../reference/attention-cheatsheet.html">Attention 速查卡</a> —— 公式、术语、五行 PyTorch 实现、三个常见误解，一张纸。</p>
+    <p style="margin-bottom:0">任何一步觉得含糊，直接回到对话里问我。告诉我卡在哪一句，比“再讲一遍”有用得多。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  var questions = [
+    {
+      q: "Q（查询）在 attention 里代表什么？",
+      options: [
+        "我想找什么样的线索",
+        "我身上带着什么内容",
+        "我在句子里排第几位",
+        "我属于哪个注意力头"
+      ],
+      answer: 0,
+      why: "Q 是当前词发出的“检索请求”，由输入乘 W_Q 得到。它决定当前词拿什么去和别的词比较；携带内容的是 V，位置信息由位置编码单独提供。"
+    },
+    {
+      q: "K（键）最接近下面哪个东西？",
+      options: [
+        "书里写满的正文内容",
+        "图书馆的检索卡片",
+        "读者手里的借书证",
+        "书架摆放的具体位置"
+      ],
+      answer: 1,
+      why: "键是每个词对外张贴的“索引/标签”，专门用来和查询比对。匹配成功之后真正交出的内容才由 V 承载——所以 K 和 V 必须拆成两个矩阵。"
+    },
+    {
+      q: "attention 的最终输出是哪一个？",
+      options: [
+        "得分最高的那个值向量",
+        "所有键向量取平均的结果",
+        "按权重混合后的值向量之和",
+        "查询向量乘上自己的权重"
+      ],
+      answer: 2,
+      why: "输出是 Σ a_ij v_j，对值做加权求和。softmax 很少给出 1 和 0，所以通常是多个值的混合，而不是“挑一个最相关的”。"
+    },
+    {
+      q: "为什么要除以 √dₖ？",
+      options: [
+        "保证所有注意力权重相加等于一",
+        "把每个查询向量缩放成单位长度",
+        "减少多头注意力带来的计算开销",
+        "避免点积随维度变大而过于极端"
+      ],
+      answer: 3,
+      why: "点积的方差随维度线性增长，分数过大会让 softmax 饱和、梯度趋近于零。除以 √dₖ 把尺度拉回 1 附近。权重和为一由 softmax 保证，单位长度归一化是另一回事。"
+    },
+    {
+      q: "输入有 5 个 token、dₖ = 64，QKᵀ（缩放前）是什么形状？",
+      options: ["5 × 64", "5 × 5", "64 × 64", "5 × 128"],
+      answer: 1,
+      why: "Q 是 5×64，Kᵀ 是 64×5，相乘得到 5×5：每一行是一个 token 对所有 token 的相关性分数。维度 64 在这个乘法里被消掉了。"
+    }
+  ];
+  TeachQuiz.mount(document.getElementById("quiz"), questions);
+})();
+
+(function () {
+  var base = [1.0, 0.5, 0.25, 0.0];
+  var tokens = ["animal", "street", "it", "the"];
+  var dim = document.getElementById("dim");
+  var dimOut = document.getElementById("dim-out");
+  var unBox = document.getElementById("bars-un");
+  var scBox = document.getElementById("bars-sc");
+  var verdict = document.getElementById("verdict");
+  var unRows = [], scRows = [];
+
+  function softmax(z) {
+    var m = Math.max.apply(null, z);
+    var e = z.map(function (v) { return Math.exp(v - m); });
+    var s = e.reduce(function (a, b) { return a + b; }, 0);
+    return e.map(function (v) { return v / s; });
+  }
+
+  function makeRows(box, store, cls) {
+    tokens.forEach(function (t) {
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      var label = document.createElement("span");
+      label.className = "bar-label";
+      label.textContent = t;
+      var track = document.createElement("div");
+      track.className = "bar-track";
+      var fill = document.createElement("div");
+      fill.className = "bar-fill " + (cls || "");
+      var val = document.createElement("span");
+      val.className = "bar-val";
+      track.appendChild(fill);
+      row.appendChild(label); row.appendChild(track); row.appendChild(val);
+      box.appendChild(row);
+      store.push({ fill: fill, val: val });
+    });
+  }
+
+  function paint(store, weights) {
+    store.forEach(function (r, i) {
+      r.fill.style.width = (weights[i] * 100).toFixed(1) + "%";
+      r.val.textContent = weights[i].toFixed(3);
+    });
+  }
+
+  function render() {
+    var d = Number(dim.value);
+    var root = Math.sqrt(d);
+    dimOut.textContent = d;
+    var wUn = softmax(base.map(function (v) { return v * root; }));
+    var wSc = softmax(base.map(function (v) { return v; }));
+    paint(unRows, wUn);
+    paint(scRows, wSc);
+
+    var maxUn = Math.max.apply(null, wUn);
+    var maxSc = Math.max.apply(null, wSc);
+    var text;
+    if (d <= 4) {
+      text = "维度很小时，两组几乎一样：分数本身不大，softmax 自然是平的。";
+    } else if (maxUn > 0.95) {
+      text = "未缩放的最大权重已经是 " + maxUn.toFixed(3) + "，分布接近 one-hot：分数稍高一点就通吃，梯度几乎消失。缩放后最大权重仍只有 " + maxSc.toFixed(3) + "，梯度还活着。";
+    } else {
+      text = "未缩放的最大权重 " + maxUn.toFixed(3) + "，缩放后 " + maxSc.toFixed(3) + "。维度越高，两者的差距越明显。";
+    }
+    verdict.textContent = text;
+  }
+
+  makeRows(unBox, unRows, "unscaled");
+  makeRows(scBox, scRows, "");
+  dim.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

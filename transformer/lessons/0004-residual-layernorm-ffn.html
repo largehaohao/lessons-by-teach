@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 残差、LayerNorm 与 FFN：为什么能堆很深</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Transformer · 第 4 课</p>
+  <h1>残差、LayerNorm 与 FFN：<br>为什么能<em>堆</em>很深</h1>
+  <p class="deck">attention 只解决了“词之间怎么通信”。要让 96 层叠起来还能训练，还得靠三个不起眼的零件。</p>
+
+  <div class="meta">
+    <span>约 13 分钟</span>
+    <span>前置：第 1–3 课</span>
+    <span>下一课：完整架构与 mask</span>
+  </div>
+
+  <h2>1 · 堆深的两个麻烦</h2>
+
+  <p>把一层 Transformer 想成一次“加工”：每个词的向量被 attention 改写一次，再被 FFN 改写一次。层数越多，表示越抽象——但直接把 96 层摞起来，会立刻遇到两个问题：</p>
+
+  <ul>
+    <li><strong>梯度传不回去。</strong>反向传播要穿过几十个非线性变换，梯度会越乘越小（或越乘越大），底下的层几乎学不动。</li>
+    <li><strong>尺度会漂。</strong>每层都做一次加权求和和矩阵乘法，向量的数值范围逐层漂移，训练目标跟着抖。</li>
+  </ul>
+
+  <p>解决方案不是“调小学习率”，而是改结构：<strong>残差连接</strong>保证信号有一条直通的路，<strong>LayerNorm</strong> 保证每一层的输入尺度稳定。</p>
+
+  <h2>2 · 残差：给梯度修一条直达通道</h2>
+
+  <div class="eq">y = x + f(x)</div>
+
+  <p>子层不直接<em>替换</em>输入，而是把它的输出<strong>加回</strong>输入。于是每个子层只需要学“相对输入要改什么”，而不是从零重建整个表示。</p>
+
+  <p>对梯度来说，这更关键：反向传播时，y 对 x 的导数里永远有一个 <strong>+1</strong> 的直通项。哪怕 f 那一支的梯度很小，梯度也能原样穿过去。这就是为什么 96 层、甚至 120 层的模型还能训得动。</p>
+
+  <p class="note"><b>一个有用的视角：</b>把所有残差加起来看，每个 token 的表示像一条<b>残差流（residual stream）</b>——从词嵌入出发，每一层往上“写”一点东西，但从不覆盖原文。attention 和 FFN 都是往这条流里读写的模块。</p>
+
+  <figure>
+    <svg class="diagram" width="720" height="270" viewBox="0 0 720 270" role="img" aria-label="一个 Transformer block：LN、多头注意力、加法残差、LN、FFN、加法残差">
+      <g font-family="-apple-system, PingFang SC, sans-serif" font-size="12" fill="#6c635a">
+        <rect x="18" y="100" width="66" height="40" fill="#fff" stroke="#ddd6cb"/>
+        <text x="34" y="125" font-size="12.5" fill="#1a1815">x</text>
+
+        <rect x="120" y="100" width="70" height="40" fill="#fff" stroke="#ddd6cb"/>
+        <text x="134" y="125" font-size="11.5" fill="#1a1815">LN</text>
+
+        <rect x="226" y="100" width="118" height="40" fill="#fff" stroke="#ddd6cb"/>
+        <text x="240" y="125" font-size="11.5" fill="#1a1815">多头注意力</text>
+
+        <circle cx="382" cy="120" r="13" fill="#fffdf9" stroke="#8a3324"/>
+        <text x="375" y="124" font-size="14" fill="#8a3324">+</text>
+
+        <rect x="428" y="100" width="70" height="40" fill="#fff" stroke="#ddd6cb"/>
+        <text x="442" y="125" font-size="11.5" fill="#1a1815">LN</text>
+
+        <rect x="534" y="100" width="92" height="40" fill="#fff" stroke="#ddd6cb"/>
+        <text x="548" y="125" font-size="11.5" fill="#1a1815">FFN</text>
+
+        <circle cx="660" cy="120" r="13" fill="#fffdf9" stroke="#8a3324"/>
+        <text x="653" y="124" font-size="14" fill="#8a3324">+</text>
+
+        <text x="676" y="124" font-size="12" fill="#1a1815">x′</text>
+
+        <g stroke="#b9ae9f" fill="none" stroke-width="1.2">
+          <line x1="84" y1="120" x2="114" y2="120"/><path d="M114 120 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="190" y1="120" x2="220" y2="120"/><path d="M220 120 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="344" y1="120" x2="363" y2="120"/><path d="M363 120 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="395" y1="120" x2="422" y2="120"/><path d="M422 120 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="498" y1="120" x2="528" y2="120"/><path d="M528 120 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="626" y1="120" x2="641" y2="120"/><path d="M641 120 l-5 -3 v6 z" fill="#b9ae9f"/>
+
+          <path d="M52 140 L52 186 L382 186 L382 137" stroke="#8a3324" stroke-dasharray="4 3"/>
+          <path d="M382 137 l-3 6 h6 z" fill="#8a3324"/>
+          <path d="M382 140 L382 220 L660 220 L660 137" stroke="#8a3324" stroke-dasharray="4 3"/>
+          <path d="M660 137 l-3 6 h6 z" fill="#8a3324"/>
+        </g>
+
+        <text x="60" y="204" font-size="10.5" fill="#8a3324">残差：原样加回去</text>
+        <text x="390" y="238" font-size="10.5" fill="#8a3324">残差：再一次</text>
+      </g>
+    </svg>
+    <figcaption>一个 block 的两个子层，各自带一个残差。这里的排布是 Post-LN（LayerNorm 在加法之后）；现代大模型多用 Pre-LN，把 LN 挪到子层之前。</figcaption>
+  </figure>
+
+  <h2>3 · LayerNorm：让每个词的尺度稳定</h2>
+
+  <p>LayerNorm 做的事很朴素：<strong>对单个 token 的那 d 个特征做标准化</strong>，让它们的均值为 0、标准差为 1，再用两个可学习参数 γ、β 缩放和平移。</p>
+
+  <div class="eq" style="font-size:18px">
+    LN(x) = γ ⊙ <span class="frac"><span class="num">x − μ</span><span class="den">√(σ² + ε)</span></span> + β
+  </div>
+
+  <p>μ 和 σ 是<strong>这一个 token 的 d 个分量</strong>的均值和标准差——不是整个 batch，也不是整个序列。</p>
+
+  <p class="note"><b>为什么不用 BatchNorm：</b>BN 的统计量来自一个 batch 的所有样本。但序列任务里句子长短不一、batch 往往很小，而且推理时要固定统计量；LN 只依赖当前样本自己，训练和推理行为完全一致，也不用担心 padding 的干扰。这正是 LayerNorm 论文里的核心论点。<a href="https://arxiv.org/abs/1607.06450">[Ba et al., 2016]</a></p>
+
+  <div class="widget">
+    <div class="widget-head">实验 · 亲手做一次 LayerNorm</div>
+    <p style="font-size:15px;color:var(--muted);margin:0 0 14px">改四个数，看它们的均值、标准差和标准化后的结果（γ = 1，β = 0）。注意：每个数都会变，但它们之间的<em>相对</em>关系被保留下来。</p>
+    <div class="controls" style="margin-top:0">
+      <input class="lnin" type="number" step="0.1" value="1" aria-label="x1">
+      <input class="lnin" type="number" step="0.1" value="2" aria-label="x2">
+      <input class="lnin" type="number" step="0.1" value="3" aria-label="x3">
+      <input class="lnin" type="number" step="0.1" value="10" aria-label="x4">
+    </div>
+    <div class="bars" id="lnbars" style="margin-top:18px"></div>
+    <div class="widget-foot" id="lnout"></div>
+  </div>
+
+  <p>把最后一个数从 10 改回 4，看输出怎么变：<strong>LayerNorm 不改变形状，只改变位置和尺度</strong>。这也解释了它为什么有效——不管前面几层把数值放大或缩小了多少倍，下一层收到的输入始终是“均值 0、尺度 1”的。</p>
+
+  <h2>4 · FFN：逐 token 的“计算器”</h2>
+
+  <p>每个 block 里，attention 之后还有一个前馈网络（FFN）：</p>
+
+  <div class="eq" style="font-size:18px">FFN(x) = W<sub>2</sub> · act(W<sub>1</sub>x + b<sub>1</sub>) + b<sub>2</sub></div>
+
+  <p>两层全连接，中间先<strong>升维到 4 倍</strong>（d<sub>ff</sub> = 4·d<sub>model</sub>，论文里是 512 → 2048），激活后降回原维度。原始论文用 ReLU，BERT / GPT 用 GELU。</p>
+
+  <p>它<strong>逐位置独立作用</strong>：每个 token 的向量自己过一遍小 MLP，不同 token 之间不发生交互。于是 Transformer 的分工非常清晰：</p>
+
+  <div class="two">
+    <div class="panel">
+      <h4>Attention · 通信</h4>
+      <p>在 token <em>之间</em>搬运信息：谁该看谁、取回什么。改变的是“一个词知道多少上下文”。</p>
+    </div>
+    <div class="panel">
+      <h4>FFN · 计算</h4>
+      <p>在每个 token <em>内部</em>做非线性变换：存取事实、做特征组合。参数量的大头在这里。</p>
+    </div>
+  </div>
+
+  <p>参数量上，FFN 是 2·d·4d = 8d²，attention（含 W<sup>O</sup>）是 4d²——<strong>FFN 占一个 block 参数的三分之二</strong>。所谓“模型记住的知识”，很大一部分存在这些 FFN 权重里。</p>
+
+  <h2>5 · 一个 block 的完整顺序</h2>
+
+  <p>把零件拼起来，有两种排布，区别只在 LayerNorm 的位置：</p>
+
+  <table class="math">
+    <thead><tr><th>版本</th><th>写法</th><th>特点</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Post-LN</strong><br><span class="tag">原始论文</span></td><td>x = LN(x + Sublayer(x))</td><td>LN 在残差之后。梯度在输出附近偏大，需要学习率 warm-up 才稳。</td></tr>
+      <tr><td><strong>Pre-LN</strong><br><span class="tag">现代常用</span></td><td>x = x + Sublayer(LN(x))</td><td>LN 在子层之前。初始化时梯度更温和，可以去掉 warm-up，深层更好训。<a href="https://arxiv.org/abs/2002.04745">[Xiong et al., 2020]</a></td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">还要注意一点：Pre-LN 在最后需要补一次 LN（final norm），否则输出尺度会随层数增长。GPT-2、GPT-3、LLaMA 都是 Pre-LN + final norm。这不是论文原版，但已经是工程上的标准做法。</p>
+
+  <h2>6 · 小测</h2>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>7 · 收尾</h2>
+
+  <p>这一课的骨架可以压成一句话：<strong>attention 负责“词与词之间通信”，FFN 负责“每个词内部计算”，残差让信息不被覆盖，LayerNorm 让尺度不漂。</strong></p>
+
+  <details>
+    <summary>想一想：如果去掉残差、只保留 LayerNorm，模型还能堆深吗？</summary>
+    <p>会明显变差。LayerNorm 只能稳定输入的尺度，不能保证梯度有一条直通路径；每层仍然是一次完整的替换，深层网络依然会出现梯度消失。两者解决的是不同问题：LN 管尺度，残差管路径。原始论文的消融实验里，去掉任何一个都会掉点。</p>
+  </details>
+
+  <div class="footer">
+    <p style="margin-bottom:10px"><strong>本课主资源</strong>：《动手学深度学习》<a href="https://zh-v2.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html">10.6 节末尾关于残差与 LN 的讨论</a>；想看 LN 的原始动机读 <a href="https://arxiv.org/abs/1607.06450">Layer Normalization</a>，想看 Pre-LN 为什么更稳读 <a href="https://arxiv.org/abs/2002.04745">On Layer Normalization in the Transformer Architecture</a>。</p>
+    <p style="margin-bottom:0">下一课把 encoder、decoder、mask、训练目标拼成完整架构，并解释 BERT、GPT、T5 三种形态的差别。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/tools.js"></script>
+<script>
+(function () {
+  var inputs = document.querySelectorAll(".lnin");
+  var box = document.getElementById("lnbars");
+  var foot = document.getElementById("lnout");
+  var rows = [];
+
+  inputs.forEach(function (inp, i) {
+    var row = document.createElement("div");
+    row.className = "bar-row";
+    var label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = "x" + (i + 1);
+    var track = document.createElement("div");
+    track.className = "bar-track";
+    track.style.position = "relative";
+    var fill = document.createElement("div");
+    fill.className = "bar-fill";
+    fill.style.position = "absolute";
+    fill.style.top = "0";
+    var val = document.createElement("span");
+    val.className = "bar-val";
+    track.appendChild(fill);
+    row.appendChild(label); row.appendChild(track); row.appendChild(val);
+    box.appendChild(row);
+    rows.push({ fill: fill, val: val });
+    inp.addEventListener("input", render);
+  });
+
+  function render() {
+    var x = [];
+    inputs.forEach(function (inp) { x.push(Number(inp.value) || 0); });
+    var mean = x.reduce(function (a, b) { return a + b; }, 0) / x.length;
+    var varr = x.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / x.length;
+    var sd = Math.sqrt(varr);
+    var z = TeachTools.layerNorm(x, null, null);
+
+    rows.forEach(function (r, i) {
+      var v = z[i];
+      var half = Math.min(Math.abs(v) / 2.4, 1) * 50;
+      r.fill.style.width = half + "%";
+      r.fill.style.left = v >= 0 ? "50%" : (50 - half) + "%";
+      r.fill.className = "bar-fill " + (v >= 0 ? "pos" : "neg");
+      r.val.textContent = v.toFixed(2);
+    });
+
+    foot.innerHTML = "μ = " + mean.toFixed(2) + "　·　σ = " + sd.toFixed(2) +
+      "　·　ε = 1e-5　·　输出均值 ≈ 0、标准差 ≈ 1" +
+      (sd < 1e-6 ? "　（四个数完全相同时，分母只剩 ε，输出全为 0——这正是 ε 存在的意义）" : "");
+  }
+
+  render();
+})();
+
+(function () {
+  var questions = [
+    {
+      q: "残差连接最核心的作用是什么？",
+      options: ["给梯度一条直通路径", "把向量维度翻一倍", "替代 LayerNorm 的作用", "增加非线性表达能力"],
+      answer: 0,
+      why: "y = x + f(x) 让 y 对 x 的导数永远包含一个 +1 项，梯度不必穿过所有非线性层就能回到浅层；同时每层只需学“增量”。"
+    },
+    {
+      q: "LayerNorm 是在哪个维度上算均值和方差？",
+      options: ["整个 batch 的所有样本", "单个 token 的特征维", "整个序列的所有 token", "每个注意力头的维度"],
+      answer: 1,
+      why: "LN 对每个样本、每个位置的 d 个特征做标准化，与 batch 大小和序列长度无关，所以训练与推理行为一致。"
+    },
+    {
+      q: "序列模型里为什么一般用 LN 而不是 BN？",
+      options: ["LN 的计算更便宜", "BN 无法反向传播", "统计量不依赖 batch", "LN 能替代残差连接"],
+      answer: 2,
+      why: "BN 依赖 batch 统计量，句子长度不一、batch 小、推理时要冻结统计量，都不方便；LN 只用当前 token 自己的特征。"
+    },
+    {
+      q: "一个 block 中，FFN 的参数量大约占多少？",
+      options: ["三分之一", "四分之一", "几乎为零", "三分之二"],
+      answer: 3,
+      why: "FFN 是 2·d·4d = 8d²，attention 是 4d²，合计 12d²，FFN 占 8/12 ≈ 67%。这也是大模型参数的主要去处。"
+    },
+    {
+      q: "Pre-LN 和 Post-LN 的关键差别是？",
+      options: ["LN 放在子层之前", "LN 的公式不同", "Pre-LN 没有残差", "Post-LN 不用 FFN"],
+      answer: 0,
+      why: "Pre-LN 写成 x + Sublayer(LN(x))，梯度在初始化时更温和，深层更容易训练；Post-LN 把 LN 放在加法之后，需要 warm-up。"
+    }
+  ];
+  TeachQuiz.mount(document.getElementById("quiz"), questions);
+})();
+</script>
+</body>
+</html>

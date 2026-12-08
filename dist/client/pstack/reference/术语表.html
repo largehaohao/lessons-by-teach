@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>术语对照表 · pstack / superpowers / Matt Pocock</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 54rem; }
+  .tag { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 0.72rem; background: #e0f0ee; color: #14524d; padding: 0.1em 0.45em; border-radius: 3px; margin-right: 0.4em; white-space: nowrap; }
+  .tag.sp { background: #f3e3e0; color: #9a3324; }
+  .tag.mp { background: #e3ecf4; color: #1f4e79; }
+</style>
+</head>
+<body>
+
+<h1>术语对照表</h1>
+<p class="lesson-meta">参考文档 · 三套体系同一套词，但含义不同 · 每课都以此表为准</p>
+
+<h2>三套体系里各有专名的词</h2>
+
+<dl class="glossary">
+<dt><span class="tag">pstack</span>路由技能 / routing skill</dt>
+<dd>本套体系的入口（<code>poteto-mode</code>）。它的工作不是干活，而是先判断"这任务属于哪一类"，再把对应 playbook 的步骤搬进待办清单。观点：先分类，再动手。</dd>
+
+<dt><span class="tag">pstack</span>playbook（操作流程）</dt>
+<dd>一套带职责声明的步骤文件，如 <code>bug-fix</code>、<code>babysit</code>。首行写"你负责什么"，末行写 <code>Reply:</code> 规定回复内容。22 套，按需只加载一套——这是控制上下文的主要手段。</dt>
+
+<dt><span class="tag">pstack</span>原则技能（principle-*）与"引用原则"</dt>
+<dd>24 条独立成技能的工程原则。规则：引用前必须读该条叶文件，回复里必须说出"哪条原则改变了哪个决定"。它是可审计的，不是口号。</dd>
+
+<dt><span class="tag">pstack</span>角色模型 / 模型分档</dt>
+<dd><code>models.json</code> 把"角色"映射到具体模型：default、strongest、worker、panel。审查者刻意来自不同模型家族，避免自己审自己。</dt>
+
+<dt><span class="tag">pstack</span>verify-&lt;app&gt; 技能</dt>
+<dd>用 <code>create-verification-skill</code> 给项目生成的专用验证技能：教 agent 怎么启动应用、走哪些关键流程、留下什么证据。属于"可复用基础设施"，不是一次性检查。</dt>
+
+<dt><span class="tag">pstack</span>决策日志（.audit/*.tsv）</dt>
+<dd>长任务或无人值守执行时按 <code>show-me-your-work</code> 写的 append-only 记录，最后由另一个模型复核。用于事后追责，不是给人看的日报。</dt>
+
+<dt><span class="tag sp">superpowers</span>技能强制调用（1% 规则）</dt>
+<dd><code>using-superpowers</code> 的硬规则：只要有 1% 可能相关，就必须在回复、澄清、读文件之前调用技能。"先查技能，再问问题"。</dd>
+
+<dt><span class="tag sp">superpowers</span>SDD（subagent-driven development）</dt>
+<dd>主执行模式：计划里的每个任务派一个全新 subagent，完成后过两轮审查（规格符合 → 代码质量），编排者验收通过才进下一个。</dt>
+
+<dt><span class="tag sp">superpowers</span>brainstorming</dt>
+<dd>编码前的需求提问阶段：不写代码，先把"你到底想做什么"问出来，再把 spec 分块给你确认。它是流程的第一道闸门。</dd>
+
+<dt><span class="tag sp">superpowers</span>verification-before-completion</dt>
+<dd>把"宣布完成"卡在真实验证之后的技能。与 pstack 的 Prove It Works 目标一致，区别在于它由强制触发保证，pstack 由路由与证据要求保证。</dt>
+
+<dt><span class="tag mp">Matt</span>grilling（逼问）</dt>
+<dd>把设计当作一棵树，只问"前置条件已定"的那批问题（frontier），一轮问一批，每题附推荐答案。<code>grill-with-docs</code> 是它加上写 ADR 与术语的版本。</dt>
+
+<dt><span class="tag mp">Matt</span>垂直切片（vertical slice）</dt>
+<dd><code>to-issues</code> 的产物单位：一个 ticket 从界面到数据要能独立跑通，而不是"先做所有后端，再做所有前端"。</dd>
+
+<dt><span class="tag mp">Matt</span>深模块（deep module）</dt>
+<dd><code>codebase-design</code> 的核心词汇：小接口后藏大量行为，放在干净的接缝上，通过接口就能测试。用词是刻意的，别换成"组件""服务""接口层"。</dd>
+
+<dt><span class="tag mp">Matt</span>GLOSSARY.md / ADR</dt>
+<dd>领域模型的两个落点：术语表（统一叫法）与架构决策记录（为什么这样定）。作用与 pstack 的原则技能类似——让下一个 agent 不用靠猜。</dd>
+
+<dt><span class="tag mp">Matt</span>双轴 review</dt>
+<dd><code>code-review</code> 把评审拆成两轴：符合仓库规范（standards）与忠实实现规格（spec），各跑一个并行子代理，最后由技能汇总。</dd>
+</dl>
+
+<h2>三套体系共用、但权重不同的词</h2>
+
+<dl class="glossary">
+<dt>验收条件（acceptance criteria）</dt>
+<dd>pstack 把它当成输入（开口就要给），superpowers 把它当成 brainstorming 的产出，Matt 把它切成 tickets。同一件事，出现在流程的不同位置。</dd>
+
+<dt>子代理（subagent）</dt>
+<dd>三套都用，但目的不同：pstack 用来分模型与省上下文；superpowers 用来隔离任务、做两轮审查；Matt 用来让两条评审轴互不污染。</dt>
+
+<dt>证据（evidence）</dt>
+<dd>pstack 的硬要求：断言必须标注"实测 / 推断 / 猜测"，能自己跑的检查自己跑。superpowers 叫 verification，Matt 叫 test-first 与 diagnosing。三家都反对"agent 说它好了就算好了"。</dd>
+</dl>
+
+<div class="lesson-nav">
+<a href="pstack-对照表.html">← 三体系对照表</a>
+<a href="../lessons/0001-三套体系控制权在谁手里.html">第 1 课 →</a>
+</div>
+
+</body>
+</html>

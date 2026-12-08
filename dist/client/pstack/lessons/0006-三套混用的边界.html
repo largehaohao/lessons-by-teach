@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · 三套混用的边界</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  sup.cite { font-size: 0.72rem; vertical-align: super; line-height: 0; }
+  sup.cite a { border: none; color: var(--muted); margin-left: 0.15em; }
+  h3.crash { margin-top: 1.8em; font-size: 1.05rem; }
+  h3.crash .num { color: var(--accent); margin-right: 0.4em; }
+  pre.md { background: #fbfaf3; border-left: 3px solid var(--accent); }
+</style>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<p class="lesson-meta">第 6 课 · pstack 与三体系 · 约 15 分钟 · 收尾课</p>
+
+<h1>三套混用的边界：写一份你自己的协议</h1>
+
+<p>前五课你都在分开看它们。真实情况是同时装着，问题也正好出在这里：<strong>两套体系会同时抢同一个任务</strong>，而且都自认为有理。这一课不教 pstack，教你怎么把三套摆到同一个工作台上。</p>
+
+<h2>四个真实撞车点</h2>
+
+<h3 class="crash"><span class="num">1</span>触发权：谁先动手</h3>
+<p>superpowers 的 1% 规则会抢在一切之前——包括抢在 <code>poteto-mode</code> 之前。你在 Claude Code 里说"就走 pstack"，superpowers 也认为自己该先调用 brainstorming。这不是缺陷，是两者都把"先接住任务"当成自己的职责。</p>
+<p><strong>解法：</strong>在项目规则里写明启用条件。pstack 自带开关（其 SessionStart hook 可以被配置关掉），superpowers 也可以按项目禁用；或者反过来，明确写"pstack 任务只在用户显式调用 /pstack:poteto-mode 时启用"。选一个写死，别留给模型临场判断。</p>
+
+<h3 class="crash"><span class="num">2</span>子代理约定：两份 brief 会打架</h3>
+<p>pstack 要求子代理用 <code>pstack:poteto-agent</code>、开工第一行先读 <code>worker.md</code>、按角色指定模型，上下文用文件路径传。superpowers 的 SDD 要求每任务一个全新 subagent，做完过两轮审查（规格 → 质量），编排者逐项验收<sup class="cite"><a href="https://github.com/obra/superpowers">[1]</a></sup>。两套都合理，但混着用一个 agent 会让它不知道该听谁的。</p>
+<p><strong>解法：</strong>一次只跑一套。跑 pstack 时，子代理只背 pstack 的 brief；跑 SDD 时，别让 pstack 的流程插进来。</p>
+
+<h3 class="crash"><span class="num">3</span>产物落点：三份账，谁是主账</h3>
+<p>superpowers 写 <code>docs/superpowers/specs</code> 与 <code>plans</code>；Matt 那套沉淀 <code>GLOSSARY.md</code> 与 ADR；pstack 留 <code>.audit/&lt;task&gt;.tsv</code> 和一串 PR。三份都写，三个月后没人知道哪份是真的。</p>
+<p><strong>解法：</strong>按懒惰协议办——<em>把同一个选择收到唯一事实来源</em>。建议的分工：<strong>规格与计划归 superpowers（它本来就在写），领域术语与决策归 Matt（它本来就在写），每次执行的证据与判定归 pstack 的 tsv + PR</strong>。三者互相引用，不互相复制。</p>
+
+<h3 class="crash"><span class="num">4</span>完成定义：三个版本</h3>
+<p>superpowers 说"没有新鲜的验证证据不许声称完成"；pstack 说"在真实产物上验证，并标注实测/推断/猜测"；Matt 说"测试先红后绿，重构不属循环内"。三者不冲突，但宽严不同，混用就会出现"按 A 算完了、按 B 还没"。</p>
+<p><strong>解法：</strong>统一取最严的那条——<strong>证据 > 宣称</strong>，且证据必须能在真实产物上重放。这条同时满足三家，也省得你记三套口径。</p>
+
+<h2>一份可以直接粘贴的协议</h2>
+
+<p>把下面这段放进你主力仓库的 <code>CLAUDE.md</code>（或 <code>AGENTS.md</code>），改掉项目名即可。它的作用是让"谁先动手"这件事在项目层就定死。</p>
+
+<pre class="md"><code>## 技能体系分工（一次只跑一套，显式声明）
+
+- 只读调查/搞清现状 → pstack `how`；要追动机就用 `why`
+- 需求说不清 → superpowers `brainstorming`；方案有争议 → `grilling`
+- 验收条件写得出来 → `/pstack:poteto-mode`，先给「目标 · 验收条件 · 证据」
+- 局部重构、测试写法、单点评审 → Matt 的 `tdd` / `code-review`
+- 多 PR 或通宵批量 → pstack `autopilot-full`；合并永远由人点
+
+规则：
+1. 开工第一句声明本轮使用哪套体系，中途不切换。
+2. 规格/计划写 `docs/superpowers/`；术语与 ADR 写项目根；执行证据写 `.audit/<task>.tsv`。
+3. 完成口径统一为“真实产物上的证据”，不接受“测试过了”作为唯一证据。
+4. 不可逆动作（强推共享分支、部署、删数据、对外发消息）一律停下等人。</code></pre>
+
+<div class="card green">
+<p class="card-title">为什么这份协议比"学好三套体系"更值钱</p>
+<p>三套体系各自都在快速演化，学会细节会过期；但"哪个任务归谁、账记在哪、什么算完成"这三条一旦定下来，任何一套升级都不会把你打乱。这份协议就是你自己的 harness。</p>
+</div>
+
+<h2>验收演练：一次"声明式开局"</h2>
+
+<div class="exercise">
+<h3>15 分钟练习</h3>
+<p>拿一个明天真要做的小任务，按协议走一遍：</p>
+<ol>
+<li>第一句写：<strong>本轮使用 pstack（或 superpowers / Matt），原因是……</strong></li>
+<li>按归属表给出三要素或计划落点。</li>
+<li>做完后，把证据写到协议指定的位置。</li>
+</ol>
+<p>然后回答一个问题：<strong>如果同事明天接手，他能不能只靠这三处记录（规格、术语、证据）把事情接上？</strong>能，你就真的把三套体系变成了一套工作流。</p>
+</div>
+
+<h2>检验</h2>
+
+<div class="quiz" data-quiz>
+  <div class="quiz-question" data-answer="B">
+    <p class="q">1. 最容易出现的撞车是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l6q1" value="A"> 两套体系的模型价格不同</label></li>
+      <li><label><input type="radio" name="l6q1" value="B"> 两套都想第一个接住任务</label></li>
+      <li><label><input type="radio" name="l6q1" value="C"> 两套的技能文件格式冲突</label></li>
+      <li><label><input type="radio" name="l6q1" value="D"> 两套都不支持中文提示词</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="C">
+    <p class="q">2. 三份文档并存时，按哪条原则处理最合适？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l6q2" value="A"> 体验优先，选最好看的</label></li>
+      <li><label><input type="radio" name="l6q2" value="B"> 让操作幂等，都写两份</label></li>
+      <li><label><input type="radio" name="l6q2" value="C"> 懒惰协议，收到唯一来源</label></li>
+      <li><label><input type="radio" name="l6q2" value="D"> 穷尽设计空间，再定格式</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">3. 三家对"完成"的口径宽严不同，统一取哪条？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l6q3" value="A"> 真实产物可重放的证据</label></li>
+      <li><label><input type="radio" name="l6q3" value="B"> 测试全部通过即可</label></li>
+      <li><label><input type="radio" name="l6q3" value="C"> 评审通过即可算完成</label></li>
+      <li><label><input type="radio" name="l6q3" value="D"> 谁先跑完谁说了算</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="D">
+    <p class="q">4. 协议里"开工第一句声明用哪套"的作用是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l6q4" value="A"> 让日志看起来更整齐</label></li>
+      <li><label><input type="radio" name="l6q4" value="B"> 满足审计的形式要求</label></li>
+      <li><label><input type="radio" name="l6q4" value="C"> 提醒模型节省上下文</label></li>
+      <li><label><input type="radio" name="l6q4" value="D"> 把触发权从模型手里收回</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+</div>
+
+<h2>课程到此，你手里有什么</h2>
+
+<ul>
+<li>一条主线：<strong>三套体系的差别是控制权、验收条件、证据</strong>，不是功能多寡。</li>
+<li>一个闭环：<strong>三要素开口 → playbook 抄进待办 → skip 留痕 → 真实产物验证 → 报账式回复</strong>。</li>
+<li>一把尺子：24 条原则，引用要读叶文件、要点名、要说清改了哪个决定。</li>
+<li>一条安全带：无人值守先写可检查的出口条件，不可逆动作一律停下。</li>
+<li>一份协议：谁先动手、账记在哪、什么算完成。</li>
+</ul>
+
+<p>下一步不用急着学新东西。真正该做的是把第 6 课那份协议落到一个仓库里跑两周，然后再考虑 pstack 的 <code>automate-me</code>——它会扫你最近几周的会话，把重复出现两次以上的沟通、验证、拆 PR 习惯提炼成你自己的 <code>&lt;你的名字&gt;-mode</code> 技能<sup class="cite"><a href="https://johnny-zbb.github.io/inside-pstack-zh/">[2]</a></sup>。那一步才叫"把方法论变成你自己的"。</p>
+
+<p>随时回来找我：协议要不要改、某一轮到底该不该放手、playbook 选得对不对，都可以直接问。</p>
+
+<div class="lesson-nav">
+<a href="0005-并行与无人值守.html">← 第 5 课</a>
+<a href="../reference/任务归属决策表.html">参考：任务归属决策表 →</a>
+</div>
+
+</body>
+</html>

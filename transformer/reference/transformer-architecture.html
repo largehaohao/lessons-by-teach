@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer 架构速查卡</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  body { font-size: 16px; }
+  .wrap { max-width: 780px; padding: 56px 28px 80px; }
+  h1 { font-size: 30px; }
+  h2 { margin: 34px 0 12px; }
+  table { margin: 16px 0 22px; font-size: 14px; }
+  td, th { padding: 7px 8px; }
+  .code { font-size: 12.5px; padding: 14px 16px; margin: 16px 0; }
+  p { margin-bottom: 12px; }
+  .foot { font-size: 13px; color: var(--faint); margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Reference · 速查卡 2</p>
+  <h1>Transformer 架构速查卡</h1>
+  <p class="deck" style="font-size:16px;margin-bottom:20px">从 token 到下一个词的概率，一张纸。与《Attention 速查卡》配套使用。</p>
+
+  <h2>一页流程</h2>
+
+  <figure style="margin:14px 0 18px">
+    <svg class="diagram" width="720" height="150" viewBox="0 0 720 150" role="img" aria-label="token → embedding + 位置 → N 个 block → final norm → linear → softmax">
+      <g font-family="-apple-system, PingFang SC, sans-serif" font-size="11.5" fill="#6c635a">
+        <rect x="8" y="42" width="92" height="52" fill="#fff" stroke="#ddd6cb"/>
+        <text x="18" y="64" font-size="12" fill="#1a1815">token</text>
+        <text x="18" y="82" font-size="10.5">B × n</text>
+
+        <rect x="120" y="42" width="104" height="52" fill="#fff" stroke="#ddd6cb"/>
+        <text x="130" y="64" font-size="12" fill="#1a1815">embedding + PE</text>
+        <text x="130" y="82" font-size="10.5">B × n × d</text>
+
+        <rect x="244" y="34" width="150" height="68" fill="#fffdf9" stroke="#8a3324"/>
+        <text x="254" y="56" font-size="11.5" fill="#8a3324">N × block</text>
+        <text x="254" y="74" font-size="10.5">attention + FFN</text>
+        <text x="254" y="90" font-size="10.5">残差 + LN</text>
+
+        <rect x="414" y="42" width="86" height="52" fill="#fff" stroke="#ddd6cb"/>
+        <text x="424" y="64" font-size="11.5" fill="#1a1815">final LN</text>
+        <text x="424" y="82" font-size="10.5">可选但常用</text>
+
+        <rect x="520" y="42" width="80" height="52" fill="#fff" stroke="#ddd6cb"/>
+        <text x="530" y="64" font-size="11.5" fill="#1a1815">Linear</text>
+        <text x="530" y="82" font-size="10.5">→ V 维</text>
+
+        <rect x="620" y="42" width="86" height="52" fill="#fff" stroke="#ddd6cb"/>
+        <text x="630" y="64" font-size="11.5" fill="#1a1815">Softmax</text>
+        <text x="630" y="82" font-size="10.5">B × n × V</text>
+
+        <g stroke="#b9ae9f" fill="none" stroke-width="1.1">
+          <line x1="100" y1="68" x2="114" y2="68"/><path d="M114 68 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="224" y1="68" x2="238" y2="68"/><path d="M238 68 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="394" y1="68" x2="408" y2="68"/><path d="M408 68 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="500" y1="68" x2="514" y2="68"/><path d="M514 68 l-5 -3 v6 z" fill="#b9ae9f"/>
+          <line x1="600" y1="68" x2="614" y2="68"/><path d="M614 68 l-5 -3 v6 z" fill="#b9ae9f"/>
+        </g>
+      </g>
+    </svg>
+    <figcaption style="font-size:12px">形状在 block 内部始终是 B×n×d，只有最后的线性层把 d 映射到词表大小 V。B 是 batch，n 是序列长度。</figcaption>
+  </figure>
+
+  <h2>一个 block（Pre-LN，现代写法）</h2>
+  <div class="code">x = x + MHA(LN_1(x))     # 通信：token 之间
+x = x + FFN(LN_2(x))     # 计算：每个 token 内部
+out = LN_final(x)         # 堆叠结束后补一次</div>
+  <p style="font-size:14px;color:var(--muted)">原始论文是 Post-LN：<code>x = LN(x + Sublayer(x))</code>，需要 warm-up。Pre-LN 梯度更稳，GPT-2/3、LLaMA 都用它。</p>
+
+  <h2>形状与参数</h2>
+  <table class="math">
+    <thead><tr><th>量</th><th>形状</th><th>参数量</th></tr></thead>
+    <tbody>
+      <tr><td>词嵌入</td><td>V × d</td><td>V·d</td></tr>
+      <tr><td>每头 Q/K/V 投影</td><td>d × d<sub>k</sub></td><td>3d·d<sub>k</sub>（h 头合计 3d²）</td></tr>
+      <tr><td>输出投影 W<sup>O</sup></td><td>d × d</td><td>d²</td></tr>
+      <tr><td>FFN（4 倍升维）</td><td>d → 4d → d</td><td>8d²</td></tr>
+      <tr><td><strong>单层合计</strong></td><td>—</td><td><strong>12d²</strong>（FFN 占 2/3）</td></tr>
+      <tr><td>全模型</td><td>—</td><td>N·12d² + 2·V·d（词嵌入 + 输出层）</td></tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:14px">校验：GPT-3（d=12288、N=96、d<sub>ff</sub>=4d、V≈50257）代入得 ≈ 175B。这个公式比记数字可靠。</p>
+
+  <h2>三种形态</h2>
+  <table class="math">
+    <thead><tr><th>形态</th><th>代表</th><th>attention</th><th>训练目标</th></tr></thead>
+    <tbody>
+      <tr><td>encoder-only</td><td>BERT</td><td>双向，无因果 mask</td><td>MLM（挖空填词）</td></tr>
+      <tr><td>decoder-only</td><td>GPT / LLaMA</td><td>因果 mask</td><td>下一个词预测</td></tr>
+      <tr><td>encoder-decoder</td><td>原版 / T5</td><td>双向 encoder + 因果 decoder + cross-attention</td><td>seq2seq 交叉熵</td></tr>
+    </tbody>
+  </table>
+
+  <h2>术语补充</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:28%"><strong>cross-attention</strong></td><td>Q 来自 decoder，K/V 来自 encoder。让解码器检索输入序列。</td></tr>
+      <tr><td><strong>causal mask</strong></td><td>打分矩阵右上角置 −∞，禁止看到未来位置。只用在生成侧。</td></tr>
+      <tr><td><strong>teacher forcing</strong></td><td>训练时用真实的前缀作为输入，整句一次前向，每个位置都算一个损失。</td></tr>
+      <tr><td><strong>KV cache</strong></td><td>推理时缓存每层已生成 token 的 K/V，避免重复计算；显存随上下文线性增长。</td></tr>
+      <tr><td><strong>final norm</strong></td><td>Pre-LN 结构在最后一个 block 之后补的 LayerNorm，防止输出尺度随层数漂移。</td></tr>
+      <tr><td><strong>residual stream</strong></td><td>把所有残差相加得到的“主干通道”，各子层往里读写而不覆盖。</td></tr>
+      <tr><td><strong>RoPE</strong></td><td>按位置旋转 Q/K 的相对位置编码，长上下文模型的主流选择。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>论文默认值（对照用）</h2>
+  <p style="font-size:14.5px">原版：N = 6 层 encoder + 6 层 decoder，d<sub>model</sub> = 512，h = 8（每头 64 维），d<sub>ff</sub> = 2048，dropout 0.1，label smoothing 0.1，Adam + warm-up。参数量约 65M。<a href="https://arxiv.org/abs/1706.03762">[Vaswani et al., 2017]</a></p>
+
+  <h2>三个常见误解</h2>
+  <p><strong>1. “Transformer 必须有 encoder 和 decoder。”</strong> 不是。原版是 encoder-decoder，但 BERT 只留 encoder，GPT 只留 decoder，零件是同一套。</p>
+  <p><strong>2. “BERT 的 mask 和 causal mask 是一回事。”</strong> 不是。causal mask 是结构上的可见性限制；BERT 的 mask 是训练时随机遮词的数据增强手段。</p>
+  <p><strong>3. “多头注意力把参数变多了。”</strong> 不是。单头 4d²，多头也是 4d²；多头是把维度切开并行，不是加宽。</p>
+
+  <div class="foot">
+    配套课程：<a href="../lessons/0005-full-architecture.html">第 5 课 · 完整架构</a> ·
+    <a href="../lessons/0006-capstone.html">第 6 课 · 结课</a><br>
+    主要依据：Vaswani et al. (2017)；The Illustrated Transformer；《动手学深度学习》第 10 章。
+  </div>
+
+</div>
+</body>
+</html>

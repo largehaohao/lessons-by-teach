@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer 课程 · 从 attention 到整机</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Teach · Transformer</p>
+  <h1>Transformer：从 <em>attention</em> 到整机</h1>
+  <p class="deck">六节课，一条线：一个词怎么取信息 → 怎么同时看几种关系 → 怎么记住顺序 → 怎么堆到 96 层 → 怎么装成一台机器 → 怎么讲给别人听。</p>
+
+  <div class="meta">
+    <span>6 节课</span>
+    <span>约 85 分钟</span>
+    <span>2 张速查卡</span>
+    <span>中文 · 每课 10–15 分钟</span>
+  </div>
+
+  <h2>课程</h2>
+
+  <a class="lesson-card" href="lessons/0001-attention-what-it-does.html">
+    <span class="n">01</span>
+    <span><span class="t">Attention：让每个词去看别的词</span><span class="d">Q / K / V 三个角色，四步计算，为什么除以 √dₖ。带一个可拖动的 softmax 实验。</span></span>
+    <span class="m">12 分钟</span>
+  </a>
+
+  <a class="lesson-card" href="lessons/0002-multi-head-attention.html">
+    <span class="n">02</span>
+    <span><span class="t">多头注意力：一次看几种关系</span><span class="d">一个头只有一种相似度标准。多头把 d 切成 h 份；参数量其实一模一样。</span></span>
+    <span class="m">12 分钟</span>
+  </a>
+
+  <a class="lesson-card" href="lessons/0003-positional-encoding.html">
+    <span class="n">03</span>
+    <span><span class="t">位置编码：顺序为什么会丢</span><span class="d">attention 分不清“猫追狗”和“狗追猫”。正弦指纹怎么补，RoPE 又改了什么。</span></span>
+    <span class="m">12 分钟</span>
+  </a>
+
+  <a class="lesson-card" href="lessons/0004-residual-layernorm-ffn.html">
+    <span class="n">04</span>
+    <span><span class="t">残差、LayerNorm 与 FFN</span><span class="d">为什么能堆到 96 层：梯度直通、尺度稳定。以及“attention 通信、FFN 计算”的分工。</span></span>
+    <span class="m">13 分钟</span>
+  </a>
+
+  <a class="lesson-card" href="lessons/0005-full-architecture.html">
+    <span class="n">05</span>
+    <span><span class="t">完整架构：从 encoder-decoder 到 GPT</span><span class="d">encoder / decoder / cross-attention、因果 mask、训练与推理。BERT、GPT、T5 的区别。</span></span>
+    <span class="m">14 分钟</span>
+  </a>
+
+  <a class="lesson-card" href="lessons/0006-capstone.html">
+    <span class="n">06</span>
+    <span><span class="t">结课：把 Transformer 讲给别人听</span><span class="d">一份 5 分钟讲稿、六个高频追问的回答、八道综合测验、一张自检清单。</span></span>
+    <span class="m">15 分钟</span>
+  </a>
+
+  <h2>速查卡</h2>
+
+  <a class="lesson-card" href="reference/attention-cheatsheet.html">
+    <span class="n">A</span>
+    <span><span class="t">Attention 速查卡</span><span class="d">公式、形状、五行 PyTorch、术语表、三个常见误解。一页，可打印。</span></span>
+    <span class="m">Reference</span>
+  </a>
+
+  <a class="lesson-card" href="reference/transformer-architecture.html">
+    <span class="n">B</span>
+    <span><span class="t">Transformer 架构速查卡</span><span class="d">完整流程、参数量公式（能对上 GPT-3 的 175B）、三种形态、论文默认值。</span></span>
+    <span class="m">Reference</span>
+  </a>
+
+  <h2>怎么用</h2>
+
+  <ul>
+    <li><strong>按顺序读。</strong>第 2 课的多头默认你懂 Q/K/V，第 5 课的 mask 默认你懂 attention——跳着读会在某一步卡住。</li>
+    <li><strong>先读，再做小测。</strong>每课末尾的题是检索练习，答错比答对有用：它精确指出哪一步的理解还虚。</li>
+    <li><strong>卡住就回来问。</strong>告诉我卡在哪一句，比“再讲一遍”有用得多。每课末尾的“收尾”部分也留了一个自测问题。</li>
+  </ul>
+
+  <p class="note">这套课是按你的目标定制的：<b>能讲清原理</b>，而不是手写实现。所以每课都有一句“可以直接说出口”的总结，代码只出现在速查卡里作佐证。如果你的目标变了（比如想自己训一个小模型），告诉我，课程顺序可以重排。</p>
+
+  <div class="footer">
+    <p style="margin-bottom:0">工作区里还有 <code>MISSION.md</code>（学习目标）、<code>RESOURCES.md</code>（经过筛选的资料与社区）、<code>NOTES.md</code>（教学偏好记录）。课程内容依据 Vaswani et al. (2017)、3Blue1Brown、The Illustrated Transformer 与《动手学深度学习》，每课末尾都标了当课的主资源。</p>
+  </div>
+
+</div>
+</body>
+</html>

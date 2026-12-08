@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>任务归属决策表</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 58rem; }
+  table.d { font-size: 0.85rem; }
+  table.d td:first-child { width: 13rem; }
+  table.d td:nth-child(2) { width: 7rem; font-weight: 600; }
+  .q4 { border: 1px solid var(--rule); border-radius: 4px; padding: 1em 1.2em; background: #fff; margin: 1.4em 0; }
+  .q4 p { margin: 0.45em 0; font-size: 0.92rem; }
+  .q4 strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<h1>任务归属决策表</h1>
+<p class="lesson-meta">参考文档 · 一页决定"这活交给谁" · 配套第 2 课与第 6 课</p>
+
+<h2>四问定位</h2>
+
+<div class="q4">
+<p><strong>① 我只想搞清楚现状吗？</strong>　是 → pstack <code>how</code>（要追动机加 <code>why</code>）　否 → 往下</p>
+<p><strong>② 我能写出可观察的验收条件吗？</strong>　不能 → 先用 superpowers <code>brainstorming</code> 或 Matt <code>grilling</code> 问出来　能 → 往下</p>
+<p><strong>③ 是局部改动还是多 PR 工程？</strong>　局部 → Matt 的 <code>tdd</code> / <code>code-review</code> / <code>prototype</code>　多 PR 或通宵 → pstack 的 <code>babysit</code> / <code>autopilot</code></p>
+<p><strong>④ 我愿意让 agent 自己下判断吗？</strong>　不愿意 → superpowers 的批准闸门　愿意 → pstack 的 Never Block on the Human</p>
+</div>
+
+<h2>常见任务对照</h2>
+
+<table class="d">
+<thead><tr><th>你手上的活</th><th>交给</th><th>第一动作</th></tr></thead>
+<tbody>
+<tr><td>"这模块怎么接线的"</td><td>pstack</td><td><code>/pstack:how</code>，只读，不许改</td></tr>
+<tr><td>"它当初为什么这么设计"</td><td>pstack</td><td><code>/pstack:why</code>，按证据来源逐级给置信度</td></tr>
+<tr><td>"我要做 X，但说不清要什么"</td><td>superpowers</td><td><code>brainstorming</code>，分块确认 spec</td></tr>
+<tr><td>"方案有两个方向，选哪个"</td><td>Matt 或 pstack</td><td><code>grilling</code> 逼问，或 <code>/pstack:arena</code> 跑候选盲评</td></tr>
+<tr><td>"这个 bug 修了两次都没好"</td><td>pstack</td><td><code>attack-the-premise</code>：写前提，设计证伪观察</td></tr>
+<tr><td>"小改动，但我怀疑炸得远"</td><td>pstack</td><td><code>/pstack:blast-radius</code>，跑真实的消费者</td></tr>
+<tr><td>"验收写清了，实现吧"</td><td>pstack</td><td><code>/pstack:poteto-mode</code> + 三要素</td></tr>
+<tr><td>"重构，但行为不能变"</td><td>pstack / Matt</td><td><code>refactoring</code> 流程，或 Matt 的 <code>tdd</code> 护住行为</td></tr>
+<tr><td>"这个 diff 我不信任，找人挑刺"</td><td>pstack</td><td><code>/pstack:interrogate</code>，只报不改</td></tr>
+<tr><td>"评审这个分支"</td><td>Matt</td><td><code>code-review</code> 双轴并行</td></tr>
+<tr><td>"把这段文字收拾干净"</td><td>pstack</td><td><code>/pstack:unslop</code>；文档与 PR 描述再叠 <code>technical-writing</code></td></tr>
+<tr><td>"这批 issue 通宵跑成 PR"</td><td>pstack</td><td><code>autopilot-full</code> 或 <code>autopilot-stack</code>，先写出口条件</td></tr>
+<tr><td>"PR 卡在 CI 和评审意见里"</td><td>pstack</td><td><code>babysit</code>，先声明模式（drive / threads-only / check）</td></tr>
+<tr><td>"接手昨天没做完的活"</td><td>pstack</td><td><code>session-pickup</code>，先读前序记录</td></tr>
+<tr><td>"没有合适流程，一团乱"</td><td>pstack</td><td><code>figure-it-out</code>，现场设计可审计路径</td></tr>
+</tbody>
+</table>
+
+<h2>完成口径（统一取最严）</h2>
+
+<table class="d">
+<thead><tr><th>口径</th><th>出处</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>真产物证据</td><td>pstack <code>prove-it-works</code></td><td>跑功能、读真实值、看真 diff；标注实测 / 推断 / 猜测</td></tr>
+<tr><td>新鲜的验证</td><td>superpowers <code>verification-before-completion</code></td><td>没在本次消息里跑过验证命令，就不许声称通过</td></tr>
+<tr><td>先红后绿</td><td>Matt <code>tdd</code></td><td>测试先失败再通过；重构不属循环内</td></tr>
+</tbody>
+</table>
+
+<h2>暂停清单（不可逆就停）</h2>
+
+<ul>
+<li>强推共享分支</li>
+<li>部署到线上环境</li>
+<li>删除数据或迁移数据</li>
+<li>给客户 / 外部发消息</li>
+<li>改动权限、计费、安全相关配置</li>
+</ul>
+
+<p>其余可撤回的活直接做，把结果摆出来让人纠偏。</p>
+
+<h2>记账位置（唯一事实来源）</h2>
+
+<table class="d">
+<thead><tr><th>记什么</th><th>放哪</th><th>写它的体系</th></tr></thead>
+<tbody>
+<tr><td>规格与实施计划</td><td><code>docs/superpowers/specs</code> / <code>plans</code></td><td>superpowers</td></tr>
+<tr><td>领域术语与架构决策</td><td><code>GLOSSARY.md</code>、ADR 目录</td><td>Matt</td></tr>
+<tr><td>每次执行的证据与判定</td><td><code>.audit/&lt;task&gt;.tsv</code> + PR 描述</td><td>pstack</td></tr>
+</tbody>
+</table>
+
+<p>三处互相引用，不互相复制。改动规格时改主账，别让证据表跟着抄一遍。</p>
+
+<div class="lesson-nav">
+<a href="../lessons/0006-三套混用的边界.html">← 第 6 课</a>
+<a href="pstack-对照表.html">三体系对照表 →</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pstack 与 superpowers / Matt Pocock 对照表</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 62rem; }
+  table.cmp { font-size: 0.84rem; }
+  table.cmp td:first-child { width: 8.5rem; font-weight: 600; background: #faf8f0; }
+  .dim { font-family: -apple-system, "PingFang SC", sans-serif; font-size: 0.78rem; color: var(--muted); }
+  .chain { font-family: var(--mono); font-size: 0.82rem; line-height: 2; background: #f4f1e8; border: 1px solid var(--rule); padding: 1em 1.2em; border-radius: 4px; overflow-x: auto; white-space: pre; }
+  .pbgroup { margin: 1.2em 0; }
+  .pbgroup h4 { margin: 0.6em 0 0.3em; font-size: 0.92rem; }
+  .pbgroup p { margin: 0.2em 0; font-size: 0.9rem; }
+  .pbgroup code { background: #eef4f3; }
+  .src { font-size: 0.85rem; }
+  .src li { margin: 0.35em 0; }
+</style>
+</head>
+<body>
+
+<h1>pstack 与另外两套体系：一张可查的表</h1>
+<p class="lesson-meta">参考文档 · 2026-12-08 · 口径：本机 pstack 0.9.169 (port) / superpowers 7.0.2 / Matt Pocock skills · 随学随改</p>
+
+<blockquote>
+<p><strong>读法：</strong>先看第一张表的"入口与触发"和"验证"两行——三套体系的真正差别在这两处，其余都是衍生。</p>
+</blockquote>
+
+<h2>一、七个维度横向对照</h2>
+
+<table class="cmp">
+<thead>
+<tr><th>维度</th><th>pstack（Lauren Tan / poteto）</th><th>superpowers（obra）</th><th>Matt Pocock skills</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>入口与触发</td>
+<td>显式路由：<code>/pstack:poteto-mode</code>；另装 SessionStart hook，会话开始就把路由条注入上下文。24 条原则索引常驻。</td>
+<td>强制自动：<code>using-superpowers</code> 规定"有 1% 可能相关就必须先调用技能"，且先于任何回复、先于澄清提问。</td>
+<td>无路由技能：靠 description 语义触发 + 显式命令（<code>/grill-with-docs</code>、<code>/to-prd</code>、<code>/to-issues</code>、<code>/implement-spec</code>）。刻意不接管流程。</td>
+</tr>
+<tr>
+<td>流程单元</td>
+<td>22 套 playbook，每套先一句职责声明（"你负责保持契约"），再编号步骤，最后 <code>Reply:</code> 规定回复必须含什么。步骤原样抄进待办，跳过也要写 <code>skip: 原因</code>。</td>
+<td>阶段技能链：brainstorming → writing-plans → subagent-driven-development / executing-plans → TDD → verification-before-completion → finishing-a-development-branch。</td>
+<td>小技能各自独立。可选链路：grill-with-docs → to-prd → to-issues → implement-spec；也可以只拿其中一个用。</td>
+</tr>
+<tr>
+<td>上下文与子代理</td>
+<td>按角色分配模型（<code>models.json</code>：default / strongest / worker / panel）。上下文用文件路径传给子代理，主线程只留摘要；"Guard the Context Window" 是明写的原则。</td>
+<td>每个计划任务派一个全新 subagent，做两轮审查：先规格符合、再代码质量；编排者逐项验收后才进下一个任务。</td>
+<td>code-review 拆成两个并行子代理（标准轴 / 规格轴），互不污染上下文；长期上下文靠 <code>GLOSSARY.md</code> + ADR 承担。</td>
+</tr>
+<tr>
+<td>验证与"完成"</td>
+<td><code>Prove It Works</code>：在真实产物上验证，不认"编译通过"或"测试过了"。配套 <code>create-verification-skill</code> 生成项目专用 <code>verify-&lt;app&gt;</code>，把"打开应用、走关键流程、取证"变成可复用基础设施。数字要过 <code>benchmark-checklist</code> 七问。</td>
+<td><code>verification-before-completion</code>：把"宣布完成"卡在真实验证之后；TDD 红绿是过程保证。</td>
+<td>tdd 技能（重构不属循环内）+ diagnosing-bugs 的分阶段纪律；review 双轴兜底。</td>
+</tr>
+<tr>
+<td>知识沉淀</td>
+<td>24 条原则各自独立成技能。引用前必须读叶文件，回复里必须点名"哪条原则改变了哪个决定"。文字层面另有 <code>unslop</code>（去 AI 味）、<code>technical-writing</code>、<code>no-comments</code>。</td>
+<td>技能本身即方法论；<code>writing-skills</code> 教你按 TDD 方式写新技能。</td>
+<td>领域资产优先：<code>GLOSSARY.md</code>（术语）、ADR（决策）、<code>CONTEXT.md</code>；<code>grilling</code> 用"设计树 + 按轮逼问"把方案问出来。</td>
+</tr>
+<tr>
+<td>产物落点</td>
+<td>一串小 PR（每个独立验收）+ <code>babysit</code> 维护可合并前沿 + 长任务写 <code>.audit/&lt;task&gt;.tsv</code> 决策日志，最后由另一个模型复核。</td>
+<td><code>docs/superpowers/specs</code> 与 <code>plans</code>、<code>.superpowers/</code> 工作区、git worktree、一个收尾分支。</td>
+<td>issue tracker 里的 spec 与 tickets（垂直切片），最终全部落在一条 integration branch。</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>常驻开销大（路由条 + 原则索引），依赖 harness 提供子代理与模型映射；不熟时容易"为了流程而流程"。</td>
+<td>强制触发最容易被流程绑架：很小的只读问题也会被拉进完整链路。</td>
+<td>没有流程护栏，全靠自觉；跨会话的编排能力仍在演进。</td>
+</tr>
+</tbody>
+</table>
+
+<h2>二、三条链路长什么样</h2>
+
+<p class="dim">以下为各自的"标准路径"，不是唯一路径。</p>
+
+<h3>pstack</h3>
+<div class="chain">目标 · 验收条件 · 证据
+   ↓
+poteto-mode（读任务 → 选 1 套 playbook → 步骤原样进 todo）
+   ↓
+步骤触发末梢技能：how / why / architect / arena / swarm / interrogate / unslop / blast-radius …
+   ↓
+子代理（按角色分模型，读 worker.md 后再开工）
+   ↓
+真实产物上验证（verify-&lt;app&gt; 驱动界面或 CLI，留证据）
+   ↓
+PR（每个独立验收；开 PR 由 opening-a-pr 专门负责）</div>
+
+<h3>superpowers</h3>
+<div class="chain">using-superpowers（任何动作前先查技能）
+   ↓
+brainstorming（问出真需求，分块给你确认）
+   ↓
+writing-plans（写成"给零上下文工程师也能照做"的计划）
+   ↓
+subagent-driven-development（每任务新 subagent + 两轮审查）
+   ↓
+test-driven-development（红 → 绿）
+   ↓
+verification-before-completion（验证过了才算完成）
+   ↓
+finishing-a-development-branch（收尾）</div>
+
+<h3>Matt Pocock skills</h3>
+<div class="chain">需求/方案还模糊
+   ↓
+grill-with-docs（按设计树分轮逼问，同时写 ADR 与术语）
+   ↓
+to-prd（把对话压成 PRD）→ to-issues（切成垂直切片）
+   ↓
+implement-spec（一条 integration branch，逐 ticket 关掉）
+   ↓
+code-review（标准轴 + 规格轴并行审）→ 沉淀 GLOSSARY / ADR</div>
+
+<h2>三、pstack 的 22 套 playbook（按用途分）</h2>
+
+<div class="pbgroup">
+<h4>理解与诊断</h4>
+<p><code>investigation</code> 只读调查、给答案　<code>runtime-forensics</code> 直连运行中进程取证　<code>trace-forensics</code> 从采集产物倒推</p>
+</div>
+
+<div class="pbgroup">
+<h4>改代码</h4>
+<p><code>bug-fix</code> 复现→定位→修→验证　<code>feature</code> 设计+计划+审查+验证　<code>refactoring</code> 保契约改结构　<code>perf-issue</code> 解释测量结果　<code>hillclimb</code> 守住指标可信度　<code>prototype</code> 扔掉原型换决策　<code>visual-parity</code> 像素级对齐</p>
+</div>
+
+<div class="pbgroup">
+<h4>技能与实验</h4>
+<p><code>authoring-a-skill</code> 写技能的规范　<code>eval</code> 界定、盲测、运行、汇总</p>
+</div>
+
+<div class="pbgroup">
+<h4>交付</h4>
+<p><code>opening-a-pr</code> 每个流程的收尾　<code>babysit</code> 把 PR 看护到可合并　<code>shipping</code> 判定最终合入</p>
+</div>
+
+<div class="pbgroup">
+<h4>长期 / 无人值守</h4>
+<p><code>autonomous-run</code> 只管退出条件　<code>multi-phase-plan</code> 只做计划不实现　<code>orchestrate</code> 你管计划、执行者管代码　<code>autopilot-full</code> 判定与 PR 所有者分离　<code>autopilot-stack</code> 组织整组 PR，合并交给人</p>
+</div>
+
+<div class="pbgroup">
+<h4>会话整理</h4>
+<p><code>session-pickup</code> 先读前序记录再复工　<code>pause-safely</code> 安全停机　<code>worktree-cleanup</code> 删用户状态，关卡承担审查职责</p>
+</div>
+
+<h2>四、24 条原则（按 pstack 自己的分组）</h2>
+
+<table class="cmp">
+<thead><tr><th>组</th><th>原则</th></tr></thead>
+<tbody>
+<tr><td>核心（10）</td><td>懒惰协议 · 先打好基础 · 从基本要求重新设计 · 检验共同前提 · 先删再加 · 降低阅读负担 · 围绕结果推进 · 体验优先 · 穷尽设计空间 · 造杠杆</td></tr>
+<tr><td>架构（6）</td><td>把领域建模 · 边界纪律 · 类型系统纪律 · 让操作幂等 · 先迁调用方再删旧 API · 共享状态先隔离再序列化</td></tr>
+<tr><td>验证（5）</td><td>证明它真的能跑 · 修根因 · 把工作切成可验证单元 · 测行为不测实现 · 解释这个数字</td></tr>
+<tr><td>委派（2）</td><td>守住上下文窗口 · 不要在可撤回的事上等人点头</td></tr>
+<tr><td>元（1）</td><td>把经验写成结构（lint、脚本、元数据），别写成更多文字</td></tr>
+</tbody>
+</table>
+
+<div class="card green">
+<p class="card-title">日常怎么用原则</p>
+<p>不必背。用名字指路即可："应用 <em>prove-it-works</em>，给我看真实输出"、"按 <em>laziness-protocol</em> 重做，先删再加"。它的价值在于——引用的是文件，不是我的记忆；回复里必须写出是这条原则改掉了哪个决定。</p>
+</div>
+
+<h2>五、pstack 的最小上手：一句话三要素</h2>
+
+<pre><code>/pstack:poteto-mode 目标：把 X 页面滚动时的 750ms 漂移修掉。
+验收条件：不操作时 60 秒内滚动位置零漂移；滚动中不断帧。
+证据：录屏 + 打点日志前后对比。</code></pre>
+
+<p>三要素缺一，路由就只能猜。这也是 pstack 与另外两套最容易分出高下的地方：它要求你在开口前先想清楚"怎样算做完"，并把证据形式一起定下来。</p>
+
+<h2>六、来源</h2>
+<ul class="src">
+<li><a href="https://github.com/cursor/plugins/tree/main/pstack">cursor/plugins — pstack（上游原版）</a></li>
+<li><a href="https://github.com/michael-denyer/pstack-claude">michael-denyer/pstack-claude（本机 0.9.169 的移植来源）</a></li>
+<li><a href="https://github.com/obra/superpowers">obra/superpowers</a>　·　<a href="https://github.com/mattpocock/skills">mattpocock/skills</a></li>
+<li><a href="https://johnny-zbb.github.io/inside-pstack-zh/">深入 pstack（中文研究报告）</a>　·　<a href="https://softlandia.com/articles/the-three-ai-agent-skills-every-engineer-should-be-using">Softlandia 评述</a></li>
+<li>本机源码：<code>~/.claude/plugins/cache/pstack-claude/pstack/0.9.169/</code>、<code>~/.claude/plugins/cache/claude-plugins-official/superpowers/7.0.2/</code>、<code>~/.agents/skills/</code></li>
+</ul>
+
+<div class="lesson-nav">
+<a href="../lessons/0001-三套体系控制权在谁手里.html">← 第 1 课</a>
+<a href="术语表.html">术语表 →</a>
+</div>
+
+</body>
+</html>

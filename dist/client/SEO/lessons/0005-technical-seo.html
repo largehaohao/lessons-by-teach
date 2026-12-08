@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技术 SEO 入门 | SEO 基础与工具</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <p class="eyebrow">Lesson 0005 / 7</p>
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="../index.html">SEO 基础与工具</a>
+        <span aria-hidden="true">/</span>
+        <span>技术 SEO 入门</span>
+      </nav>
+    </header>
+
+    <main class="content content-wide">
+      <section class="hero">
+        <p class="eyebrow">能发现、能打开、能理解</p>
+        <h1>技术 SEO：搜索引擎进得来吗？</h1>
+        <p class="lede">内容再好，门打不开也白搭。这课只抓五个能用公开方法验证的技术点。</p>
+      </section>
+
+      <section class="callout" aria-labelledby="outcome-title">
+        <h2 id="outcome-title">本课产物</h2>
+        <p><strong>一份技术检查表：状态码、robots、sitemap、canonical、体验。</strong></p>
+        <p>
+          <a href="0004-onpage-diagnosis.html">复习页面诊断</a>
+          <span aria-hidden="true"> · </span>
+          <a href="../reference/0001-seo-glossary.html">术语：抓取 / 索引</a>
+        </p>
+      </section>
+
+      <section aria-labelledby="tech-title">
+        <h2 id="tech-title">五个必查项</h2>
+        <div class="flow" aria-label="技术检查五步">
+          <article class="flow-step"><span class="eyebrow">01</span><strong>状态码</strong><p>正常页 200；删除用 404/410；永久搬家用 301。先看能否打开。</p></article>
+          <article class="flow-step"><span class="eyebrow">02</span><strong>robots.txt</strong><p>在域名后加 /robots.txt 看是否误屏蔽。屏蔽抓取 ≠ 阻止索引。</p></article>
+          <article class="flow-step"><span class="eyebrow">03</span><strong>Sitemap</strong><p>看有无 sitemap、是否包含该 URL。它是线索，不是收录保证。</p></article>
+          <article class="flow-step"><span class="eyebrow">04</span><strong>Canonical</strong><p>重复页是否指向首选版本。看源码 canonical 链接。</p></article>
+          <article class="flow-step"><span class="eyebrow">05</span><strong>体验</strong><p>移动端可读、无遮挡，LCP / INP / CLS 无严重问题。</p></article>
+        </div>
+        <div class="callout">
+          <p>新手最易错：以为提交 sitemap 就等于被索引。索引还要看质量、重复和抓取。</p>
+          <p><a href="https://developers.google.com/search/docs/crawling-indexing" target="_blank" rel="noopener noreferrer">主来源：抓取与索引总览（新标签页）</a> · <a href="https://web.dev/articles/vitals" target="_blank" rel="noopener noreferrer">Web Vitals（新标签页）</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="quiz-title">
+        <h2 id="quiz-title">回忆练习</h2>
+        <p>一个页面搜不到，查看源码发现有 noindex。你先下什么结论？</p>
+        <form class="quiz" id="lesson-quiz"
+          data-correct="noindex"
+          data-correct-feedback="正确。noindex 是明确的索引指令：先记为事实，再查它是误加还是有意为之。"
+          data-incorrect-feedback="再看指令优先级。noindex / robots / 状态码都是硬门槛，先查门槛，再谈内容和外链。">
+          <fieldset>
+            <legend>发现 noindex 后，哪条判断最稳妥？</legend>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="content">应先判断内容质量过低</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="links">应先判断外链数量不足</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="noindex">应先判断索引已被指令阻止</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="speed">应先判断速度导致降权</label>
+          </fieldset>
+          <button type="submit">检查答案</button>
+          <p data-feedback data-state="neutral" hidden role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="practice-title">
+        <h2 id="practice-title">公开页面练习</h2>
+        <div class="panel">
+          <p><strong>打开 <a href="https://pagespeed.web.dev/" target="_blank" rel="noopener noreferrer">PageSpeed Insights（新标签页）</a>，</strong>测一个公开文章页：</p>
+          <ol>
+            <li><strong>事实：</strong>移动端 LCP / INP / CLS 各是什么？</li>
+            <li><strong>事实：</strong>/robots.txt 是否存在并允许抓取？</li>
+            <li><strong>假设：</strong>哪个问题最可能影响体验？写出验证法。</li>
+          </ol>
+          <p class="muted">分数是实验室 + 真实数据的混合。只抄分数不算诊断，要写“影响了什么、证据在哪”。</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="recall-title">
+        <h2 id="recall-title">离开页面前，回忆三件事</h2>
+        <ol class="reference-card">
+          <li>说出 robots、noindex、canonical 各管什么。</li>
+          <li>解释 sitemap 为什么不是收录保证。</li>
+          <li>带上你的检查表去：<a href="0006-tool-evidence.html">下一课工具证据链 →</a></li>
+        </ol>
+      </section>
+
+      <nav class="lesson-nav" aria-label="课程导航">
+        <a href="0004-onpage-diagnosis.html">← 上一课：页面诊断</a>
+        <span><a href="0006-tool-evidence.html">下一课：工具证据链 →</a></span>
+      </nav>
+
+      <script src="../assets/quiz.js" defer></script>
+      <script>
+        window.addEventListener('DOMContentLoaded', function () {
+          window.SEOQuiz.bind(document.querySelector('#lesson-quiz'));
+        });
+      </script>
+    </main>
+
+    <footer class="site-footer">
+      <nav aria-label="页脚导航">
+        <a href="../index.html">课程首页</a>
+        <span aria-hidden="true"> · </span>
+        <a href="../reference/0002-seo-diagnostic-checklist.html">诊断清单</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://developers.google.com/search/docs/crawling-indexing" target="_blank" rel="noopener noreferrer">主来源：抓取与索引</a>
+      </nav>
+      <p>不清楚的地方可以直接问我，我会根据你的回答调整下一课。</p>
+    </footer>
+  </div>
+</body>
+</html>

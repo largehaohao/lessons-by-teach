@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention 速查卡</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  body { font-size: 16px; }
+  .wrap { max-width: 780px; padding: 56px 28px 80px; }
+  h1 { font-size: 30px; }
+  h2 { margin: 34px 0 12px; }
+  table { margin: 16px 0 22px; font-size: 14px; }
+  td, th { padding: 7px 8px; }
+  .code { font-size: 12.5px; padding: 14px 16px; margin: 16px 0; }
+  p { margin-bottom: 12px; }
+  .foot { font-size: 13px; color: var(--faint); margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Reference · 速查卡</p>
+  <h1>Attention 速查卡</h1>
+  <p class="deck" style="font-size:16px;margin-bottom:20px">印出来夹在笔记本里的一页。定义用《动手学深度学习》与原始论文的口径，写法用 PyTorch。</p>
+
+  <h2>一句话定义</h2>
+  <p>给定一个查询，用它与一组键的相似度算出一组权重，再对相应的值做加权求和。<strong>输出 = 值的选择性汇总；权重由查询与键的匹配程度决定。</strong></p>
+
+  <h2>缩放点积注意力</h2>
+  <div class="eq" style="font-size:18px;margin:18px 0">
+    Attention(Q, K, V) = softmax<span>(</span>
+    <span class="frac"><span class="num">QK<sup>T</sup></span><span class="den">√d<sub>k</sub></span></span>
+    <span>)</span> V
+  </div>
+  <table>
+    <thead><tr><th>量</th><th>形状</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>X</td><td>n × d</td><td>n 个 token，每个 d 维</td></tr>
+      <tr><td>Q = XW<sup>Q</sup></td><td>n × d<sub>k</sub></td><td>每个位置的“检索请求”</td></tr>
+      <tr><td>K = XW<sup>K</sup></td><td>n × d<sub>k</sub></td><td>每个位置对外张贴的“索引”</td></tr>
+      <tr><td>V = XW<sup>V</sup></td><td>n × d<sub>v</sub></td><td>匹配成功后交出的内容</td></tr>
+      <tr><td>QK<sup>T</sup></td><td>n × n</td><td>分数矩阵；第 i 行是 i 对所有位置的相关性</td></tr>
+      <tr><td>A = softmax(…)</td><td>n × n</td><td>每行非负、和为 1 的注意力权重</td></tr>
+      <tr><td>AV</td><td>n × d<sub>v</sub></td><td>带上下文的新表示</td></tr>
+    </tbody>
+  </table>
+
+  <h2>五行实现</h2>
+  <div class="code">import math
+
+def attention(Q, K, V, mask=None):
+    d_k = Q.size(-1)
+    scores = Q @ K.transpose(-2, -1) / math.sqrt(d_k)
+    if mask is not None:
+        scores = scores.masked_fill(mask == 0, float("-inf"))
+    w = scores.softmax(dim=-1)          # 逐行归一化
+    return w @ V, w</div>
+  <p style="font-size:14px;color:var(--muted)">mask 用 −inf 而不是 0：置为 −inf 的位置经过 exp 后是 0，softmax 后权重严格为零；若直接填 0，它会变成一个“得分不高但仍有权重”的正常位置。</p>
+
+  <h2>术语</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:26%"><strong>token</strong></td><td>文本被切分后的最小单位；模型看到的是它的整数编号，不是字符串。</td></tr>
+      <tr><td><strong>embedding</strong></td><td>把 token 编号映射成 d 维向量。初始向量与上下文无关。</td></tr>
+      <tr><td><strong>Q / K / V</strong></td><td>同一输入乘三个可学习矩阵得到的查询、键、值，不是三份输入。</td></tr>
+      <tr><td><strong>self-attention</strong></td><td>Q、K、V 全部来自同一序列；每个位置看同一序列的其它位置。</td></tr>
+      <tr><td><strong>scaled dot-product attention</strong></td><td>用点积当评分函数、并除以 √d<sub>k</sub> 的注意力。</td></tr>
+      <tr><td><strong>softmax</strong></td><td>把任意实数向量变成非负、和为 1 的分布；在这里负责“分配注意力预算”。</td></tr>
+      <tr><td><strong>multi-head</strong></td><td>并行做 h 组 attention（各自一套 W<sup>Q</sup>/W<sup>K</sup>/W<sup>V</sup>），拼接后过 W<sup>O</sup>。让模型同时看多种关系。</td></tr>
+      <tr><td><strong>causal mask</strong></td><td>上三角置 −inf，禁止位置 i 看到 i 之后的 token。GPT 类模型用它做“看前不看后”。</td></tr>
+      <tr><td><strong>positional encoding</strong></td><td>attention 本身对顺序无感（打乱 token 结果不变），必须额外注入位置信息。</td></tr>
+      <tr><td><strong>residual + LayerNorm</strong></td><td>每个子层的输出 x + Sublayer(x) 再过 LayerNorm，保证深层可训练。</td></tr>
+      <tr><td><strong>FFN</strong></td><td>逐位置的两层全连接（先升维再降维），参数量通常占一个 block 的大头。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>三个常见误解</h2>
+  <p><strong>1. “attention 会挑出最相关的那个词。”</strong> 不会。softmax 输出的是分布，通常是多个位置按比例混合。混合才是它能同时处理多重依赖的原因。</p>
+  <p><strong>2. “Q、K、V 是三份不同的输入。”</strong> 不是。三者都来自同一个 X，差别只在乘的矩阵不同——这正是“可学习”的部分：模型自己学出该用什么标准去匹配。</p>
+  <p><strong>3. “除以 √d<sub>k</sub> 是做归一化。”</strong> 不是向量归一化，也不是让权重和为 1。它只控制分数尺度，防止 softmax 饱和、梯度消失。</p>
+
+  <h2>和原始论文对照</h2>
+  <p style="font-size:14.5px">论文里 d<sub>model</sub> = 512，h = 8，因此每个头 d<sub>k</sub> = d<sub>v</sub> = 64；encoder/decoder 各 N = 6 层；FFN 隐层 2048。多头不是把维度变大，而是把 512 拆成 8 份 64，总计算量与单头相近。<a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762 §3.2.2</a></p>
+
+  <div class="foot">
+    配套课程：<a href="../lessons/0001-attention-what-it-does.html">第 1 课 · Attention：让每个词去看别的词</a><br>
+    主要依据：Vaswani et al. (2017)；《动手学深度学习》第 10 章；3Blue1Brown 深度学习第 6 章。
+  </div>
+
+</div>
+</body>
+</html>

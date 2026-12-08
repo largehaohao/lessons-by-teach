@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="7 门 AI 技能课程的学习索引。">
+  <meta name="description" content="12 门 AI 技能课程的学习索引。">
   <title>学习索引</title>
   <style>
     :root {
@@ -119,6 +119,10 @@
     .course-ui .num { --accent: #ec4899; --accent-soft: #fdeef5; }
     .course-rust .num { --accent: #f97316; --accent-soft: #fef0e5; }
     .course-nextjs .num { --accent: #8b5cf6; --accent-soft: #f3effe; }
+    .course-pm .num { --accent: #14b8a6; --accent-soft: #e6f7f4; }
+    .course-projectmanagement .num { --accent: #eab308; --accent-soft: #fdf8e6; }
+    .course-seo .num { --accent: #64748b; --accent-soft: #eef0f4; }
+    .course-transformer .num { --accent: #3b82f6; --accent-soft: #ebf2fe; }
     @media (prefers-color-scheme: dark) {
       .course-agent .num { background: #3a2320; color: #f08977; }
       .course-matt-skills .num { background: #102b3a; color: #5cc4f2; }
@@ -127,6 +131,10 @@
       .course-ui .num { background: #33172a; color: #f472b6; }
       .course-rust .num { background: #33200f; color: #fb923c; }
       .course-nextjs .num { background: #221a38; color: #a78bfa; }
+      .course-pm .num { background: #0f2e29; color: #2dd4bf; }
+      .course-projectmanagement .num { background: #332c06; color: #facc15; }
+      .course-seo .num { background: #232733; color: #a3adc2; }
+      .course-transformer .num { background: #101d33; color: #60a5fa; }
     }
     section.course.closed ol.list { display: none; }
     .prog {
@@ -189,6 +197,8 @@
       cursor: pointer;
     }
     .reset:hover { color: var(--ink); }
+    ol.list li.empty { cursor: default; opacity: 0.7; }
+    ol.list li.empty .arrow { display: none; }
     footer { margin-top: 56px; text-align: center; color: var(--ink-soft); font-size: 12px; }
     footer .reset { margin-bottom: 8px; }
   </style>
@@ -197,10 +207,10 @@
   <div class="wrap">
     <header class="site">
       <h1>学习索引</h1>
-      <p>7 门课程的课程笔记，按课程分组。</p>
+      <p>12 门课程的课程笔记，按课程分组。</p>
       <div class="stats">
-        <span>7 门课程</span>
-        <span>63 课</span>
+        <span>12 门课程</span>
+        <span>82 课</span>
         <span id="total-prog"></span>
       </div>
     </header>
@@ -248,6 +258,18 @@
         <li><a href="superpowers/lessons/0004-TDD-深潜.html"><span class="num">04</span><span class="text"><span class="title">第 4 课:TDD 深潜</span></span><span class="arrow">→</span></a></li>
         <li><a href="superpowers/lessons/0005-工作区与收尾.html"><span class="num">05</span><span class="text"><span class="title">第 5 课:工作区与收尾</span></span><span class="arrow">→</span></a></li>
         <li><a href="superpowers/lessons/0006-写自己的-skill.html"><span class="num">06</span><span class="text"><span class="title">第 6 课:写自己的 Skill</span></span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+    <section class="course course-pstack">
+      <h2><span class="dot" style="background:#0891b2"></span>Pstack 实战课</h2>
+      <p>从三套体系到最小闭环，学会用 pstack 技能栈指挥 AI 干活。</p>
+      <ol class="list">
+        <li><a href="pstack/lessons/0001-三套体系控制权在谁手里.html"><span class="num">01</span><span class="text"><span class="title">第 1 课 · 三套体系，控制权在谁手里</span></span><span class="arrow">→</span></a></li>
+        <li><a href="pstack/lessons/0002-同一个任务三条分岔.html"><span class="num">02</span><span class="text"><span class="title">第 2 课 · 同一个任务，三条分岔</span></span><span class="arrow">→</span></a></li>
+        <li><a href="pstack/lessons/0003-pstack-最小闭环.html"><span class="num">03</span><span class="text"><span class="title">第 3 课 · pstack 最小闭环</span></span><span class="arrow">→</span></a></li>
+        <li><a href="pstack/lessons/0004-原则怎么用.html"><span class="num">04</span><span class="text"><span class="title">第 4 课 · 原则怎么用：引用要付账</span></span><span class="arrow">→</span></a></li>
+        <li><a href="pstack/lessons/0005-并行与无人值守.html"><span class="num">05</span><span class="text"><span class="title">第 5 课 · 并行与无人值守：出口条件先行</span></span><span class="arrow">→</span></a></li>
+        <li><a href="pstack/lessons/0006-三套混用的边界.html"><span class="num">06</span><span class="text"><span class="title">第 6 课 · 三套混用的边界</span></span><span class="arrow">→</span></a></li>
       </ol>
     </section>
     <section class="course course-frontend">
@@ -308,6 +330,45 @@
         <li><a href="nextjs/lessons/0008-relations-and-authorization.html"><span class="num">08</span><span class="text"><span class="title">Lesson 08 — 数据关联与授权</span></span><span class="arrow">→</span></a></li>
         <li><a href="nextjs/lessons/0009-deployment.html"><span class="num">09</span><span class="text"><span class="title">Lesson 09 — 部署上线</span></span><span class="arrow">→</span></a></li>
         <li><a href="nextjs/lessons/0010-caching-performance-and-security.html"><span class="num">10</span><span class="text"><span class="title">Lesson 10 — 缓存、性能与安全回顾</span></span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+    <section class="course course-pm">
+      <h2><span class="dot" style="background:#14b8a6"></span>PM 基础</h2>
+      <p>从问题空间到迭代闭环，用 PM 思维 + AI 独立做出完整产品。</p>
+      <ol class="list">
+        <li class="empty"><span class="text"><span class="title">课程筹备中</span><span class="desc">课程内容编写中，第一节即将上线。</span></span></li>
+      </ol>
+    </section>
+    <section class="course course-projectmanagement">
+      <h2><span class="dot" style="background:#eab308"></span>项目管理基础</h2>
+      <p>从项目蓝图到工具选型，把项目目标拆成可验证的交付物、依赖与里程碑。</p>
+      <ol class="list">
+        <li class="empty"><span class="text"><span class="title">课程筹备中</span><span class="desc">课程内容编写中，第一节即将上线。</span></span></li>
+      </ol>
+    </section>
+    <section class="course course-seo">
+      <h2><span class="dot" style="background:#64748b"></span>SEO 基础</h2>
+      <p>从搜索意图到技术诊断，学会看懂自然流量，用工具找到证据并提出可执行建议。</p>
+      <ol class="list">
+        <li><a href="SEO/lessons/0001-seo-map.html"><span class="num">01</span><span class="text"><span class="title">SEO 的地图 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+        <li><a href="SEO/lessons/0002-serp-intent.html"><span class="num">02</span><span class="text"><span class="title">读懂搜索结果页 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+        <li><a href="SEO/lessons/0003-keyword-research.html"><span class="num">03</span><span class="text"><span class="title">关键词研究 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+        <li><a href="SEO/lessons/0004-onpage-diagnosis.html"><span class="num">04</span><span class="text"><span class="title">页面诊断 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+        <li><a href="SEO/lessons/0005-technical-seo.html"><span class="num">05</span><span class="text"><span class="title">技术 SEO 入门 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+        <li><a href="SEO/lessons/0006-tool-evidence.html"><span class="num">06</span><span class="text"><span class="title">工具证据链 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+        <li><a href="SEO/lessons/0007-final-audit.html"><span class="num">07</span><span class="text"><span class="title">综合实战 | SEO 基础与工具</span></span><span class="arrow">→</span></a></li>
+      </ol>
+    </section>
+    <section class="course course-transformer">
+      <h2><span class="dot" style="background:#3b82f6"></span>Transformer 原理</h2>
+      <p>从 Attention 原理到最小实现，真正搞懂 Transformer 并能手写前向。</p>
+      <ol class="list">
+        <li><a href="transformer/lessons/0001-attention-what-it-does.html"><span class="num">01</span><span class="text"><span class="title">第 1 课 · Attention：让每个词去看别的词</span></span><span class="arrow">→</span></a></li>
+        <li><a href="transformer/lessons/0002-multi-head-attention.html"><span class="num">02</span><span class="text"><span class="title">第 2 课 · 多头注意力：一次看几种关系</span></span><span class="arrow">→</span></a></li>
+        <li><a href="transformer/lessons/0003-positional-encoding.html"><span class="num">03</span><span class="text"><span class="title">第 3 课 · 位置编码：顺序为什么会丢</span></span><span class="arrow">→</span></a></li>
+        <li><a href="transformer/lessons/0004-residual-layernorm-ffn.html"><span class="num">04</span><span class="text"><span class="title">第 4 课 · 残差、LayerNorm 与 FFN：为什么能堆很深</span></span><span class="arrow">→</span></a></li>
+        <li><a href="transformer/lessons/0005-full-architecture.html"><span class="num">05</span><span class="text"><span class="title">第 5 课 · 完整架构：从 encoder-decoder 到 GPT</span></span><span class="arrow">→</span></a></li>
+        <li><a href="transformer/lessons/0006-capstone.html"><span class="num">06</span><span class="text"><span class="title">第 6 课 · 结课：把 Transformer 讲给别人听</span></span><span class="arrow">→</span></a></li>
       </ol>
     </section>
 

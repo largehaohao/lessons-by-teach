@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · 结课：把 Transformer 讲给别人听</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+  .script {
+    border-left: 3px solid var(--accent);
+    background: #fffdf9;
+    padding: 16px 20px;
+    margin: 14px 0 26px;
+  }
+  .script p { margin: 0 0 10px; font-size: 17px; }
+  .script p:last-child { margin-bottom: 0; }
+  .time {
+    font-family: -apple-system, "PingFang SC", sans-serif;
+    font-size: 11px; letter-spacing: .08em; color: var(--accent);
+    display: block; margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Transformer · 第 6 课 · 结课</p>
+  <h1>把 Transformer <em>讲</em>给别人听</h1>
+  <p class="deck">零件你已经都有了。最后一步是把它们串成一条线——这一课给你一份 5 分钟讲稿、六个高频追问的回答，和一次覆盖全部六课的综合测验。</p>
+
+  <div class="meta">
+    <span>约 15 分钟</span>
+    <span>前置：第 1–5 课</span>
+    <span>本课是最后一课</span>
+  </div>
+
+  <h2>1 · 五分钟讲稿</h2>
+
+  <p>下面这份稿子可以直接照着讲。每一段都标了时长和“这一段只讲一件事”。<strong>不要加细节</strong>——五分钟的容量就是六个点，多讲一个就会挤掉另一个。</p>
+
+  <div class="time">0:00 – 0:30　开场：问题是什么</div>
+  <div class="script">
+    <p>“模型看到的每个词，一开始只是一个固定的向量。它不知道‘它’指的是谁，也不知道谁在追谁。我们需要一个机制，让每个词在处理自己的时候，去句子里别的位置取信息回来。这个机制叫 attention。”</p>
+  </div>
+
+  <div class="time">0:30 – 2:00　核心：Q、K、V 与加权求和</div>
+  <div class="script">
+    <p>“每个词用同一个输入向量，乘三个矩阵，得到三个角色：查询 Q、键 K、值 V。Q 是‘我在找什么’，K 是‘我对外贴的标签’，V 是‘如果你选我，我给你的内容’。”</p>
+    <p>“拿每个词的 Q 和所有词的 K 做点积，得到一组分数；除以 √d 防止数值太大；再做 softmax，变成一组加起来等于 1 的权重。最后，用这组权重把所有词的 V 加权求和——这就是这个位置的新表示。”</p>
+    <p>“注意：它是<strong>混合</strong>，不是替换。权重最高可能只有 0.6，所以一个词可以同时注意好几个位置。这就是它能处理‘它指动物，但累的是它’这种多重依赖的原因。”</p>
+  </div>
+
+  <div class="time">2:00 – 3:00　多头：一种标准不够</div>
+  <div class="script">
+    <p>“一组权重只能表达一种‘谁和谁相关’。但句子里同时有指代、有动宾、有相邻搭配。多头注意力就是把 d 维切成 h 份，每份用独立的投影各算一次，最后拼接、再用一个矩阵混合。”</p>
+    <p>“关键数字：参数量没变，还是 4d²。它不是更贵的 attention，而是把同样的预算分成几条并行的关系通道。”</p>
+  </div>
+
+  <div class="time">3:00 – 3:45　位置：它本来分不清顺序</div>
+  <div class="script">
+    <p>“attention 有个副作用：把词序打乱，输出只是跟着换位置，数值不变。所以‘猫追狗’和‘狗追猫’对它来说是一个袋子。”</p>
+    <p>“解决办法是注入位置：最早是给词向量加一组正弦波指纹；现在主流是 RoPE，直接把 Q、K 按位置旋转，让打分天然依赖相对距离。”</p>
+  </div>
+
+  <div class="time">3:45 – 4:30　堆叠：为什么能到 96 层</div>
+  <div class="script">
+    <p>“一个 block 里有两个子层：attention 负责在词之间通信，FFN 负责在每个词内部做非线性计算，参数大头在这里。每个子层都套一层残差——把输入原样加回去，保证梯度有一条直通的路；再加 LayerNorm，保证每层的输入尺度稳定。”</p>
+    <p>“所以能堆很深，不是因为某个神奇的层，而是因为这两条工程保障。”</p>
+  </div>
+
+  <div class="time">4:30 – 5:00　训练：一个目标函数</div>
+  <div class="script">
+    <p>“训练目标很简单：给定前面的词，预测下一个词。因为用了因果 mask，整句话可以一次喂进去并行算，每个位置都不能偷看未来。今天所有通用大模型，基本都是这个 decoder-only 的形态。”</p>
+  </div>
+
+  <h2>2 · 六个高频追问</h2>
+
+  <details>
+    <summary>为什么一定要除以 √d<sub>k</sub>？</summary>
+    <p>点积是 d 个数相加，维度越高，结果波动越大；分数一大，softmax 就变成接近 one-hot，梯度趋近于零，模型学不动。除以 √d<sub>k</sub> 是把方差拉回 1 附近，让分布保持“软”。它不是向量归一化，也不是让权重和为 1。</p>
+  </details>
+
+  <details>
+    <summary>Q 和 K 为什么不能是同一个向量？</summary>
+    <p>因为“我在找什么”和“我对外提供什么线索”是两种不同的信息，不该被绑死。分开之后，模型可以学出非对称的关系：A 觉得 B 很相关，但 B 未必觉得 A 相关。如果强行用同一个向量，打分矩阵会变成对称的，表达能力就少了。</p>
+  </details>
+
+  <details>
+    <summary>attention 权重能当作“模型解释”吗？</summary>
+    <p>不能直接这么用。有研究系统测试过：注意力权重经常和梯度的重要性不一致，而且可以找到完全不同的权重分布却给出同样的预测。它能帮你建立直觉、调试异常，但不等于“模型就是因为这个词才这样判断的”。</p>
+  </details>
+
+  <details>
+    <summary>为什么现在几乎都是 decoder-only？</summary>
+    <p>因为它用一个目标函数（下一个词预测）就能吃掉所有任务，数据和算力可以无限堆；而 encoder-decoder 需要成对的输入输出，预训练目标也更复杂。这不是说 encoder-decoder 更差，而是 decoder-only 在“规模换能力”这条路上更省事。BERT 这类 encoder 在检索、分类上依然有优势。</p>
+  </details>
+
+  <details>
+    <summary>长上下文为什么那么贵？</summary>
+    <p>attention 的打分矩阵是 n×n，算力和显存都随长度平方增长；序列翻倍，这部分大约四倍。再加上推理时要缓存每一层的 K/V（KV cache），显存也随长度线性增长。所以才有各种滑动窗口、稀疏注意力、线性注意力的方案。</p>
+  </details>
+
+  <details>
+    <summary>Transformer 和“大模型”是一回事吗？</summary>
+    <p>不是。Transformer 是架构，大模型是“这个架构 + 海量参数 + 海量数据 + 大规模训练”的产物。同一个架构，1 亿参数和 1750 亿参数是完全不同的东西；scaling law 说的是规模带来的能力变化，不是架构本身。</p>
+  </details>
+
+  <h2>3 · 综合测验</h2>
+
+  <p>八道题，覆盖六课，顺序大致跟着课程走。答错的题，就回到它对应的那一课重读那一节。</p>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>4 · 自检清单</h2>
+
+  <p>下面六条，能全部不看资料做到，这套课就算真正过关了：</p>
+
+  <ul class="checklist">
+    <li>在白纸上画出 attention 的数据流，标出每一步的形状（n×d、n×n）。</li>
+    <li>解释清楚 Q、K、V 各自回答什么问题，并举一个 K 与 V 必须分开的例子。</li>
+    <li>说出 √d<sub>k</sub> 在防什么，以及为什么它不等于“归一化”。</li>
+    <li>解释多头为什么不增加参数量，以及 W<sup>O</sup> 为什么不能省。</li>
+    <li>说清 self-attention 为什么分不清词序，以及正弦编码和 RoPE 的差别。</li>
+    <li>用“通信 / 计算 / 残差 / LN”四个词解释一个 block，并说清 causal mask 的作用。</li>
+  </ul>
+
+  <h2>5 · 接下来去哪</h2>
+
+  <p>三条路，按你的兴趣选一条就行，不用都走：</p>
+
+  <table>
+    <thead><tr><th style="width:26%">方向</th><th>具体动作</th></tr></thead>
+    <tbody>
+      <tr><td><strong>动手实现</strong></td><td>跟着 <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Karpathy 的 nanoGPT 视频</a>从零写一个字符级 GPT。写完你对形状的理解会彻底固化。</td></tr>
+      <tr><td><strong>读懂论文</strong></td><td>重读 <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a> 的 3.1–3.3 节，这次应该能一行行读下来；再读 RoPE 的前两节。</td></tr>
+      <tr><td><strong>看真实模型</strong></td><td>用 <a href="https://github.com/jessevig/bertviz">BertViz</a> 可视化一个预训练模型的注意力，对照第 2 课的“示意头”看真实模型有多乱。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <p style="margin-bottom:10px"><strong>整套课的主资源</strong>：3Blue1Brown 深度学习第 6 章（<a href="https://www.3blue1brown.com/lessons/attention/">英文</a> / <a href="https://www.bilibili.com/video/BV1TZ421j7Ke/">B 站官方双语</a>）、<a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a>、<a href="https://zh-v2.d2l.ai/chapter_attention-mechanisms/index.html">动手学深度学习第 10 章</a>。</p>
+    <p style="margin-bottom:0">两页速查卡：<a href="../reference/attention-cheatsheet.html">Attention 速查卡</a> · <a href="../reference/transformer-architecture.html">Transformer 架构速查卡</a>。课程目录在 <a href="../index.html">首页</a>。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  var questions = [
+    {
+      q: "attention 的输出为什么是加权和，而不是“挑一个最相关的”？",
+      options: ["因为值向量必须相加", "为了减少参数量", "softmax 给出的是分布", "因为查询只有一个"],
+      answer: 2,
+      why: "softmax 输出非负、和为 1 的分布，很少出现 1 和 0，所以输出通常是多个值的混合。这让一个词能同时依赖多个位置。"
+    },
+    {
+      q: "多头注意力相比单头，参数量如何变化？",
+      options: ["增加 h 倍", "减少 h 倍", "增加 h² 倍", "完全不变"],
+      answer: 3,
+      why: "单头 4d²，多头 3d² + d² = 4d²，完全不变。多头只是把 d 切成 h 份并行计算，多出来的是关系通道，不是参数。"
+    },
+    {
+      q: "正弦位置编码是怎么进入模型的？",
+      options: ["与词嵌入相加", "拼在词嵌入后面", "加在 softmax 权重上", "乘在 FFN 的权重上"],
+      answer: 0,
+      why: "P 与 X 同形状 n×d，直接相加（X + P）后进第一个 block。拼接会让维度翻倍，论文没有这么做。"
+    },
+    {
+      q: "LayerNorm 的均值和方差来自哪里？",
+      options: ["整个 batch 的样本", "单个 token 的特征维", "整个序列的所有 token", "每个注意力头"],
+      answer: 1,
+      why: "LN 对每个位置自己的 d 个特征做标准化，与 batch 和序列长度无关，所以训练和推理行为一致。"
+    },
+    {
+      q: "残差连接最关键的作用是什么？",
+      options: ["增加模型宽度", "替代位置编码", "给梯度一条直通路径", "让 attention 变稀疏"],
+      answer: 2,
+      why: "y = x + f(x) 的导数永远含一个 +1 项，梯度可以直接穿回浅层；同时每个子层只学“增量”，不必重建表示。"
+    },
+    {
+      q: "causal mask 把打分矩阵的哪一部分挡住？",
+      options: ["自身位置（对角线）", "过去位置（左下角）", "所有非零位置", "未来位置（右上角）"],
+      answer: 3,
+      why: "第 i 行只能看第 1…i 列，右上角（j > i）被置为 −∞，softmax 后权重为 0，保证预测第 t 个词时看不到未来。"
+    },
+    {
+      q: "cross-attention 里的 K 和 V 来自哪里？",
+      options: ["encoder 的输出", "decoder 的当前状态", "词嵌入矩阵", "位置编码矩阵"],
+      answer: 0,
+      why: "Q 来自 decoder，K/V 来自 encoder：解码器用“我想生成什么”去检索原文的相关部分。"
+    },
+    {
+      q: "为什么 Transformer 的 block 可以重复 N 次？",
+      options: ["因为每层参数共享", "因为输入输出都是 n×d", "因为 attention 是线性的", "因为 LN 会降维"],
+      answer: 1,
+      why: "block 保持 n×d 的形状不变，所以能无限接下去；只有最后的线性层才把 d 映射到词表大小。"
+    }
+  ];
+  TeachQuiz.mount(document.getElementById("quiz"), questions);
+})();
+</script>
+</body>
+</html>

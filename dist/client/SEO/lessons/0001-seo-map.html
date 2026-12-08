@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO 的地图 | SEO 基础与工具</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <p class="eyebrow">Lesson 0001 / 7</p>
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a href="../index.html">SEO 基础与工具</a>
+        <span aria-hidden="true">/</span>
+        <span>SEO 的地图</span>
+      </nav>
+    </header>
+
+    <main class="content content-wide">
+      <section class="hero">
+        <p class="eyebrow">先建立模型</p>
+        <h1>SEO 的地图：一次搜索如何变成一次点击？</h1>
+        <p class="lede">先别背工具名称。先把“用户想找什么”和“搜索引擎能否发现、理解、展示页面”放进同一张图。</p>
+      </section>
+
+      <section class="callout" aria-labelledby="outcome-title">
+        <h2 id="outcome-title">本课产物</h2>
+        <p><strong>一张 SEO 搜索链路图 + 一张事实/假设证据表。</strong></p>
+        <p>学完后，你要能说出发现/抓取、索引、展示/排名、点击/结果四个观察层，并知道“没看到页面”不是一个足够完整的诊断。</p>
+        <p>
+          <a href="../reference/0001-seo-glossary.html">先打开术语表</a>
+          <span aria-hidden="true"> · </span>
+          <a href="../reference/0002-seo-diagnostic-checklist.html">查看诊断清单</a>
+        </p>
+      </section>
+
+      <section aria-labelledby="map-title">
+        <h2 id="map-title">一张搜索链路图</h2>
+        <p>SEO 的起点不是“把关键词塞进页面”，而是用户提出了一个具体问题。下面把从需求到结果的观察层拆开：</p>
+
+        <div class="flow" aria-label="从用户需求到点击结果的五步流程">
+          <article class="flow-step">
+            <span class="eyebrow">01</span>
+            <strong>用户需求</strong>
+            <p>用户提出问题；搜索引擎面对的是具体查询，不是一个抽象的“关键词排名”。</p>
+          </article>
+          <article class="flow-step">
+            <span class="eyebrow">02</span>
+            <strong>发现与抓取</strong>
+            <p>爬虫通过已知页面、链接和其他来源发现 URL，并请求读取页面资源。</p>
+          </article>
+          <article class="flow-step">
+            <span class="eyebrow">03</span>
+            <strong>索引</strong>
+            <p>搜索引擎整理它理解到的信息，决定页面是否、以什么形式进入可检索的索引。</p>
+          </article>
+          <article class="flow-step">
+            <span class="eyebrow">04</span>
+            <strong>展示与排序</strong>
+            <p>针对一次具体查询，系统从可用信息中选择并排序可能有帮助的结果。</p>
+          </article>
+          <article class="flow-step">
+            <span class="eyebrow">05</span>
+            <strong>点击与结果</strong>
+            <p>用户看到展现、标题和摘要后决定是否点击；SEO 的业务价值还要继续看访问后的结果。</p>
+          </article>
+        </div>
+
+        <div class="callout">
+          <p>这不是一个保证排名的流水线。任一环节都可能没有足够证据，结果还会因查询、时间、地点和设备而变化。</p>
+          <p><a href="https://developers.google.com/search/docs/fundamentals/how-search-works" target="_blank" rel="noopener noreferrer">Google Search Central：How Search Works（新标签页）</a></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="evidence-title">
+        <h2 id="evidence-title">不要把现象当成原因</h2>
+        <p>同一个现象可以有多个解释。先把看得到的事实和需要验证的假设分开，你才知道下一步该查什么。</p>
+        <div class="fact-grid">
+          <article class="panel">
+            <h3>可直接观察的事实</h3>
+            <ul>
+              <li>URL 返回 200</li>
+              <li>页面 HTML 中有一个可见的 H1</li>
+              <li>PageSpeed Insights 给出了某个测试结果</li>
+              <li>Search Console 报告显示某 URL 有展现</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>需要验证的假设</h3>
+            <ul>
+              <li>页面没出现是因为内容质量差</li>
+              <li>加更多关键词就会排名上升</li>
+              <li>sitemap 提交后一定会被索引</li>
+              <li>性能分数低就是流量下降的唯一原因</li>
+            </ul>
+          </article>
+        </div>
+        <p class="callout"><strong>判断规则：</strong>先写事实，再写假设；建议必须能回指到证据。<br><a href="../reference/0002-seo-diagnostic-checklist.html">把这条规则放进诊断清单</a></p>
+      </section>
+
+      <section aria-labelledby="quiz-title">
+        <h2 id="quiz-title">回忆练习</h2>
+        <p>先不看上面的图，选择你认为最稳妥的第一步。错了也没关系，反馈会解释原因。</p>
+        <form class="quiz" id="lesson-quiz"
+          data-correct="index"
+          data-correct-feedback="正确。先区分页面是否被发现、抓取和纳入索引，再讨论展示与内容匹配；“没看到结果”本身不足以说明原因。"
+          data-incorrect-feedback="还不能直接下结论。搜索结果缺失可能涉及发现、抓取、索引或展示，先把链路拆开并寻找证据。">
+          <fieldset>
+            <legend>如果公开搜索中没有看到一个页面，哪条判断最稳妥？</legend>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="content">页面没出现，就先核验内容状态</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="crawl">页面没出现，就先核验抓取状态</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="index">页面没出现，就先核验索引状态</label>
+            <label class="quiz-option"><input type="radio" name="lesson-answer" value="ranking">页面没出现，就先核验排名状态</label>
+          </fieldset>
+          <button type="submit">检查答案</button>
+          <p data-feedback data-state="neutral" hidden role="status" aria-live="polite"></p>
+        </form>
+        <p class="muted">在这个简化练习里，“索引状态”是最好的第一问；真实诊断接着还要检查页面是否被发现和抓取。</p>
+      </section>
+
+      <section aria-labelledby="practice-title">
+        <h2 id="practice-title">公开页面练习</h2>
+        <div class="panel">
+          <p><strong>不需要登录，也不需要拥有网站。</strong>打开 <a href="https://developers.google.com/search/docs/fundamentals/seo-starter-guide" target="_blank" rel="noopener noreferrer">Google Search Central 的 SEO Starter Guide（新标签页）</a>，观察它的搜索结果或页面本身，然后记录三行：</p>
+          <ol>
+            <li><strong>事实：</strong>我能直接看到什么？</li>
+            <li><strong>假设：</strong>我认为搜索引擎可能如何理解它？</li>
+            <li><strong>证据缺口：</strong>我还不能从公开页面知道什么？</li>
+          </ol>
+          <p class="muted">例如，公开页面不能告诉你这个网站全部的 Search Console 或 Google Analytics 数据。没有自己的站点时，可以先用 <a href="https://support.google.com/analytics/answer/6367342" target="_blank" rel="noopener noreferrer">Google Analytics Demo Account</a> 熟悉报告，但演示数据不是你自己的业务数据。</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="recall-title">
+        <h2 id="recall-title">离开页面前，回忆三件事</h2>
+        <ol class="reference-card">
+          <li>不看上面的图，用一句话解释“抓取”和“索引”的区别。</li>
+          <li>写出一个你今天观察到的事实，以及一个不能直接证明的假设。</li>
+          <li>如果答案或术语不清楚，把具体卡点带回下一次对话。</li>
+        </ol>
+      </section>
+
+      <nav class="lesson-nav" aria-label="课程导航">
+        <a href="../index.html">← 返回课程首页</a>
+        <span>
+          <a href="../reference/0001-seo-glossary.html">术语表</a>
+          <span aria-hidden="true"> · </span>
+          <a href="../reference/0002-seo-diagnostic-checklist.html">诊断清单</a>
+        </span>
+      </nav>
+
+      <script src="../assets/quiz.js" defer></script>
+      <script>
+        window.addEventListener('DOMContentLoaded', function () {
+          window.SEOQuiz.bind(document.querySelector('#lesson-quiz'));
+        });
+      </script>
+    </main>
+
+    <footer class="site-footer">
+      <nav aria-label="页脚导航">
+        <a href="../index.html">课程首页</a>
+        <span aria-hidden="true"> · </span>
+        <a href="../reference/0001-seo-glossary.html">SEO 术语表</a>
+        <span aria-hidden="true"> · </span>
+        <a href="../reference/0002-seo-diagnostic-checklist.html">SEO 诊断清单</a>
+        <span aria-hidden="true"> · </span>
+        <a href="https://developers.google.com/search/docs/fundamentals/how-search-works" target="_blank" rel="noopener noreferrer">主来源：How Search Works</a>
+      </nav>
+      <p>不清楚的地方可以直接问我，我会根据你的回答调整下一课。</p>
+    </footer>
+  </div>
+</body>
+</html>

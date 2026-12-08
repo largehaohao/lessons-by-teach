@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 完整架构：从 encoder-decoder 到 GPT</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Transformer · 第 5 课</p>
+  <h1>完整架构：<em>三种</em>接法，一套零件</h1>
+  <p class="deck">零件都齐了。这一课把它们装成一台机器，并说清“BERT / GPT / T5”为什么其实是同一种架构的三种接法。</p>
+
+  <div class="meta">
+    <span>约 14 分钟</span>
+    <span>前置：第 1–4 课</span>
+    <span>下一课：结课 · 讲给别人听</span>
+  </div>
+
+  <h2>1 · 一台完整的模型</h2>
+
+  <p>把第 4 课的 block 重复 N 次，前后各接一点东西，就是一个完整的 Transformer。以 GPT 这类 decoder-only 模型为例：</p>
+
+  <figure>
+    <div class="flowv">
+      <div class="fnode"><b>token 编号</b><span>B × n　一句话被切成 n 个 id</span></div>
+      <div class="fdown">↓</div>
+      <div class="fnode"><b>Embedding + 位置编码</b><span>B × n × d　每个 id 查表变成一个 d 维向量，再叠加位置信息</span></div>
+      <div class="fdown">↓<span class="fx">× N 次</span></div>
+      <div class="fnode hot"><b>N × Transformer block</b><span>因果 attention + FFN，各自带残差与 LayerNorm；进也 n×d，出也 n×d</span></div>
+      <div class="fdown">↓</div>
+      <div class="fnode"><b>Final LN</b><span>B × n × d　堆叠结束后补一次归一化，防止数值随层数漂移</span></div>
+      <div class="fdown">↓</div>
+      <div class="fnode"><b>Linear</b><span>B × n × V　把 d 维映射到词表大小 V，每个位置得到一个打分</span></div>
+      <div class="fdown">↓</div>
+      <div class="fnode"><b>Softmax</b><span>B × n × V 的概率　取最后一个位置的分布，就是“下一个词”的预测</span></div>
+    </div>
+    <figcaption>decoder-only 模型的前向流程。训练时整句并行进出，一次算出每个位置的“下一个词”分布；推理时一次只进来一个 token，只用最后一个位置的分布采样。整条链上只有最后的 Linear 会改变形状。</figcaption>
+  </figure>
+
+  <p>形状这一条链很重要，它解释了为什么整套架构能成立：<strong>block 输入 n×d，输出还是 n×d</strong>，所以能重复 N 次；只有最后一步才把每个位置变成一个“词表上的分布”。</p>
+
+  <table class="math">
+    <thead><tr><th>阶段</th><th>形状（batch = B，序列 = n）</th></tr></thead>
+    <tbody>
+      <tr><td>token 编号</td><td>B × n</td></tr>
+      <tr><td>embedding（+ 位置编码）</td><td>B × n × d</td></tr>
+      <tr><td>每个 block 的输出</td><td>B × n × d</td></tr>
+      <tr><td>最后的线性层</td><td>B × n × 词表大小 V</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2 · Encoder 和 Decoder 差在哪</h2>
+
+  <p>原论文是为机器翻译设计的，所以有两个堆叠：</p>
+
+  <table>
+    <thead><tr><th style="width:14%">部分</th><th style="width:44%">内部有什么</th><th style="width:42%">能看到什么</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Encoder</strong></td><td>self-attention + FFN，无 mask</td><td>整句双向：每个词都能看到左右两边</td></tr>
+      <tr><td><strong>Decoder</strong></td><td>带因果 mask 的 self-attention + <strong>cross-attention</strong> + FFN</td><td>只能看到已生成的词；cross-attention 里能看整个 encoder 输出</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>cross-attention（编码器-解码器注意力）</strong>是三处 attention 里最特殊的一个：它的 Q 来自 decoder 当前状态，K 和 V 来自 encoder 的输出。一句话：<em>decoder 拿“我接下来想说什么”去查“原文里哪部分相关”。</em></p>
+
+  <h3>因果 mask 到底在做什么</h3>
+
+  <p>decoder 生成第 t 个词时，不能提前看到第 t+1 个词——否则就是抄答案。做法是在打分矩阵上用 mask 把“未来”的位置置为 −∞，softmax 之后它们的权重严格为 0。</p>
+
+  <div class="widget">
+    <div class="widget-head">实验 · 因果 mask</div>
+    <div class="controls" style="margin-top:0">
+      <button id="masktoggle" type="button" class="opt" style="font-size:13px;padding:7px 14px">关闭因果 mask</button>
+      <span class="bar-label" style="font-size:12.5px">行 = 谁在看，列 = 被看（位置 1–6）</span>
+    </div>
+    <div id="maskbox" style="overflow-x:auto;margin-top:16px"></div>
+    <div class="widget-foot" id="maskwhy"></div>
+  </div>
+
+  <p>注意一个常见混淆：<strong>BERT 的 “mask” 不是这个。</strong>BERT 是 encoder，双向可见；它用的是“随机盖住 15% 的词让模型猜”的训练技巧（MLM），和这里的因果 mask 是两件事。</p>
+
+  <h2>3 · 三种形态，同一套零件</h2>
+
+  <table>
+    <thead><tr><th style="width:22%">形态</th><th>代表</th><th>怎么用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Encoder-only</strong></td><td>BERT</td><td>双向 self-attention，输出每个词的上下文表示。适合分类、抽取、检索——它不生成文本。</td></tr>
+      <tr><td><strong>Decoder-only</strong></td><td>GPT / LLaMA / Qwen</td><td>因果 mask + 下一个词预测。一个目标函数包打天下，今天的通用大模型几乎都是这一支。</td></tr>
+      <tr><td><strong>Encoder-Decoder</strong></td><td>原版 Transformer / T5</td><td>编码器读输入，解码器生成输出。适合输入输出都很长的任务：翻译、摘要。</td></tr>
+    </tbody>
+  </table>
+
+  <p>所谓“架构之争”，其实是在选：<strong>用不用双向、要不要一个独立的解码器、训练目标是什么</strong>。block 本身几乎没变。</p>
+
+  <h2>4 · 训练与推理：一件事的两面</h2>
+
+  <p>decoder-only 模型的训练目标只有一个：<strong>给定前面的词，预测下一个词</strong>。把整句话右移一位当标签，每个位置都产生一个交叉熵损失，全部加起来。</p>
+
+  <p class="note"><b>为什么训练能并行：</b>因为因果 mask 保证每个位置只能看到它前面，所以把整句一次性喂进去，每个位置的预测都是“合法的”，一次前向就能算出 n 个损失。这叫 teacher forcing。推理时没有标签，只能一个一个生成，并把已生成的 K/V 缓存起来复用（<b>KV cache</b>）——这是长上下文推理的主要显存开销来源。</p>
+
+  <p>代价也要说清楚：attention 的计算量是 <strong>O(n²d)</strong>——序列长度翻倍，attention 部分大约四倍。这就是“长上下文”很贵、各种稀疏/窗口/线性注意力方案层出不穷的原因。<a href="https://zh-v2.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html">[动手学深度学习 10.6]</a></p>
+
+  <h2>5 · 小测</h2>
+
+  <div class="quiz" id="quiz"></div>
+
+  <h2>6 · 收尾</h2>
+
+  <p>现在你手里有一条完整的链：<strong>token → 向量 + 位置 → N 个（attention + FFN，各自带残差和 LN）→ 线性 + softmax → 下一个词的概率</strong>。所有变体都是在这条链上做加减法。</p>
+
+  <details>
+    <summary>想一想：如果让 encoder 也加因果 mask，会发生什么？</summary>
+    <p>它就退化成了一个 decoder：每个位置只能看左边，双向上下文消失。BERT 类的任务（判断一句话的情感、抽取实体）恰恰需要双向信息，所以 encoder 不加因果 mask。反过来，给 decoder 去掉 mask，训练时它就能直接从未来抄答案，loss 会虚假地降得很低，但生成时完全不能用。</p>
+  </details>
+
+  <div class="footer">
+    <p style="margin-bottom:10px"><strong>本课主资源</strong>：<a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a> 的 encoder-decoder 与 masking 两节（图解最清楚）；想动手跑一遍看 <a href="https://www.youtube.com/watch?v=kCc8FmEb1nY">Karpathy: Let's build GPT</a>。</p>
+    <p style="margin-bottom:0">下一课是结课：一份可以直接照着讲的 5 分钟讲稿、一份自检清单，以及覆盖全部六课的综合测验。</p>
+  </div>
+
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script>
+(function () {
+  var n = 6;
+  var box = document.getElementById("maskbox");
+  var btn = document.getElementById("masktoggle");
+  var why = document.getElementById("maskwhy");
+  var causal = true;
+
+  function draw() {
+    var html = "<table class='heat mask'><tr><th></th>";
+    for (var j = 0; j < n; j++) html += "<th>" + (j + 1) + "</th>";
+    html += "</tr>";
+    for (var i = 0; i < n; i++) {
+      html += "<tr><th>位置 " + (i + 1) + " →</th>";
+      for (var j2 = 0; j2 < n; j2++) {
+        var blocked = causal && j2 > i;
+        if (blocked) {
+          html += "<td style='background:#efeae1;color:#b3a99c;font-size:12px'>−∞</td>";
+        } else {
+          html += "<td style='background:rgba(138,51,36,0.30);color:#3a332c'>可看</td>";
+        }
+      }
+      html += "</tr>";
+    }
+    html += "</table>";
+    box.innerHTML = html;
+    btn.textContent = causal ? "关闭因果 mask" : "打开因果 mask";
+    why.textContent = causal
+      ? "开启时，第 i 行只能看到第 1…i 列：右上角全被 −∞ 挡住。第 6 个位置能看全部，第 1 个位置只能看自己。"
+      : "关闭时整个矩阵都可见——如果把这样的 decoder 拿去训练，它在预测第 3 个词时就能看到第 4 个词，等于抄答案。";
+  }
+
+  btn.addEventListener("click", function () { causal = !causal; draw(); });
+  draw();
+})();
+
+(function () {
+  var questions = [
+    {
+      q: "decoder 的因果 mask 解决什么问题？",
+      options: ["减少注意力的参数量", "禁止看到未来的词", "让所有词都能互相看见", "替代位置编码的作用"],
+      answer: 1,
+      why: "把打分矩阵右上角置为 −∞，softmax 后权重为 0；预测第 t 个词时只能用到前 t 个词，否则训练就是在抄答案。"
+    },
+    {
+      q: "cross-attention 里的 Q 来自哪里？",
+      options: ["encoder 的输出", "词嵌入矩阵", "decoder 当前状态", "位置编码矩阵"],
+      answer: 2,
+      why: "Q 来自 decoder，K 和 V 来自 encoder 输出：解码器用“我想生成什么”去检索原文的相关部分。"
+    },
+    {
+      q: "GPT 系列属于哪一种形态？",
+      options: ["encoder-only", "encoder-decoder", "双塔检索模型", "decoder-only"],
+      answer: 3,
+      why: "GPT 用因果 mask + 下一个词预测，只有 decoder 堆叠。BERT 是 encoder-only，原版 Transformer 和 T5 是 encoder-decoder。"
+    },
+    {
+      q: "训练时为什么能一次并行处理整句话？",
+      options: ["mask 保证了不泄露未来", "因为模型没有残差", "因为位置编码可以省略", "因为 FFN 是逐位置的"],
+      answer: 0,
+      why: "因果 mask 让每个位置的预测只依赖它前面，所以整句一次前向算出的 n 个预测都是合法的，这正是 teacher forcing 的并行性来源。"
+    },
+    {
+      q: "序列长度从 n 翻倍到 2n，attention 部分计算量大约变成？",
+      options: ["2 倍", "4 倍", "不变", "8 倍"],
+      answer: 1,
+      why: "打分矩阵是 n×n，计算量 O(n²d)。长度翻倍，矩阵元素变成 4 倍——这就是长上下文昂贵的根源。"
+    }
+  ];
+  TeachQuiz.mount(document.getElementById("quiz"), questions);
+})();
+</script>
+</body>
+</html>

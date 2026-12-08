@@ -12,7 +12,7 @@
 
   document.querySelectorAll("section.course").forEach((section) => {
     const ol = section.querySelector("ol.list");
-    const lis = Array.from(ol.querySelectorAll("li"));
+    const lis = Array.from(ol.querySelectorAll("li")).filter((li) => li.querySelector("a"));
     const hrefs = lis.map((li) => li.querySelector("a").getAttribute("href"));
 
     const badge = document.createElement("span");
@@ -27,12 +27,16 @@
 
     const update = () => {
       const n = hrefs.filter((h) => done[h]).length;
-      const all = n === hrefs.length;
+      const all = hrefs.length > 0 && n === hrefs.length;
       lis.forEach((li) => {
         const h = li.querySelector("a").getAttribute("href");
         li.classList.toggle("done", !!done[h]);
       });
-      badge.textContent = all ? "✓ 全部完成" : `${n}/${hrefs.length} 完成`;
+      badge.textContent = hrefs.length
+        ? all
+          ? "✓ 全部完成"
+          : `${n}/${hrefs.length} 完成`
+        : "筹备中";
       badge.classList.toggle("complete", all);
       // 默认收起；只有手动展开过（且未再收起）才保持展开
       const closed = fold[slug] !== "open";

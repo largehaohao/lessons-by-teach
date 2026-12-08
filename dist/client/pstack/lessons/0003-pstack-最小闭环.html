@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 课 · pstack 最小闭环</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  sup.cite { font-size: 0.72rem; vertical-align: super; line-height: 0; }
+  sup.cite a { border: none; color: var(--muted); margin-left: 0.15em; }
+  table.cmp td:first-child { width: 9rem; }
+</style>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<p class="lesson-meta">第 3 课 · pstack 与三体系 · 约 14 分钟 · 需要一次真实执行</p>
+
+<h1>pstack 的最小闭环：三要素、待办、skip</h1>
+
+<p>第 2 课你标出了"最容易验证"的那条路线。这一课把它跑完：用 pstack 走一次从开口到留证的完整闭环，跑完你要能自己判断<strong>这次它是不是真的按规矩跑了</strong>。</p>
+
+<h2>一、开口前，先交三样东西</h2>
+
+<p>pstack 的路由不是从"我要做个 X"开始的，是从这三行开始的：</p>
+
+<div class="card">
+<p class="card-title">目标 · 验收条件 · 证据</p>
+<p><strong>目标</strong>：一句话，只写结果，不写手段。"把导出按钮加上"是手段；"报表页能导出本月数据为 CSV"是结果。</p>
+<p><strong>验收条件</strong>：能被观察的判据，最好带数字或状态。"导出成功"不算；"点导出后 3 秒内下载到含 31 行、表头正确的 CSV"算。</p>
+<p><strong>证据</strong>：用什么形式证明。截图、日志、前后对比、测试输出、录屏。这一项是 pstack 与另外两套最不一样的地方：它要求你在开口时就把"怎么算证明"想好<sup class="cite"><a href="https://softlandia.com/articles/the-three-ai-agent-skills-every-engineer-should-be-using">[1]</a></sup>。</p>
+</div>
+
+<p>为什么不给三要素就糟？因为路由只能按你给的线索选流程。目标含糊，它就从 <code>prototype</code> 开始试错；写不出验收条件，它就会退到 <code>figure-it-out</code> 现场给你设计一条路径——能跑，但慢，而且每一步都要你确认。</p>
+
+<h2>二、进去之后，看三件事</h2>
+
+<p><strong>第一件：步骤有没有被原样抄进待办。</strong>这是 pstack 的硬规矩——先复制 playbook 的步骤，再想任务本身<sup class="cite"><a href="https://johnny-zbb.github.io/inside-pstack-zh/">[2]</a></sup>。理由很朴素：人（和模型）一旦开始推理，就会悄悄跳过不顺手的步骤。抄进待办，跳过就得留痕。</p>
+
+<p><strong>第二件：每个跳过的步骤有没有写 <code>skip: 原因</code>。</strong>不写原因的跳过等于没跑。这一条是你审查时的第一把尺子。</p>
+
+<p><strong>第三件：末梢技能有没有按触发条件被拉进来。</strong>以下是 poteto-mode 里明写的触发表：</p>
+
+<table class="cmp">
+<thead><tr><th>出现这种情况</th><th>该触发的技能</th></tr></thead>
+<tbody>
+<tr><td>改动跨越函数边界、要定类型与边界</td><td><code>architect</code></td></tr>
+<tr><td>写代码之前、先定数据结构</td><td>先命名数据形状（原则要求，不是技能）</td></tr>
+<tr><td>任何文字，包括给你的回复</td><td><code>unslop</code></td></tr>
+<tr><td>文档、PR 描述、commit message</td><td><code>technical-writing</code>（在 unslop 之上）</td></tr>
+<tr><td>提交之前</td><td><code>deslop</code></td></tr>
+<tr><td>发起评审之前</td><td><code>no-comments</code></td></tr>
+<tr><td>你要报一个测出来的数字</td><td><code>benchmark-checklist</code></td></tr>
+<tr><td>大范围扫射式改动</td><td><code>swarm</code></td></tr>
+<tr><td>同一任务有多个候选方案</td><td><code>arena</code></td></tr>
+<tr><td>设计有争议、需要被攻击</td><td><code>interrogate</code></td></tr>
+<tr><td>改动很小但你怀疑它炸得远</td><td><code>blast-radius</code></td></tr>
+</tbody>
+</table>
+
+<h2>三、出来之后，看回复有没有"报账"</h2>
+
+<p>pstack 对回复有硬性要求：短陈述句、不用长破折号、不用冒号当连接词；每条结论后面要么给证据，要么标注它属于<em>实测 / 推断 / 猜测</em>；能自己跑的检查必须自己跑，不许甩给你<sup class="cite"><a href="https://github.com/cursor/plugins/tree/main/pstack">[3]</a></sup>。</p>
+
+<div class="card amber">
+<p class="card-title">这条规矩为什么值钱</p>
+<p>因为它把"我觉得应该没问题"变成了"我跑了，输出是这些"。你在 superpowers 里也有类似的东西——verification-before-completion 的铁律是"没有新鲜的验证证据，不许声称完成"<sup class="cite"><a href="https://github.com/obra/superpowers">[4]</a></sup>。差别在于 pstack 还多要求一步：<strong>把结论的置信等级写在句子里</strong>。你读报告时能一眼分出哪些是事实、哪些是它猜的。</p>
+</div>
+
+<div class="exercise">
+<h3>20 分钟练习：跑闭环，然后自己验收</h3>
+<p>挑一个 30 分钟内能做完的小改动（加一个字段、改一句文案、修一个小 bug），写好三要素后执行：</p>
+<pre><code>/pstack:poteto-mode 目标：…… 验收条件：…… 证据：……</code></pre>
+<p>跑完用它自己的待办和回复做三项自检：</p>
+<ol>
+<li>待办里的步骤，是不是 playbook 原文？有没有哪一步被悄悄改写了？</li>
+<li>每个没做的步骤，有没有 <code>skip:</code> 加原因？</li>
+<li>结尾的每条结论，有没有证据或"实测/推断/猜测"标注？</li>
+</ol>
+<p><strong>三项全过，你才算真的跑了一次 pstack；缺哪项，下次就在开口时补哪句。</strong></p>
+</div>
+
+<h2>四、检验</h2>
+
+<div class="quiz" data-quiz>
+  <div class="quiz-question" data-answer="B">
+    <p class="q">1. 三要素里，"证据"这一项的作用是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l3q1" value="A"> 让流程跑得更快一些</label></li>
+      <li><label><input type="radio" name="l3q1" value="B"> 事先定好怎么算证明</label></li>
+      <li><label><input type="radio" name="l3q1" value="C"> 用来替代验收条件本身</label></li>
+      <li><label><input type="radio" name="l3q1" value="D"> 交给子代理当上下文用</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="D">
+    <p class="q">2. 一个 playbook 的步骤，进了待办之后被跳过，正确做法是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l3q2" value="A"> 直接从待办里删掉这一步</label></li>
+      <li><label><input type="radio" name="l3q2" value="B"> 留着重做，直到全部做完</label></li>
+      <li><label><input type="radio" name="l3q2" value="C"> 换成自己更顺手的步骤</label></li>
+      <li><label><input type="radio" name="l3q2" value="D"> 留着，并写 skip 加原因</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">3. 你要在回复里报"快了 40%"这个数字，该先过哪个技能？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l3q3" value="A"> benchmark-checklist</label></li>
+      <li><label><input type="radio" name="l3q3" value="B"> technical-writing</label></li>
+      <li><label><input type="radio" name="l3q3" value="C"> no-comments</label></li>
+      <li><label><input type="radio" name="l3q3" value="D"> blast-radius</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="C">
+    <p class="q">4. pstack 要求结论标注"实测 / 推断 / 猜测"，直接好处是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l3q4" value="A"> 让回复看起来更专业些</label></li>
+      <li><label><input type="radio" name="l3q4" value="B"> 方便子代理接手继续做</label></li>
+      <li><label><input type="radio" name="l3q4" value="C"> 你能一眼分出事实与猜测</label></li>
+      <li><label><input type="radio" name="l3q4" value="D"> 减少它跑验证脚本的次数</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+</div>
+
+<h2>想更深入</h2>
+<p>主源：本机 <code>~/.claude/plugins/cache/pstack-claude/pstack/0.9.169/skills/poteto-mode/SKILL.md</code>。先读 Non-negotiables 与 Writing the reply 两节，再挑一套 playbook 原文对照着看——十分钟就能把"它在按什么规矩跑"看透。</p>
+
+<p>跑完把待办截图或贴给我，我帮你验收：哪一步被改写了、哪句结论没证据，我一眼能看出来。</p>
+
+<div class="lesson-nav">
+<a href="0002-同一个任务三条分岔.html">← 第 2 课</a>
+<a href="0004-原则怎么用.html">第 4 课 →</a>
+</div>
+
+</body>
+</html>

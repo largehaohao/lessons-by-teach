@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 原则怎么用：引用要付账</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  sup.cite { font-size: 0.72rem; vertical-align: super; line-height: 0; }
+  sup.cite a { border: none; color: var(--muted); margin-left: 0.15em; }
+  .pgroup { border-left: 3px solid var(--rule); padding-left: 1em; margin: 1.4em 0; }
+  .pgroup h3 { margin: 0.2em 0 0.3em; font-size: 1rem; }
+  .pgroup p { margin: 0.3em 0; font-size: 0.95rem; }
+</style>
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+
+<p class="lesson-meta">第 4 课 · pstack 与三体系 · 约 13 分钟 · 承接第 3 课的改动</p>
+
+<h1>原则怎么用：引用要付账</h1>
+
+<p>pstack 里最耐用的不是那 22 套流程，是 24 条原则。Lauren Tan 自己说得很直白：模型再进步，多数技能会压缩成简短的原则或工作流<sup class="cite"><a href="https://johnny-zbb.github.io/inside-pstack-zh/">[1]</a></sup>。所以这一课值得单独花时间。</p>
+
+<h2>一、原则不是口号，是"引用要付账"</h2>
+
+<p>pstack 给原则定了三条规矩，缺一条它就只是自我感觉良好：</p>
+
+<ol>
+<li><strong>引用前必须读那一页。</strong>原则名只是索引，不是内容。没读叶文件就不许引用。</li>
+<li><strong>回复里必须点名。</strong>说清是哪条原则影响了这次判断。</li>
+<li><strong>必须说清它改掉了哪个决定。</strong>"我遵循了懒惰协议"不算；"因为懒惰协议，我删掉了这层包装，调用方从 3 处收回到 1 处"才算。</li>
+</ol>
+
+<div class="card">
+<p class="card-title">这和你已经会的两套正好互补</p>
+<p>superpowers 把"完成"卡在验证闸门上，那是一条<em>流程</em>约束；Matt 那套把知识沉到 <code>GLOSSARY.md</code> 与 ADR 里，那是<em>领域</em>知识。pstack 的原则是<strong>决策判据</strong>——它管的不是"能不能宣布完成"，而是"这个决定凭什么这么做"。</p>
+</div>
+
+<h2>二、24 条，五个组</h2>
+
+<div class="pgroup">
+<h3>核心（10）</h3>
+<p>懒惰协议 · 先打好基础 · 从基本要求重新设计 · 检验共同前提 · 先删再加 · 降低阅读负担 · 围绕结果推进 · 体验优先 · 穷尽设计空间 · 造杠杆</p>
+</div>
+
+<div class="pgroup">
+<h3>架构（6）</h3>
+<p>把领域建模 · 边界纪律 · 类型系统纪律 · 让操作幂等 · 先迁调用方再删旧 API · 共享状态先隔离再序列化</p>
+</div>
+
+<div class="pgroup">
+<h3>验证（5）</h3>
+<p>证明它真的能跑 · 修根因 · 把工作切成可验证单元 · 测行为不测实现 · 解释这个数字</p>
+</div>
+
+<div class="pgroup">
+<h3>委派（2）</h3>
+<p>守住上下文窗口 · 不要在可撤回的事上等人点头</p>
+</div>
+
+<div class="pgroup">
+<h3>元（1）</h3>
+<p>把经验写成结构：同一条指令写第二遍时，该变成 lint、脚本或元数据，而不是更多文字</p>
+</div>
+
+<h2>三、先吃透这三条，它们最常用</h2>
+
+<h3>懒惰协议：先删，再加，最小 diff</h3>
+<p>三条具体要求：把重复出现的同一个选择收到唯一事实来源；用能解决问题的最小改动，行数少胜过"优雅"样板；能删的先删。它的反面不是勤奋，是"看起来很专业的膨胀"。</p>
+<p><em>什么时候用：</em>你在评估 diff 大小、想加抽象层、想把信号一路穿下去的时候。</p>
+
+<h3>证明它真的能跑：真产物，不是代理指标</h3>
+<p>跑功能、读真实的值、看真 diff。文件修改时间、自我报告、缓存输出、"它能编译"都不算数。它还有两句很狠的话：<strong>红是一种颜色，不是一次测量</strong>——失败的检查只有在失败内容正是你预测的分歧时才算有效仪表；<strong>先怀疑观察方法，再怀疑系统</strong>。</p>
+<p><em>什么时候用：</em>你要说"做完了""合进去了""发出去了"之前。</p>
+
+<h3>检验共同前提：两次同类修复都失败，就别再修第三次</h3>
+<p>当两个以上的修复共享同一个前提、又都在同一道关卡上失败，问题多半不在修复，在前提。做法：把那个前提写成一句话，然后设计一个"如果前提为假、结果就会不同"的观察，先做这个观察。没写前提、没测前提之前，不许开下一个修复。</p>
+<p><em>什么时候用：</em>你已经修了两轮，第三轮又挂的时候。这恰好是 superpowers 的 systematic-debugging 与 Matt 的 diagnosing-bugs 都会遇到的情形，但 pstack 把它压缩成一句可执行的判据。</p>
+
+<h2>四、怎么用：拿名字指路，让它报账</h2>
+
+<pre><code>应用 prove-it-works，给我看真实输出，别给我"应该没问题"。
+按 laziness-protocol 重做一遍，先告诉我删了什么。
+用 attack-the-premise 检查一下：你这三轮修复共用的前提是什么？</code></pre>
+
+<p>这三句可以直接抄。你不必背 24 条，记住五六条最常用的名字，剩下的让它在回答里自己点名——你只负责查一件事：<strong>它有没有说清哪个决定被改了。</strong></p>
+
+<div class="exercise">
+<h3>15 分钟练习：让它用一条原则重做</h3>
+<p>拿第 3 课那个改动，换一条原则重来：</p>
+<pre><code>/pstack:poteto-mode 按 laziness-protocol 重做上一步的改动。先给 diff 大小，再说明删了什么、把哪个重复选择收进了唯一事实来源。</code></pre>
+<p>验收只看两点：</p>
+<ol>
+<li>它有没有<strong>读</strong>那条原则（不是背口号，是引到具体条目）；</li>
+<li>它有没有说清<strong>哪个决定</strong>因为这条原则改了。</li>
+</ol>
+<p>两点都做到，说明你已经掌握了 pstack 最值钱的用法：<strong>把工程判断变成可审计的句子。</strong></p>
+</div>
+
+<h2>五、检验</h2>
+
+<div class="quiz" data-quiz>
+  <div class="quiz-question" data-answer="B">
+    <p class="q">1. pstack 对"引用原则"的硬性要求是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l4q1" value="A"> 背诵原则名与所属分组</label></li>
+      <li><label><input type="radio" name="l4q1" value="B"> 读叶文件并说明改了哪个决定</label></li>
+      <li><label><input type="radio" name="l4q1" value="C"> 每条回复至少引用五条原则</label></li>
+      <li><label><input type="radio" name="l4q1" value="D"> 只在评审阶段才允许引用</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="C">
+    <p class="q">2. "想加一层包装、把同一个选择写在三个地方"——该用哪条原则？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l4q2" value="A"> 体验优先</label></li>
+      <li><label><input type="radio" name="l4q2" value="B"> 让操作幂等</label></li>
+      <li><label><input type="radio" name="l4q2" value="C"> 懒惰协议</label></li>
+      <li><label><input type="radio" name="l4q2" value="D"> 解释这个数字</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="A">
+    <p class="q">3. 两个修复共享一个前提、都挂同一道关，下一步该做什么？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l4q3" value="A"> 写下前提并设计证伪观察</label></li>
+      <li><label><input type="radio" name="l4q3" value="B"> 再换一种写法修第三次</label></li>
+      <li><label><input type="radio" name="l4q3" value="C"> 先把测试删掉再重跑</label></li>
+      <li><label><input type="radio" name="l4q3" value="D"> 交给另一个模型重写模块</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+
+  <div class="quiz-question" data-answer="D">
+    <p class="q">4. "红是一种颜色，不是一次测量"说的是？</p>
+    <ul class="quiz-options">
+      <li><label><input type="radio" name="l4q4" value="A"> 测试失败要重新跑一次</label></li>
+      <li><label><input type="radio" name="l4q4" value="B"> 红色日志不利于阅读体验</label></li>
+      <li><label><input type="radio" name="l4q4" value="C"> 失败用例应当优先被删除</label></li>
+      <li><label><input type="radio" name="l4q4" value="D"> 失败内容要与你预测的分歧一致</label></li>
+    </ul>
+    <div class="quiz-feedback"></div>
+  </div>
+</div>
+
+<h2>想更深入</h2>
+<p>主源：<code>skills/principle-*/SKILL.md</code> 共 24 份，每份只有几十词。建议按组扫一遍，把"什么时候用"那句抄进自己的笔记——那是整套体系里单位成本最低的知识。<a href="../reference/原则速查.html">本工作区的原则速查卡</a>已经按组排好，可以直接打印。</p>
+
+<p>有拿不准的场景，直接把情境描述给我，我帮你选原则；这比自己翻 24 个文件快得多。</p>
+
+<div class="lesson-nav">
+<a href="0003-pstack-最小闭环.html">← 第 3 课</a>
+<a href="0005-并行与无人值守.html">第 5 课 →</a>
+</div>
+
+</body>
+</html>
